@@ -1,0 +1,2 @@
+# tallerMecanico
+Trabajo grupo modelado
