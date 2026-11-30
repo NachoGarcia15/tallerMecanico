@@ -1,0 +1,375 @@
+model TallerMecanico
+
+-- ==========================================
+-- ENUMERACIONES (8)
+-- ==========================================
+
+enum TipoVehiculo { moto, coche, furgoneta, camion, avion }
+enum EstadoCita { programada, enCurso, completada, cancelada }
+enum EstadoIntervencion { pendiente, enCurso, finalizada }
+enum GravedadAveria { leve, media, grave }
+enum ModalidadLavado { interior, exterior, ambos }
+enum TipoRepuesto { filtroAceite, piezaMotor, neumatico, frenos, bateria, otro }
+enum EstadoPago { pendiente, parcial, pagada }
+enum MetodoPago { efectivo, tarjeta, transferencia }
+
+-- ==========================================
+-- CLASES DEL DOMINIO (14)
+-- ==========================================
+
+class Clock
+attributes
+  now : Integer
+end
+
+abstract class Usuario
+attributes
+  dni : String
+  nombre : String
+  apellidos : String
+  telefono : String
+  correoElectronico : String
+end
+
+class Cliente < Usuario
+attributes
+  direccion : String
+  moroso : Boolean derive :
+    Clock.allInstances()->notEmpty() and
+    self.vehiculos->collect(v | v.citas)
+      ->select(c | c.factura.isDefined())
+      ->collect(c | c.factura)
+      ->exists(f | f.estadoPago <> EstadoPago::pagada and
+        (Clock.allInstances()->asSequence()->first().now - f.fechaEmision > 30))
+end
+
+abstract class Empleado < Usuario
+attributes
+  antiguedad : Integer
+  salario : Real
+end
+
+class Mecanico < Empleado
+attributes
+  especialidad : TipoVehiculo
+end
+
+class Jefe < Empleado
+end
+
+class Vehiculo
+attributes
+  matricula : String
+  marca : String
+  modelo : String
+  anioFabricacion : Integer
+  kilometraje : Integer
+  tipo : TipoVehiculo
+end
+
+class ZonaTrabajo
+attributes
+  codigo : String
+  tipoAdmitido : TipoVehiculo
+  cantidadMaximaVehiculos : Integer
+end
+
+class Cita
+attributes
+  instanteInicio : Integer
+  instanteFin : Integer
+  duracionEstimada : Integer derive : self.instanteFin - self.instanteInicio
+  motivo : String
+  estado : EstadoCita
+end
+
+abstract class Intervencion
+attributes
+  descripcion : String
+  estado : EstadoIntervencion
+  costeManoObra : Real derive :
+    0.0 + IntervencionMecanico.allInstances()
+      ->select(im | im.intervenciones = self)
+      ->collect(im | im.subtotalManoObra)->sum()
+end
+
+class Revision < Intervencion
+attributes
+  diagnostico : String
+  apto : Boolean
+end
+
+class Reparacion < Intervencion
+attributes
+  averia : String
+  gravedad : GravedadAveria
+end
+
+class Lavado < Intervencion
+attributes
+  modalidad : ModalidadLavado
+end
+
+class Repuesto
+attributes
+  codigoReferencia : String
+  tipoRepuesto : TipoRepuesto
+  nombre : String
+  precioUnitario : Real
+  stock : Integer
+  stockMinimo : Integer
+  bajoMinimos : Boolean derive : self.stock < self.stockMinimo
+end
+
+class Factura
+attributes
+  numero : String
+  fechaEmision : Integer
+  iva : Real
+  baseImponible : Real derive :
+    0.0 + self.cita.intervenciones->collect(i | i.costeManoObra)->sum() +
+    DetalleRepuesto.allInstances()
+      ->select(d | d.reparaciones.cita = self.cita)
+      ->collect(d | d.subtotal)->sum()
+  importeTotal : Real derive : self.baseImponible * (1.0 + self.iva / 100.0)
+  totalPagado : Real derive : 0.0 + self.pagos->collect(p | p.importe)->sum()
+  estadoPago : EstadoPago derive :
+    if self.importeTotal <= 0.01 or self.totalPagado >= self.importeTotal - 0.01 then
+      EstadoPago::pagada
+    else
+      if self.totalPagado <= 0.0 then
+        EstadoPago::pendiente
+      else
+        EstadoPago::parcial
+      endif
+    endif
+end
+
+class Pago
+attributes
+  fechaPago : Integer
+  importe : Real
+  metodoPago : MetodoPago
+end
+
+-- ==========================================
+-- ASOCIACIONES Y COMPOSICIONES (8)
+-- ==========================================
+
+association VehiculosCliente between
+  Cliente [1] role cliente
+  Vehiculo [0..*] role vehiculos
+end
+
+association CitasVehiculo between
+  Vehiculo [1] role vehiculo
+  Cita [0..*] role citas
+end
+
+association UsoZona between
+  Cita [0..*] role citas
+  ZonaTrabajo [0..1] role zona
+end
+
+composition IntervencionesCita between
+  Cita [1] role cita
+  Intervencion [1..*] role intervenciones
+end
+
+association ReparacionesDerivadas between
+  Revision [0..1] role revisionOrigen
+  Reparacion [0..*] role reparacionesDerivadas
+end
+
+association SupervisionIntervencion between
+  Jefe [0..1] role supervisor
+  Intervencion [0..*] role intervencionesSupervisadas
+end
+
+association FacturacionCita between
+  Cita [1] role cita
+  Factura [0..1] role factura
+end
+
+composition PagosFactura between
+  Factura [1] role factura
+  Pago [0..*] role pagos
+end
+
+-- ==========================================
+-- CLASES ASOCIACION (2)
+-- ==========================================
+
+associationclass IntervencionMecanico between
+  Intervencion [0..*] role intervenciones
+  Mecanico [0..*] role mecanicos
+attributes
+  horasTrabajadas : Real
+  tarifaHoraAplicada : Real
+  tareaRealizada : String
+  subtotalManoObra : Real derive : self.horasTrabajadas * self.tarifaHoraAplicada
+end
+
+associationclass DetalleRepuesto between
+  Reparacion [0..*] role reparaciones
+  Repuesto [0..*] role repuestos
+attributes
+  cantidad : Integer
+  precioUnitarioAplicado : Real
+  subtotal : Real derive : self.cantidad * self.precioUnitarioAplicado
+end
+
+-- ==========================================
+-- INVARIANTES OCL (25 REGLAS)
+-- ==========================================
+
+constraints
+
+-- 1. Reloj del sistema
+context Clock
+inv SingletonClock:
+  Clock.allInstances()->size() = 1
+
+context Clock
+inv TiempoNoNegativo:
+  self.now >= 0
+
+-- 2. Usuarios y empleados
+context Usuario
+inv DniUnico:
+  Usuario.allInstances()->isUnique(u | u.dni)
+
+context Empleado
+inv DatosEmpleadoValidos:
+  self.salario > 0.0 and self.antiguedad >= 0
+
+-- 3. Vehiculos
+context Vehiculo
+inv MatriculasUnicas:
+  Vehiculo.allInstances()->isUnique(v | v.matricula)
+
+context Vehiculo
+inv DatosVehiculoValidos:
+  self.anioFabricacion >= 1900 and self.kilometraje >= 0
+
+context Vehiculo
+inv SinSolapamientoVehiculo:
+  let citasActivas : Set(Cita) = self.citas->select(c | c.estado = EstadoCita::programada or c.estado = EstadoCita::enCurso) in
+  citasActivas->forAll(c1, c2 | c1 <> c2 implies
+    (c1.instanteFin <= c2.instanteInicio or c2.instanteFin <= c1.instanteInicio))
+
+context Vehiculo
+inv UnicaCitaEnCursoPorVehiculo:
+  self.citas->select(c | c.estado = EstadoCita::enCurso)->size() <= 1
+
+-- 4. Zonas de trabajo
+context ZonaTrabajo
+inv CodigoZonaUnico:
+  ZonaTrabajo.allInstances()->isUnique(z | z.codigo)
+
+context ZonaTrabajo
+inv CapacidadZonaPositiva:
+  self.cantidadMaximaVehiculos >= 1
+
+context ZonaTrabajo
+inv NoSuperarCapacidadZona:
+  let citasActivas : Set(Cita) = self.citas->select(c | c.estado = EstadoCita::programada or c.estado = EstadoCita::enCurso) in
+  citasActivas->forAll(c1 |
+    citasActivas->select(c2 |
+      c2.instanteInicio <= c1.instanteInicio and c2.instanteFin > c1.instanteInicio
+    )->size() <= self.cantidadMaximaVehiculos)
+
+-- 5. Citas
+context Cita
+inv HorasValidasCita:
+  self.instanteInicio < self.instanteFin
+
+context Cita
+inv ZonaAsignadaYCompatible:
+  (self.estado <> EstadoCita::cancelada implies self.zona.isDefined()) and
+  (self.zona.isDefined() implies self.zona.tipoAdmitido = self.vehiculo.tipo)
+
+context Cita
+inv CoherenciaEstadoCitaIntervenciones:
+  (self.estado = EstadoCita::completada implies self.intervenciones->forAll(i | i.estado = EstadoIntervencion::finalizada)) and
+  (self.estado <> EstadoCita::enCurso implies self.intervenciones->forAll(i | i.estado <> EstadoIntervencion::enCurso)) and
+  (self.estado = EstadoCita::cancelada implies (not self.factura.isDefined() and self.intervenciones->forAll(i | i.estado = EstadoIntervencion::pendiente)))
+
+-- 6. Intervenciones, mecanicos y asignaciones
+context Intervencion
+inv MecanicosSegunEstadoIntervencion:
+  self.estado <> EstadoIntervencion::pendiente implies self.mecanicos->notEmpty()
+
+context Mecanico
+inv UnaSolaIntervencionEnCurso:
+  self.intervenciones->select(i | i.estado = EstadoIntervencion::enCurso)->size() <= 1
+
+context Mecanico
+inv SinSolapamientoMecanico:
+  let citasActivas : Set(Cita) = self.intervenciones->collect(i | i.cita)->asSet()
+    ->select(c | c.estado = EstadoCita::programada or c.estado = EstadoCita::enCurso) in
+  citasActivas->forAll(c1, c2 | c1 <> c2 implies
+    (c1.instanteFin <= c2.instanteInicio or c2.instanteFin <= c1.instanteInicio))
+
+context IntervencionMecanico
+inv EspecialidadYHorasValidas:
+  self.mecanicos.especialidad = self.intervenciones.cita.vehiculo.tipo and
+  self.horasTrabajadas >= 0.0 and
+  self.tarifaHoraAplicada >= 0.0 and
+  (self.intervenciones.estado = EstadoIntervencion::finalizada implies self.horasTrabajadas > 0.0)
+
+-- 7. Revisiones, reparaciones y supervision
+context Revision
+inv RevisionDerivadaValida:
+  (self.reparacionesDerivadas->notEmpty() implies not self.apto) and
+  self.reparacionesDerivadas->forAll(rep |
+    rep.cita.vehiculo = self.cita.vehiculo and
+    rep.cita.instanteInicio >= self.cita.instanteInicio)
+
+context Reparacion
+inv JefeSupervisaReparacionGrave:
+  self.gravedad = #grave implies self.supervisor.isDefined()
+
+context Reparacion
+inv StockSuficienteParaIniciarReparacion:
+  self.estado <> EstadoIntervencion::pendiente implies
+    self.detalleRepuesto->forAll(d | d.cantidad <= d.repuestos.stock)
+
+-- 8. Inventario de repuestos
+context Repuesto
+inv CodigoRepuestoUnico:
+  Repuesto.allInstances()->isUnique(r | r.codigoReferencia)
+
+context Repuesto
+inv DatosRepuestoValidos:
+  self.precioUnitario >= 0.0 and self.stock >= 0 and self.stockMinimo >= 0
+
+context Repuesto
+inv StockComprometidoNoSuperaDisponible:
+  self.detalleRepuesto
+    ->select(d | d.reparaciones.estado <> EstadoIntervencion::finalizada and d.reparaciones.cita.estado <> EstadoCita::cancelada)
+    ->collect(d | d.cantidad)->sum() <= self.stock
+
+context DetalleRepuesto
+inv DetalleRepuestoValido:
+  self.cantidad > 0 and self.precioUnitarioAplicado >= 0.0 and self.cantidad <= self.repuestos.stock
+
+-- 9. Facturacion y pagos
+context Factura
+inv NumeroFacturaUnico:
+  Factura.allInstances()->isUnique(f | f.numero)
+
+context Factura
+inv FacturaSoloCitaCompletadaYFechaValida:
+  self.cita.estado = EstadoCita::completada and
+  self.cita.intervenciones->forAll(i | i.estado = EstadoIntervencion::finalizada) and
+  self.fechaEmision >= self.cita.instanteFin
+
+context Factura
+inv ImportesYPagosFacturaValidos:
+  self.iva >= 0.0 and self.iva <= 100.0 and
+  self.totalPagado <= self.importeTotal + 0.01
+
+context Pago
+inv PagoValido:
+  self.importe > 0.0 and self.fechaPago >= self.factura.fechaEmision
