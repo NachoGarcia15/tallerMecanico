@@ -147,8 +147,8 @@ attributes
   totalPagado : Real derive :
     0.0 + self.pagos->collect(p | p.importe)->sum()
   estadoPago : EstadoPago derive :
-    if self.importeTotal <= 0.01 or self.totalPagado >= self.importeTotal - 0.01 then
-      EstadoPago::pagada
+    if self.importeTotal <= 0.0 or self.totalPagado >= self.importeTotal - 0.005 then
+        EstadoPago::pagada
     else
       if self.totalPagado <= 0.0 then
         EstadoPago::pendiente
