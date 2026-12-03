@@ -354,6 +354,13 @@ context DetalleRepuesto
 inv DetalleRepuestoValido:
   self.cantidad > 0 and self.precioUnitarioAplicado >= 0.0 and self.cantidad <= self.repuestos.stock
 
+context DetalleRepuesto
+inv DatosDetalleRepuestoValidos:
+  self.cantidad > 0 and
+  self.precioUnitarioAplicado >= 0.0 and
+  (self.reparaciones.estado = EstadoIntervencion: :pendiente implies
+    self.cantidad <= self.repuestos.stock)
+
 -- 9. Facturacion y pagos
 context Factura
 inv NumeroFacturaUnico:
