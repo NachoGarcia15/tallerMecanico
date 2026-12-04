@@ -1,0 +1,112 @@
+-- ==========================================================================
+-- ESCENARIO NEGATIVO: error_stock_insuficiente.soil
+-- Invariante a violar : Repuesto::StockComprometidoNoSuperaDisponible
+-- Responsable         : Miembro 3 (Nacho)
+-- Ejecucion en USE    : use tallerMecanico_v2.use
+--                       use> open escenarios/error_stock_insuficiente.soil
+-- Idea: una reparacion PENDIENTE de una cita activa (programada) reserva mas
+--       unidades de un repuesto de las que hay en stock. El enunciado no
+--       permite usar repuestos sin stock suficiente.
+-- ==========================================================================
+
+-- Nota: los estados se escriben cualificados (EstadoCita::x, EstadoIntervencion::x)
+--       porque "pendiente" y "enCurso" existen en varias enumeraciones y "#x"
+--       resulta ambiguo en USE.
+
+-- ++++ COMIENZO DE BLOQUE DE CODIGO GENERADO POR IA ++++
+
+-- --------------------------------------------------------------------------
+-- 1. ESTADO BASE VALIDO
+-- --------------------------------------------------------------------------
+
+!new Clock('clock')
+!clock.now := 25
+
+!new Cliente('cliente1')
+!cliente1.dni := '12345678A'
+!cliente1.nombre := 'Lucia'
+!cliente1.apellidos := 'Martin Ruiz'
+!cliente1.telefono := '600111222'
+!cliente1.correoElectronico := 'lucia.martin@email.com'
+!cliente1.direccion := 'Calle Larios 5, Malaga'
+
+!new Vehiculo('coche1')
+!coche1.matricula := '1234ABC'
+!coche1.marca := 'Seat'
+!coche1.modelo := 'Leon'
+!coche1.anio := 2018
+!coche1.kilometraje := 85000
+!coche1.tipo := #coche
+
+!insert (cliente1, coche1) into VehiculosCliente
+
+!new ZonaTrabajo('zonaCoches')
+!zonaCoches.codigo := 'Z-COCHE-01'
+!zonaCoches.tipoAdmitido := #coche
+!zonaCoches.maxVehiculos := 2
+
+!new Mecanico('mecCoches')
+!mecCoches.dni := '22222222B'
+!mecCoches.nombre := 'Antonio'
+!mecCoches.apellidos := 'Lopez Garcia'
+!mecCoches.telefono := '600333444'
+!mecCoches.correoElectronico := 'antonio.lopez@taller.com'
+!mecCoches.antiguedad := 6
+!mecCoches.salario := 1650.0
+!mecCoches.especialidad := #coche
+
+-- Repuesto con solo 3 unidades en stock (minimo recomendado 2)
+!new Repuesto('pastillas')
+!pastillas.codigoReferencia := 'REF-PF-001'
+!pastillas.tipo := #otro
+!pastillas.nombre := 'Juego de pastillas de freno delanteras'
+!pastillas.precioUnitario := 35.0
+!pastillas.stock := 3
+!pastillas.stockMinimo := 2
+
+-- Cita ACTIVA (programada)
+!new Cita('cita1')
+!cita1.inicio := 30
+!cita1.finEstimado := 34
+!cita1.motivo := 'Cambio de pastillas de freno'
+!cita1.estado := EstadoCita::programada
+
+!insert (coche1, cita1) into CitasVehiculo
+!insert (cita1, zonaCoches) into UsoZona
+
+-- Reparacion PENDIENTE que necesita repuestos
+!new Reparacion('repFrenos')
+!repFrenos.descripcion := 'Sustitucion de pastillas de freno'
+!repFrenos.estado := EstadoIntervencion::pendiente
+!repFrenos.averia := 'Pastillas de freno desgastadas'
+!repFrenos.gravedad := #media
+
+!insert (cita1, repFrenos) into IntervencionesCita
+
+!new IntervencionMecanico('imFrenos') between (repFrenos, mecCoches)
+!imFrenos.horasTrabajadas := 0.0
+!imFrenos.tarifaHora := 35.0
+!imFrenos.tareaRealizada := 'Cambio de pastillas'
+
+-- Reserva de 2 unidades (2 <= stock 3): estado valido
+!new DetalleRepuesto('detPastillas') between (repFrenos, pastillas)
+!detPastillas.cantidad := 2
+!detPastillas.precioUnitarioAplicado := 35.0
+
+-- Comprobacion: aqui TODOS los invariantes deben dar OK
+check
+
+-- --------------------------------------------------------------------------
+-- 2. INTRODUCCION DEL ERROR (se cambia un unico dato)
+-- --------------------------------------------------------------------------
+-- La reparacion pasa a necesitar 5 unidades, pero solo hay 3 en stock.
+
+!detPastillas.cantidad := 5
+
+-- Resultado esperado: solo falla Repuesto::StockComprometidoNoSuperaDisponible
+-- (objeto pastillas: 5 unidades comprometidas > stock 3)
+-- Nota: por esto mismo, la precondicion de Reparacion::iniciar()
+-- (stockSuficienteParaIniciar) tampoco se cumpliria.
+check
+
+-- ++++ FIN DE BLOQUE DE CODIGO GENERADO POR IA ++++

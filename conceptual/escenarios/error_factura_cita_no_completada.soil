@@ -1,0 +1,103 @@
+-- ==========================================================================
+-- ESCENARIO NEGATIVO: error_factura_cita_no_completada.soil
+-- Invariante a violar : Cita::FacturaSoloEnCitaCompletada
+-- Responsable         : Miembro 3 (Nacho)
+-- Ejecucion en USE    : use tallerMecanico_v2.use
+--                       use> open escenarios/error_factura_cita_no_completada.soil
+-- Idea: la cita se ha alargado y sigue EN CURSO, pero se emite su factura
+--       antes de completarla. El enunciado dice que una cita no completada
+--       no puede tener factura asociada.
+-- ==========================================================================
+
+-- Nota: los estados se escriben cualificados (EstadoCita::x, EstadoIntervencion::x)
+--       porque "pendiente" y "enCurso" existen en varias enumeraciones y "#x"
+--       resulta ambiguo en USE.
+
+-- ++++ COMIENZO DE BLOQUE DE CODIGO GENERADO POR IA ++++
+
+-- --------------------------------------------------------------------------
+-- 1. ESTADO BASE VALIDO
+-- --------------------------------------------------------------------------
+
+-- Instante 16: la cita (10-14) se ha retrasado y sigue en curso
+!new Clock('clock')
+!clock.now := 16
+
+!new Cliente('cliente1')
+!cliente1.dni := '12345678A'
+!cliente1.nombre := 'Lucia'
+!cliente1.apellidos := 'Martin Ruiz'
+!cliente1.telefono := '600111222'
+!cliente1.correoElectronico := 'lucia.martin@email.com'
+!cliente1.direccion := 'Calle Larios 5, Malaga'
+
+!new Vehiculo('coche1')
+!coche1.matricula := '1234ABC'
+!coche1.marca := 'Seat'
+!coche1.modelo := 'Leon'
+!coche1.anio := 2018
+!coche1.kilometraje := 85000
+!coche1.tipo := #coche
+
+!insert (cliente1, coche1) into VehiculosCliente
+
+!new ZonaTrabajo('zonaCoches')
+!zonaCoches.codigo := 'Z-COCHE-01'
+!zonaCoches.tipoAdmitido := #coche
+!zonaCoches.maxVehiculos := 2
+
+!new Mecanico('mecCoches')
+!mecCoches.dni := '22222222B'
+!mecCoches.nombre := 'Antonio'
+!mecCoches.apellidos := 'Lopez Garcia'
+!mecCoches.telefono := '600333444'
+!mecCoches.correoElectronico := 'antonio.lopez@taller.com'
+!mecCoches.antiguedad := 6
+!mecCoches.salario := 1650.0
+!mecCoches.especialidad := #coche
+
+-- Cita EN CURSO
+!new Cita('cita1')
+!cita1.inicio := 10
+!cita1.finEstimado := 14
+!cita1.motivo := 'Testigo de bateria encendido'
+!cita1.estado := EstadoCita::enCurso
+
+!insert (coche1, cita1) into CitasVehiculo
+!insert (cita1, zonaCoches) into UsoZona
+
+-- Reparacion en curso (cita en curso + mecanico asignado: valido)
+!new Reparacion('repBateria')
+!repBateria.descripcion := 'Diagnostico y sustitucion de la bateria'
+!repBateria.estado := EstadoIntervencion::enCurso
+!repBateria.averia := 'Bateria descargada'
+!repBateria.gravedad := #leve
+
+!insert (cita1, repBateria) into IntervencionesCita
+
+!new IntervencionMecanico('imBateria') between (repBateria, mecCoches)
+!imBateria.horasTrabajadas := 2.0
+!imBateria.tarifaHora := 30.0
+!imBateria.tareaRealizada := 'Comprobacion del circuito de carga'
+
+-- Comprobacion: aqui TODOS los invariantes deben dar OK
+check
+
+-- --------------------------------------------------------------------------
+-- 2. INTRODUCCION DEL ERROR (factura sobre una cita no completada)
+-- --------------------------------------------------------------------------
+-- Se emite la factura en el instante 16 (posterior al fin estimado 14,
+-- para no romper FechaEmisionPosteriorFinCita) aunque la cita sigue en curso.
+
+!new Factura('factura1')
+!factura1.numero := 'F-2026-0001'
+!factura1.fechaEmision := 16
+!factura1.iva := 21.0
+
+!insert (cita1, factura1) into FacturacionCita
+
+-- Resultado esperado: solo falla Cita::FacturaSoloEnCitaCompletada
+-- (objeto cita1: tiene factura pero estado = #enCurso)
+check
+
+-- ++++ FIN DE BLOQUE DE CODIGO GENERADO POR IA ++++

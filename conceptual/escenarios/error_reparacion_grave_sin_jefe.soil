@@ -1,0 +1,115 @@
+-- ==========================================================================
+-- ESCENARIO NEGATIVO: error_reparacion_grave_sin_jefe.soil
+-- Invariante a violar : Reparacion::JefeObligatorioEnReparacionGrave
+-- Responsable         : Miembro 3 (Nacho)
+-- Ejecucion en USE    : use tallerMecanico_v2.use
+--                       use> open escenarios/error_reparacion_grave_sin_jefe.soil
+-- Idea: una reparacion de gravedad "grave" esta supervisada por un jefe
+--       (estado valido) y despues se elimina el enlace de supervision.
+--       El enunciado obliga a que toda reparacion grave tenga un jefe.
+-- ==========================================================================
+
+-- Nota: los estados se escriben cualificados (EstadoCita::x, EstadoIntervencion::x)
+--       porque "pendiente" y "enCurso" existen en varias enumeraciones y "#x"
+--       resulta ambiguo en USE.
+
+-- ++++ COMIENZO DE BLOQUE DE CODIGO GENERADO POR IA ++++
+
+-- --------------------------------------------------------------------------
+-- 1. ESTADO BASE VALIDO
+-- --------------------------------------------------------------------------
+
+!new Clock('clock')
+!clock.now := 15
+
+!new Cliente('cliente1')
+!cliente1.dni := '12345678A'
+!cliente1.nombre := 'Lucia'
+!cliente1.apellidos := 'Martin Ruiz'
+!cliente1.telefono := '600111222'
+!cliente1.correoElectronico := 'lucia.martin@email.com'
+!cliente1.direccion := 'Calle Larios 5, Malaga'
+
+!new Vehiculo('coche1')
+!coche1.matricula := '1234ABC'
+!coche1.marca := 'Seat'
+!coche1.modelo := 'Leon'
+!coche1.anio := 2018
+!coche1.kilometraje := 85000
+!coche1.tipo := #coche
+
+!insert (cliente1, coche1) into VehiculosCliente
+
+!new ZonaTrabajo('zonaCoches')
+!zonaCoches.codigo := 'Z-COCHE-01'
+!zonaCoches.tipoAdmitido := #coche
+!zonaCoches.maxVehiculos := 2
+
+!new Mecanico('mecCoches')
+!mecCoches.dni := '22222222B'
+!mecCoches.nombre := 'Antonio'
+!mecCoches.apellidos := 'Lopez Garcia'
+!mecCoches.telefono := '600333444'
+!mecCoches.correoElectronico := 'antonio.lopez@taller.com'
+!mecCoches.antiguedad := 6
+!mecCoches.salario := 1650.0
+!mecCoches.especialidad := #coche
+
+!new Jefe('jefe1')
+!jefe1.dni := '44444444D'
+!jefe1.nombre := 'Carmen'
+!jefe1.apellidos := 'Navarro Diaz'
+!jefe1.telefono := '600777888'
+!jefe1.correoElectronico := 'carmen.navarro@taller.com'
+!jefe1.antiguedad := 15
+!jefe1.salario := 2600.0
+
+!new Cita('cita1')
+!cita1.inicio := 20
+!cita1.finEstimado := 26
+!cita1.motivo := 'El coche pierde potencia y huele a quemado'
+!cita1.estado := EstadoCita::programada
+
+!insert (coche1, cita1) into CitasVehiculo
+!insert (cita1, zonaCoches) into UsoZona
+
+-- Reparacion GRAVE pendiente, con mecanico asignado
+!new Reparacion('repMotor')
+!repMotor.descripcion := 'Sustitucion de la junta de culata'
+!repMotor.estado := EstadoIntervencion::pendiente
+!repMotor.averia := 'Junta de culata quemada'
+!repMotor.gravedad := #grave
+
+!insert (cita1, repMotor) into IntervencionesCita
+
+!new IntervencionMecanico('imMotor') between (repMotor, mecCoches)
+!imMotor.horasTrabajadas := 0.0
+!imMotor.tarifaHora := 40.0
+!imMotor.tareaRealizada := 'Desmontaje de culata'
+
+-- Lavado sin supervisor: la supervision es opcional si no es reparacion grave
+!new Lavado('lavado1')
+!lavado1.descripcion := 'Lavado tras la reparacion'
+!lavado1.estado := EstadoIntervencion::pendiente
+!lavado1.tipoLavado := #exterior
+
+!insert (cita1, lavado1) into IntervencionesCita
+
+-- El jefe supervisa la reparacion grave (requisito cumplido)
+!insert (jefe1, repMotor) into SupervisionIntervencion
+
+-- Comprobacion: aqui TODOS los invariantes deben dar OK
+check
+
+-- --------------------------------------------------------------------------
+-- 2. INTRODUCCION DEL ERROR (se elimina un unico enlace)
+-- --------------------------------------------------------------------------
+-- El jefe deja de supervisar la reparacion grave.
+
+!delete (jefe1, repMotor) from SupervisionIntervencion
+
+-- Resultado esperado: solo falla Reparacion::JefeObligatorioEnReparacionGrave
+-- (objeto repMotor: gravedad = #grave y supervisor indefinido)
+check
+
+-- ++++ FIN DE BLOQUE DE CODIGO GENERADO POR IA ++++

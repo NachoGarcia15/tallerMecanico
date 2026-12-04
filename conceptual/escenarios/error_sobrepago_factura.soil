@@ -1,0 +1,148 @@
+-- ==========================================================================
+-- ESCENARIO NEGATIVO: error_sobrepago_factura.soil
+-- Invariante a violar : Factura::SumaPagosNoSuperaTotal
+-- Responsable         : Miembro 3 (Nacho)
+-- Ejecucion en USE    : use tallerMecanico_v2.use
+--                       use> open escenarios/error_sobrepago_factura.soil
+-- Idea: una cita completada tiene su factura con un pago parcial (valido).
+--       Despues se registra un segundo pago que hace que la suma de pagos
+--       supere el importe total con IVA de la factura.
+-- ==========================================================================
+
+-- Nota: los estados se escriben cualificados (EstadoCita::x, EstadoIntervencion::x)
+--       porque "pendiente" y "enCurso" existen en varias enumeraciones y "#x"
+--       resulta ambiguo en USE.
+
+-- ++++ COMIENZO DE BLOQUE DE CODIGO GENERADO POR IA ++++
+
+-- --------------------------------------------------------------------------
+-- 1. ESTADO BASE VALIDO
+-- --------------------------------------------------------------------------
+
+!new Clock('clock')
+!clock.now := 40
+
+!new Cliente('cliente1')
+!cliente1.dni := '12345678A'
+!cliente1.nombre := 'Lucia'
+!cliente1.apellidos := 'Martin Ruiz'
+!cliente1.telefono := '600111222'
+!cliente1.correoElectronico := 'lucia.martin@email.com'
+!cliente1.direccion := 'Calle Larios 5, Malaga'
+
+!new Vehiculo('coche1')
+!coche1.matricula := '1234ABC'
+!coche1.marca := 'Seat'
+!coche1.modelo := 'Leon'
+!coche1.anio := 2018
+!coche1.kilometraje := 85000
+!coche1.tipo := #coche
+
+!insert (cliente1, coche1) into VehiculosCliente
+
+!new ZonaTrabajo('zonaCoches')
+!zonaCoches.codigo := 'Z-COCHE-01'
+!zonaCoches.tipoAdmitido := #coche
+!zonaCoches.maxVehiculos := 2
+
+!new Mecanico('mecCoches')
+!mecCoches.dni := '22222222B'
+!mecCoches.nombre := 'Antonio'
+!mecCoches.apellidos := 'Lopez Garcia'
+!mecCoches.telefono := '600333444'
+!mecCoches.correoElectronico := 'antonio.lopez@taller.com'
+!mecCoches.antiguedad := 6
+!mecCoches.salario := 1650.0
+!mecCoches.especialidad := #coche
+
+-- Repuesto (stock ya descontado tras la reparacion)
+!new Repuesto('pastillas')
+!pastillas.codigoReferencia := 'REF-PF-001'
+!pastillas.tipo := #otro
+!pastillas.nombre := 'Juego de pastillas de freno delanteras'
+!pastillas.precioUnitario := 25.0
+!pastillas.stock := 8
+!pastillas.stockMinimo := 2
+
+-- Cita COMPLETADA (instantes 10-18)
+!new Cita('cita1')
+!cita1.inicio := 10
+!cita1.finEstimado := 18
+!cita1.motivo := 'Revision general y frenos'
+!cita1.estado := EstadoCita::completada
+
+!insert (coche1, cita1) into CitasVehiculo
+!insert (cita1, zonaCoches) into UsoZona
+
+-- Revision finalizada, NO apta (genera una reparacion)
+!new Revision('rev1')
+!rev1.descripcion := 'Revision general del vehiculo'
+!rev1.estado := EstadoIntervencion::finalizada
+!rev1.diagnostico := 'Pastillas de freno por debajo del minimo'
+!rev1.apto := false
+
+!insert (cita1, rev1) into IntervencionesCita
+
+-- Reparacion finalizada derivada de la revision
+!new Reparacion('repFrenos')
+!repFrenos.descripcion := 'Sustitucion de pastillas de freno'
+!repFrenos.estado := EstadoIntervencion::finalizada
+!repFrenos.averia := 'Pastillas desgastadas'
+!repFrenos.gravedad := #leve
+
+!insert (cita1, repFrenos) into IntervencionesCita
+!insert (rev1, repFrenos) into ReparacionesDerivadas
+
+-- Mano de obra: 1.5h * 40 = 60.0  y  2.0h * 40 = 80.0
+!new IntervencionMecanico('imRev') between (rev1, mecCoches)
+!imRev.horasTrabajadas := 1.5
+!imRev.tarifaHora := 40.0
+!imRev.tareaRealizada := 'Inspeccion general'
+
+!new IntervencionMecanico('imRep') between (repFrenos, mecCoches)
+!imRep.horasTrabajadas := 2.0
+!imRep.tarifaHora := 40.0
+!imRep.tareaRealizada := 'Cambio de pastillas delanteras'
+
+-- Repuestos: 2 * 25.0 = 50.0
+!new DetalleRepuesto('detPastillas') between (repFrenos, pastillas)
+!detPastillas.cantidad := 2
+!detPastillas.precioUnitarioAplicado := 25.0
+
+-- Factura: baseImponible = 60 + 80 + 50 = 190.0
+--          importeTotal  = 190.0 * 1.21 = 229.9
+!new Factura('factura1')
+!factura1.numero := 'F-2026-0002'
+!factura1.fechaEmision := 20
+!factura1.iva := 21.0
+
+!insert (cita1, factura1) into FacturacionCita
+
+-- Primer pago de 100.0 -> estadoPago = #parcial (valido)
+!new Pago('pago1')
+!pago1.fechaPago := 20
+!pago1.importe := 100.0
+!pago1.metodoPago := #efectivo
+
+!insert (factura1, pago1) into PagosFactura
+
+-- Comprobacion: aqui TODOS los invariantes deben dar OK
+check
+
+-- --------------------------------------------------------------------------
+-- 2. INTRODUCCION DEL ERROR (un unico pago que excede el total)
+-- --------------------------------------------------------------------------
+-- Se registra un segundo pago de 200.0: totalPagado = 300.0 > 229.9
+
+!new Pago('pago2')
+!pago2.fechaPago := 30
+!pago2.importe := 200.0
+!pago2.metodoPago := #transferencia
+
+!insert (factura1, pago2) into PagosFactura
+
+-- Resultado esperado: solo falla Factura::SumaPagosNoSuperaTotal
+-- (objeto factura1: totalPagado = 300.0 > importeTotal = 229.9)
+check
+
+-- ++++ FIN DE BLOQUE DE CODIGO GENERADO POR IA ++++

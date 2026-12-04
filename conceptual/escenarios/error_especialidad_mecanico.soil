@@ -1,0 +1,115 @@
+-- ==========================================================================
+-- ESCENARIO NEGATIVO: error_especialidad_mecanico.soil
+-- Invariante a violar : Mecanico::EspecialidadMecanicoCompatible
+-- Responsable         : Miembro 3 (Nacho)
+-- Ejecucion en USE    : use tallerMecanico_v2.use
+--                       use> open escenarios/error_especialidad_mecanico.soil
+-- Idea: un mecanico especialista en motos se asigna a una reparacion de un
+--       coche. El enunciado exige que un mecanico solo trabaje con vehiculos
+--       de su especialidad.
+-- ==========================================================================
+
+-- Nota: los estados se escriben cualificados (EstadoCita::x, EstadoIntervencion::x)
+--       porque "pendiente" y "enCurso" existen en varias enumeraciones y "#x"
+--       resulta ambiguo en USE.
+
+-- ++++ COMIENZO DE BLOQUE DE CODIGO GENERADO POR IA ++++
+
+-- --------------------------------------------------------------------------
+-- 1. ESTADO BASE VALIDO
+-- --------------------------------------------------------------------------
+
+-- Reloj del sistema (obligatorio: SingletonClock)
+!new Clock('clock')
+!clock.now := 5
+
+-- Cliente y su vehiculo (multiplicidad 1 <-> 1..*)
+!new Cliente('cliente1')
+!cliente1.dni := '12345678A'
+!cliente1.nombre := 'Lucia'
+!cliente1.apellidos := 'Martin Ruiz'
+!cliente1.telefono := '600111222'
+!cliente1.correoElectronico := 'lucia.martin@email.com'
+!cliente1.direccion := 'Calle Larios 5, Malaga'
+
+!new Vehiculo('coche1')
+!coche1.matricula := '1234ABC'
+!coche1.marca := 'Seat'
+!coche1.modelo := 'Leon'
+!coche1.anio := 2018
+!coche1.kilometraje := 85000
+!coche1.tipo := #coche
+
+!insert (cliente1, coche1) into VehiculosCliente
+
+-- Zona de trabajo para coches
+!new ZonaTrabajo('zonaCoches')
+!zonaCoches.codigo := 'Z-COCHE-01'
+!zonaCoches.tipoAdmitido := #coche
+!zonaCoches.maxVehiculos := 2
+
+-- Mecanico especialista en coches (el correcto)
+!new Mecanico('mecCoches')
+!mecCoches.dni := '22222222B'
+!mecCoches.nombre := 'Antonio'
+!mecCoches.apellidos := 'Lopez Garcia'
+!mecCoches.telefono := '600333444'
+!mecCoches.correoElectronico := 'antonio.lopez@taller.com'
+!mecCoches.antiguedad := 6
+!mecCoches.salario := 1650.0
+!mecCoches.especialidad := #coche
+
+-- Mecanico especialista en motos (todavia sin asignar: estado valido)
+!new Mecanico('mecMotos')
+!mecMotos.dni := '33333333C'
+!mecMotos.nombre := 'Pablo'
+!mecMotos.apellidos := 'Sanchez Torres'
+!mecMotos.telefono := '600555666'
+!mecMotos.correoElectronico := 'pablo.sanchez@taller.com'
+!mecMotos.antiguedad := 3
+!mecMotos.salario := 1500.0
+!mecMotos.especialidad := #moto
+
+-- Cita programada del coche en la zona de coches
+!new Cita('cita1')
+!cita1.inicio := 10
+!cita1.finEstimado := 14
+!cita1.motivo := 'Ruido al frenar'
+!cita1.estado := EstadoCita::programada
+
+!insert (coche1, cita1) into CitasVehiculo
+!insert (cita1, zonaCoches) into UsoZona
+
+-- Reparacion leve pendiente (no requiere jefe ni repuestos)
+!new Reparacion('repFrenos')
+!repFrenos.descripcion := 'Revisar y ajustar el sistema de frenos'
+!repFrenos.estado := EstadoIntervencion::pendiente
+!repFrenos.averia := 'Chirrido en pastillas delanteras'
+!repFrenos.gravedad := #leve
+
+!insert (cita1, repFrenos) into IntervencionesCita
+
+-- Asignacion correcta: mecanico de coches en la reparacion del coche
+!new IntervencionMecanico('imCorrecta') between (repFrenos, mecCoches)
+!imCorrecta.horasTrabajadas := 0.0
+!imCorrecta.tarifaHora := 35.0
+!imCorrecta.tareaRealizada := 'Ajuste de frenos delanteros'
+
+-- Comprobacion: aqui TODOS los invariantes deben dar OK
+check
+
+-- --------------------------------------------------------------------------
+-- 2. INTRODUCCION DEL ERROR (un unico enlace erroneo)
+-- --------------------------------------------------------------------------
+-- Se asigna el mecanico de MOTOS a la reparacion de un COCHE.
+
+!new IntervencionMecanico('imErronea') between (repFrenos, mecMotos)
+!imErronea.horasTrabajadas := 0.0
+!imErronea.tarifaHora := 30.0
+!imErronea.tareaRealizada := 'Apoyo en el ajuste de frenos'
+
+-- Resultado esperado: solo falla Mecanico::EspecialidadMecanicoCompatible
+-- (objeto mecMotos: especialidad = #moto, pero repFrenos.cita.vehiculo.tipo = #coche)
+check
+
+-- ++++ FIN DE BLOQUE DE CODIGO GENERADO POR IA ++++
