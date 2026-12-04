@@ -13,7 +13,7 @@
 --       porque "pendiente" y "enCurso" existen en varias enumeraciones y "#x"
 --       resulta ambiguo en USE.
 
--- ++++ COMIENZO DE BLOQUE DE CODIGO GENERADO POR IA ++++
+-- //// COMIENZO DE BLOQUE DE CÓDIGO DE IA MODIFICADO ////
 
 -- --------------------------------------------------------------------------
 -- 1. ESTADO BASE VALIDO
@@ -109,4 +109,4 @@ check
 -- (stockSuficienteParaIniciar) tampoco se cumpliria.
 check
 
--- ++++ FIN DE BLOQUE DE CODIGO GENERADO POR IA ++++
+-- //// FIN DE BLOQUE DE CÓDIGO DE IA MODIFICADO ////

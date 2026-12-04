@@ -13,7 +13,7 @@
 --       porque "pendiente" y "enCurso" existen en varias enumeraciones y "#x"
 --       resulta ambiguo en USE.
 
--- ++++ COMIENZO DE BLOQUE DE CODIGO GENERADO POR IA ++++
+-- //// COMIENZO DE BLOQUE DE CÓDIGO DE IA MODIFICADO ////
 
 -- --------------------------------------------------------------------------
 -- 1. ESTADO BASE VALIDO
@@ -112,4 +112,4 @@ check
 -- (objeto mecMotos: especialidad = #moto, pero repFrenos.cita.vehiculo.tipo = #coche)
 check
 
--- ++++ FIN DE BLOQUE DE CODIGO GENERADO POR IA ++++
+-- //// FIN DE BLOQUE DE CÓDIGO DE IA MODIFICADO ////
