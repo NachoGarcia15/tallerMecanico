@@ -1,0 +1,99 @@
+-- ==========================================================================
+-- ESCENARIO NEGATIVO: error_capacidad_zona.soil
+-- Invariante a violar : ZonaTrabajo::NoSuperarCapacidadZona
+-- Responsable         : Miembro 2 (Sergio)
+-- Ejecucion en USE    : use tallerMecanico_v2.use
+--                       use> open escenarios/error_capacidad_zona.soil
+-- Idea: En el taller puede haber varias zonas de trabajo con capacidades distintas.
+-- No puede haber mas citas asignadas en un mismo plazo de tiempo a una zona de trabajo
+-- que plazas tenga dicha zona.
+-- ==========================================================================
+
+-- Nota: los estados se escriben cualificados (EstadoCita::x, EstadoIntervencion::x)
+--       porque "pendiente" y "enCurso" existen en varias enumeraciones y "#x"
+--       resulta ambiguo en USE.
+
+-- 1. ESTADO BASE
+!new Clock('clock')
+!clock.now := 1
+
+!new Cliente('cliente1')
+!cliente1.dni := '12345678A'
+!cliente1.nombre := 'Lucia'
+!cliente1.apellidos := 'Martin Ruiz'
+!cliente1.telefono := '600111222'
+!cliente1.correoElectronico := 'lucia.martin@email.com'
+!cliente1.direccion := 'Calle Larios 5, Malaga'
+
+!new Cliente('cliente2')
+!cliente2.dni := '87654321Z'
+!cliente2.nombre := 'Pablo'
+!cliente2.apellidos := 'Gomez Diaz'
+!cliente2.telefono := '600555666'
+!cliente2.correoElectronico := 'pablo.gomez@email.com'
+!cliente2.direccion := 'Avenida de Andalucia 12, Malaga'
+
+-- Dos vehiculos DISTINTOS
+!new Vehiculo('coche1')
+!coche1.matricula := '1234ABC'
+!coche1.marca := 'Seat'
+!coche1.modelo := 'Leon'
+!coche1.anio := 2018
+!coche1.kilometraje := 85000
+!coche1.tipo := TipoVehiculo::coche
+
+!new Vehiculo('coche2')
+!coche2.matricula := '5678DEF'
+!coche2.marca := 'Renault'
+!coche2.modelo := 'Clio'
+!coche2.anio := 2020
+!coche2.kilometraje := 40000
+!coche2.tipo := TipoVehiculo::coche
+
+!insert (cliente1, coche1) into VehiculosCliente
+!insert (cliente2, coche2) into VehiculosCliente
+
+!new ZonaTrabajo('zonaCoches')
+!zonaCoches.codigo := 'Z-COCHE-01'
+!zonaCoches.tipoAdmitido := TipoVehiculo::coche
+!zonaCoches.maxVehiculos := 1
+
+!new Cita('cita1')
+!cita1.inicio := 2
+!cita1.finEstimado := 4
+!cita1.motivo := 'Cambio de aceite'
+!cita1.estado := EstadoCita::programada
+
+!insert (coche1, cita1) into CitasVehiculo
+!insert (cita1, zonaCoches) into UsoZona
+
+!new Revision('revAceite')
+!revAceite.descripcion := 'Revision de niveles y aceite'
+!revAceite.estado := EstadoIntervencion::pendiente
+!revAceite.diagnostico := 'POR DETERMINAR'
+!revAceite.apto := false
+
+!insert (cita1, revAceite) into IntervencionesCita
+
+!new Cita('cita2')
+!cita2.inicio := 3
+!cita2.finEstimado := 5
+!cita2.motivo := 'Lavado completo'
+!cita2.estado := EstadoCita::programada
+
+!insert (coche2, cita2) into CitasVehiculo
+
+!new Lavado('lavCompleto')
+!lavCompleto.descripcion := 'Lavado interior y exterior'
+!lavCompleto.estado := EstadoIntervencion::pendiente
+!lavCompleto.tipoLavado := TipoLavado::ambos
+
+!insert (cita2, lavCompleto) into IntervencionesCita
+
+
+-- 2. VIOLACION: la segunda cita solapada se asigna a la MISMA zona
+!insert (cita2, zonaCoches) into UsoZona
+
+
+-- 3. COMPROBACION
+check -d -v
