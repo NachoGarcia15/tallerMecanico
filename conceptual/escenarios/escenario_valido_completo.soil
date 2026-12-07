@@ -1,0 +1,276 @@
+-- ==========================================================================
+-- ESCENARIO VALIDO MAESTRO: escenario_valido_completo.soil
+-- Objetivo: Instanciar todas las clases concretas (13) y clases asociacion (2),
+--           validar todos los invariantes OCL y comprobar todos los atributos
+--           derivados en sus distintos estados.
+-- ==========================================================================
+
+-- --------------------------------------------------------------------------
+-- 1. RELOJ DEL SISTEMA (Clock)
+-- --------------------------------------------------------------------------
+!new Clock('clock')
+!clock.now := 50
+
+-- --------------------------------------------------------------------------
+-- 2. USUARIOS: CLIENTES (2), MECANICOS (2) Y JEFE (1)
+-- --------------------------------------------------------------------------
+-- Cliente 1: tendra una factura pagada y otra parcial con > 30 dias (moroso = true)
+!new Cliente('clienteMoroso')
+!clienteMoroso.dni := '11111111A'
+!clienteMoroso.nombre := 'Carlos'
+!clienteMoroso.apellidos := 'Gomez Perez'
+!clienteMoroso.telefono := '600111222'
+!clienteMoroso.correoElectronico := 'carlos.gomez@email.com'
+!clienteMoroso.direccion := 'Avda. de Andalucia 12, Malaga'
+
+-- Cliente 2: tendra una factura pendiente reciente <= 30 dias (moroso = false)
+!new Cliente('clienteAlDia')
+!clienteAlDia.dni := '22222222B'
+!clienteAlDia.nombre := 'Elena'
+!clienteAlDia.apellidos := 'Navarro Soler'
+!clienteAlDia.telefono := '600333444'
+!clienteAlDia.correoElectronico := 'elena.navarro@email.com'
+!clienteAlDia.direccion := 'Calle Alcazabilla 8, Malaga'
+
+-- Mecanico especialista en coches
+!new Mecanico('mecCoches')
+!mecCoches.dni := '33333333C'
+!mecCoches.nombre := 'Antonio'
+!mecCoches.apellidos := 'Lopez Garcia'
+!mecCoches.telefono := '600555666'
+!mecCoches.correoElectronico := 'antonio.lopez@taller.com'
+!mecCoches.antiguedad := 7
+!mecCoches.salario := 1800.0
+!mecCoches.especialidad := TipoVehiculo::coche
+
+-- Mecanico especialista en motos
+!new Mecanico('mecMotos')
+!mecMotos.dni := '44444444D'
+!mecMotos.nombre := 'Lucia'
+!mecMotos.apellidos := 'Ruiz Mendoza'
+!mecMotos.telefono := '600777888'
+!mecMotos.correoElectronico := 'lucia.ruiz@taller.com'
+!mecMotos.antiguedad := 4
+!mecMotos.salario := 1650.0
+!mecMotos.especialidad := TipoVehiculo::moto
+
+-- Jefe de taller (obligatorio para supervisar reparaciones graves)
+!new Jefe('jefeTaller')
+!jefeTaller.dni := '55555555E'
+!jefeTaller.nombre := 'Javier'
+!jefeTaller.apellidos := 'Ortega Campos'
+!jefeTaller.telefono := '600999000'
+!jefeTaller.correoElectronico := 'javier.ortega@taller.com'
+!jefeTaller.antiguedad := 12
+!jefeTaller.salario := 2600.0
+
+-- --------------------------------------------------------------------------
+-- 3. VEHICULOS (2) Y ZONAS DE TRABAJO (2)
+-- --------------------------------------------------------------------------
+!new Vehiculo('coche1')
+!coche1.matricula := '1234ABC'
+!coche1.marca := 'Seat'
+!coche1.modelo := 'Leon'
+!coche1.anio := 2019
+!coche1.kilometraje := 78000
+!coche1.tipo := TipoVehiculo::coche
+!insert (clienteMoroso, coche1) into VehiculosCliente
+
+!new Vehiculo('moto1')
+!moto1.matricula := '5678DEF'
+!moto1.marca := 'Yamaha'
+!moto1.modelo := 'MT-07'
+!moto1.anio := 2021
+!moto1.kilometraje := 19500
+!moto1.tipo := TipoVehiculo::moto
+!insert (clienteAlDia, moto1) into VehiculosCliente
+
+!new ZonaTrabajo('zonaCoches')
+!zonaCoches.codigo := 'Z-COCHE-01'
+!zonaCoches.tipoAdmitido := TipoVehiculo::coche
+!zonaCoches.maxVehiculos := 2
+
+!new ZonaTrabajo('zonaMotos')
+!zonaMotos.codigo := 'Z-MOTO-01'
+!zonaMotos.tipoAdmitido := TipoVehiculo::moto
+!zonaMotos.maxVehiculos := 2
+
+-- --------------------------------------------------------------------------
+-- 4. INVENTARIO DE REPUESTOS (2: uno bajo minimos y otro con stock normal)
+-- --------------------------------------------------------------------------
+-- bajoMinimos = false (10 >= 3)
+!new Repuesto('repFiltro')
+!repFiltro.codigoReferencia := 'REF-FIL-001'
+!repFiltro.tipo := TipoRepuesto::filtroAceite
+!repFiltro.nombre := 'Filtro de aceite Bosch'
+!repFiltro.precioUnitario := 20.0
+!repFiltro.stock := 10
+!repFiltro.stockMinimo := 3
+
+-- bajoMinimos = true (2 < 5)
+!new Repuesto('repEmbrague')
+!repEmbrague.codigoReferencia := 'REF-MOT-002'
+!repEmbrague.tipo := TipoRepuesto::piezaMotor
+!repEmbrague.nombre := 'Kit de embrague bimasa'
+!repEmbrague.precioUnitario := 180.0
+!repEmbrague.stock := 2
+!repEmbrague.stockMinimo := 5
+
+-- --------------------------------------------------------------------------
+-- 5. CITA 1 (coche1): REVISION NO APTA + LAVADO -> FACTURA PAGADA
+-- --------------------------------------------------------------------------
+!new Cita('cita1')
+!cita1.inicio := 5
+!cita1.finEstimado := 8
+!cita1.motivo := 'Revision pre-ITV y limpieza integral'
+!cita1.estado := EstadoCita::completada
+!insert (coche1, cita1) into CitasVehiculo
+!insert (cita1, zonaCoches) into UsoZona
+
+-- Revision no apta (apto = false) que originara una reparacion en cita2
+!new Revision('revCoche')
+!revCoche.descripcion := 'Inspeccion general de seguridad y transmision'
+!revCoche.estado := EstadoIntervencion::finalizada
+!revCoche.diagnostico := 'Desgaste severo en el embrague; requiere sustitucion'
+!revCoche.apto := false
+!insert (cita1, revCoche) into IntervencionesCita
+
+!new IntervencionMecanico('imRevCoche') between (revCoche, mecCoches)
+!imRevCoche.horasTrabajadas := 1.0
+!imRevCoche.tarifaHora := 40.0
+!imRevCoche.tareaRealizada := 'Diagnosis completa y prueba en elevador'
+
+-- Lavado completo
+!new Lavado('lavCoche')
+!lavCoche.descripcion := 'Limpieza interior y exterior tras revision'
+!lavCoche.estado := EstadoIntervencion::finalizada
+!lavCoche.tipoLavado := TipoLavado::ambos
+!insert (cita1, lavCoche) into IntervencionesCita
+
+!new IntervencionMecanico('imLavCoche') between (lavCoche, mecCoches)
+!imLavCoche.horasTrabajadas := 1.0
+!imLavCoche.tarifaHora := 20.0
+!imLavCoche.tareaRealizada := 'Lavado carroceria y aspirado interior'
+
+-- Factura 1: baseImponible = 40 + 20 = 60.0 | IVA 21% -> importeTotal = 72.60
+!new Factura('factPagada')
+!factPagada.numero := 'FAC-2026-001'
+!factPagada.fechaEmision := 9
+!factPagada.iva := 21.0
+!insert (cita1, factPagada) into FacturacionCita
+
+-- Pago completo -> estadoPago = #pagada
+!new Pago('pagoCompleto')
+!pagoCompleto.fechaPago := 9
+!pagoCompleto.importe := 72.60
+!pagoCompleto.metodoPago := MetodoPago::tarjeta
+!insert (factPagada, pagoCompleto) into PagosFactura
+
+-- --------------------------------------------------------------------------
+-- 6. CITA 2 (coche1): REPARACION GRAVE DERIVADA -> FACTURA PARCIAL (> 30 dias)
+-- --------------------------------------------------------------------------
+!new Cita('cita2')
+!cita2.inicio := 10
+!cita2.finEstimado := 14
+!cita2.motivo := 'Sustitucion de embrague derivada de revision'
+!cita2.estado := EstadoCita::completada
+!insert (coche1, cita2) into CitasVehiculo
+!insert (cita2, zonaCoches) into UsoZona
+
+-- Reparacion grave supervisada por jefeTaller y derivada de revCoche
+!new Reparacion('repGraveEmbrague')
+!repGraveEmbrague.descripcion := 'Sustitucion completa de kit de embrague y filtro'
+!repGraveEmbrague.estado := EstadoIntervencion::finalizada
+!repGraveEmbrague.averia := 'Embrague patinando en marchas largas'
+!repGraveEmbrague.gravedad := GravedadAveria::grave
+!insert (cita2, repGraveEmbrague) into IntervencionesCita
+!insert (jefeTaller, repGraveEmbrague) into SupervisionIntervencion
+!insert (revCoche, repGraveEmbrague) into ReparacionesDerivadas
+
+!new IntervencionMecanico('imRepGrave') between (repGraveEmbrague, mecCoches)
+!imRepGrave.horasTrabajadas := 3.0
+!imRepGrave.tarifaHora := 50.0
+!imRepGrave.tareaRealizada := 'Desmontaje caja de cambios y montaje kit embrague'
+
+-- Consumo de repuestos en la reparacion (20.0 + 180.0 = 200.0)
+!new DetalleRepuesto('detFiltro') between (repGraveEmbrague, repFiltro)
+!detFiltro.cantidad := 1
+!detFiltro.precioUnitarioAplicado := 20.0
+
+!new DetalleRepuesto('detEmbrague') between (repGraveEmbrague, repEmbrague)
+!detEmbrague.cantidad := 1
+!detEmbrague.precioUnitarioAplicado := 180.0
+
+-- Factura 2: baseImponible = 150 + 200 = 350.0 | IVA 21% -> importeTotal = 423.50
+-- Emitida en t = 15 (clock.now = 50 -> 50 - 15 = 35 > 30 dias -> clienteMoroso.moroso = true)
+!new Factura('factParcial')
+!factParcial.numero := 'FAC-2026-002'
+!factParcial.fechaEmision := 15
+!factParcial.iva := 21.0
+!insert (cita2, factParcial) into FacturacionCita
+
+-- Pago parcial -> estadoPago = #parcial
+!new Pago('pagoParcial')
+!pagoParcial.fechaPago := 16
+!pagoParcial.importe := 200.00
+!pagoParcial.metodoPago := MetodoPago::transferencia
+!insert (factParcial, pagoParcial) into PagosFactura
+
+-- --------------------------------------------------------------------------
+-- 7. CITA 3 (moto1): REVISION APTA -> FACTURA PENDIENTE (<= 30 dias)
+-- --------------------------------------------------------------------------
+!new Cita('cita3')
+!cita3.inicio := 20
+!cita3.finEstimado := 22
+!cita3.motivo := 'Revision periodica de los 20.000 km'
+!cita3.estado := EstadoCita::completada
+!insert (moto1, cita3) into CitasVehiculo
+!insert (cita3, zonaMotos) into UsoZona
+
+!new Revision('revMoto')
+!revMoto.descripcion := 'Revision de niveles, frenos y cadena'
+!revMoto.estado := EstadoIntervencion::finalizada
+!revMoto.diagnostico := 'Moto en perfecto estado mecanico'
+!revMoto.apto := true
+!insert (cita3, revMoto) into IntervencionesCita
+
+!new IntervencionMecanico('imRevMoto') between (revMoto, mecMotos)
+!imRevMoto.horasTrabajadas := 1.0
+!imRevMoto.tarifaHora := 30.0
+!imRevMoto.tareaRealizada := 'Revision general y tensado de cadena'
+
+-- Factura 3: baseImponible = 30.0 | IVA 21% -> importeTotal = 36.30
+-- Emitida en t = 40 (clock.now = 50 -> 50 - 40 = 10 <= 30 dias -> clienteAlDia.moroso = false)
+-- Sin pagos -> estadoPago = #pendiente
+!new Factura('factPendiente')
+!factPendiente.numero := 'FAC-2026-003'
+!factPendiente.fechaEmision := 40
+!factPendiente.iva := 21.0
+!insert (cita3, factPendiente) into FacturacionCita
+
+-- --------------------------------------------------------------------------
+-- 8. VERIFICACION DE INVARIANTES Y ATRIBUTOS DERIVADOS
+-- --------------------------------------------------------------------------
+check
+
+-- Comprobacion de atributos derivados en consola:
+?clienteMoroso.moroso
+?clienteAlDia.moroso
+?cita1.duracionEstimada
+?cita2.duracionEstimada
+?revCoche.costeManoObra
+?repGraveEmbrague.costeManoObra
+?repFiltro.bajoMinimos
+?repEmbrague.bajoMinimos
+?factPagada.baseImponible
+?factPagada.importeTotal
+?factPagada.totalPagado
+?factPagada.estadoPago
+?factParcial.baseImponible
+?factParcial.importeTotal
+?factParcial.totalPagado
+?factParcial.estadoPago
+?factPendiente.baseImponible
+?factPendiente.importeTotal
+?factPendiente.totalPagado
+?factPendiente.estadoPago
