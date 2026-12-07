@@ -1,0 +1,211 @@
+-- ==========================================================================
+-- ESCENARIO: escenario_ciclo_citas.soil
+-- Responsable         : Miembro 2 (Sergio Escalante Presa)
+-- Ejecucion en USE    : use tallerMecanico_v2.use
+--                       use> open escenarios/escenario_ciclo_citas.soil
+-- Idea: Comprobar que se cumplen las siguientes restricciones de cambios de estado en el ciclo de la cita.
+-- -> Programada -> En curso / Cancelada
+-- -> En curso -> Completada
+-- -> Completada -> Nada
+-- -> Cancelada -> Programada
+
+-- ==========================================================================
+
+-- Nota: los estados se escriben cualificados (EstadoCita::x, EstadoIntervencion::x)
+--       porque "pendiente" y "enCurso" existen en varias enumeraciones y "#x"
+--       resulta ambiguo en USE.
+
+
+
+-- 1. ESTADO INICIAL
+!new Clock('clock')
+!clock.now := 1
+
+!new Cliente('cliente1')
+!cliente1.dni := '12345678A'
+!cliente1.nombre := 'Lucia'
+!cliente1.apellidos := 'Martin Ruiz'
+!cliente1.telefono := '600111222'
+!cliente1.correoElectronico := 'lucia.martin@email.com'
+!cliente1.direccion := 'Calle Larios 5, Malaga'
+
+!new Vehiculo('coche1')
+!coche1.matricula := '1234ABC'
+!coche1.marca := 'Seat'
+!coche1.modelo := 'Leon'
+!coche1.anio := 2018
+!coche1.kilometraje := 85000
+!coche1.tipo := TipoVehiculo::coche
+
+!insert (cliente1, coche1) into VehiculosCliente
+
+!new ZonaTrabajo('zonaCoches')
+!zonaCoches.codigo := 'Z-COCHE-01'
+!zonaCoches.tipoAdmitido := TipoVehiculo::coche
+!zonaCoches.maxVehiculos := 2
+
+!new Mecanico('mecCoches')
+!mecCoches.dni := '22222222B'
+!mecCoches.nombre := 'Antonio'
+!mecCoches.apellidos := 'Lopez Garcia'
+!mecCoches.telefono := '600333444'
+!mecCoches.correoElectronico := 'antonio.lopez@taller.com'
+!mecCoches.antiguedad := 6
+!mecCoches.salario := 1650.0
+!mecCoches.especialidad := TipoVehiculo::coche
+
+-- Cita PROGRAMADA
+!new Cita('cita1')
+!cita1.inicio := 2
+!cita1.finEstimado := 4
+!cita1.motivo := 'Testigo de bateria encendido'
+!cita1.estado := EstadoCita::programada
+
+!insert (coche1, cita1) into CitasVehiculo
+!insert (cita1, zonaCoches) into UsoZona
+
+-- Reparacion pendiente (cita programada + mecanico asignado: valido)
+!new Reparacion('repBateria')
+!repBateria.descripcion := 'Diagnostico y sustitucion de la bateria'
+!repBateria.estado := EstadoIntervencion::pendiente
+!repBateria.averia := 'Bateria descargada'
+!repBateria.gravedad := GravedadAveria::leve
+
+!insert (cita1, repBateria) into IntervencionesCita
+
+!new Repuesto('bateriaCoche')
+!bateriaCoche.codigoReferencia := 'BatCoche-001'
+!bateriaCoche.tipo := TipoRepuesto::bateria
+!bateriaCoche.nombre := 'Bateria de coche generica'
+!bateriaCoche.precioUnitario := 100.0
+!bateriaCoche.stock := 5
+!bateriaCoche.stockMinimo := 5
+
+!new DetalleRepuesto('repRepBateria') between (repBateria, bateriaCoche)
+!repRepBateria.cantidad := 1
+!repRepBateria.precioUnitarioAplicado := 100.0
+
+
+!new IntervencionMecanico('imBateria') between (repBateria, mecCoches)
+!imBateria.horasTrabajadas := 0.0
+!imBateria.tarifaHora := 30.0
+!imBateria.tareaRealizada := 'Comprobacion del circuito de carga'
+
+-- Cita 2 PROGRAMADA
+!new Cita('cita2')
+!cita2.inicio := 5
+!cita2.finEstimado := 6
+!cita2.motivo := 'Revision ITV'
+!cita2.estado := EstadoCita::programada
+
+!insert (coche1, cita2) into CitasVehiculo
+!insert (cita2, zonaCoches) into UsoZona
+
+-- Revision pendiente (cita programada)
+!new Revision('revisionITV')
+!revisionITV.descripcion := 'Revision PRE-ITV'
+!revisionITV.estado := EstadoIntervencion::pendiente
+!revisionITV.diagnostico := 'POR DETERMINAR'
+!revisionITV.apto := false
+
+!insert (cita2, revisionITV) into IntervencionesCita
+
+
+
+-- 2. COMPROBACION DEL ESTADO INICIAL
+
+-- //// COMIENZO DE BLOQUE DE CODIGO DE IA ////
+check -d -v
+
+?cita1.estado
+?cita2.estado
+?repBateria.estado
+?revisionITV.estado
+?bateriaCoche.stock
+?bateriaCoche.bajoMinimos
+-- //// FIN DE BLOQUE DE CODIGO DE IA ////
+
+
+-- 3. OPERACIONES DE TRANSICION
+
+-- //// COMIENZO DE BLOQUE DE CODIGO DE IA ////
+-- 3.1 Cita::iniciar() 
+!clock.now := 2
+
+?cita1.estado
+
+!openter cita1 iniciar()
+!set cita1.estado := EstadoCita::enCurso
+!opexit
+
+check
+?cita1.estado
+-- //// FIN DE BLOQUE DE CODIGO DE IA ////
+
+
+-- 3.2 Reparacion::iniciar()
+
+?repBateria.estado
+?bateriaCoche.stock
+?bateriaCoche.bajoMinimos
+
+!openter repBateria iniciar()
+!set repBateria.estado := EstadoIntervencion::enCurso
+!set bateriaCoche.stock := bateriaCoche.stock - repRepBateria.cantidad
+!opexit
+
+check
+?repBateria.estado
+?bateriaCoche.stock
+?bateriaCoche.bajoMinimos
+
+!clock.now := 4
+!set imBateria.horasTrabajadas := 1.5
+!set repBateria.estado := EstadoIntervencion::finalizada
+
+check
+?repBateria.estado
+?imBateria.subtotal
+
+-- 3.3 Cita::completar()
+?cita1.estado
+
+!openter cita1 completar()
+!set cita1.estado := EstadoCita::completada
+!opexit
+
+check
+?cita1.estado
+
+-- 3.4 Cita::cancelar()
+?cita2.estado
+?revisionITV.estado
+
+!openter cita2 cancelar()
+!set cita2.estado := EstadoCita::cancelada
+!opexit
+
+check
+?cita2.estado
+?revisionITV.estado
+
+-- 3.5 Cita::reprogramar()
+?cita2.estado
+
+!openter cita2 reprogramar()
+!set cita2.estado := EstadoCita::programada
+!opexit
+
+check
+?cita2.estado
+
+
+-- 4. ESTADO FINAL
+check -d -v
+
+?cita1.estado
+?cita2.estado
+?repBateria.estado
+?revisionITV.estado
+?bateriaCoche.stock
+?bateriaCoche.bajoMinimos
