@@ -1,0 +1,70 @@
+-- ==========================================================================
+-- ESCENARIO NEGATIVO: error_zona_incompatible.soil
+-- Invariante a violar : Cita::ZonaCompatibleConVehiculo
+-- Responsable         : Miembro 2 (Sergio)
+-- Ejecucion en USE    : use tallerMecanico_v2.use
+--                       use> open escenarios/error_zona_incompatible.soil
+-- Idea: En el taller puede haber distintas zonas de trabajo, cada una pensada para un
+-- tipo diferente de vehiculo. El sistema tiene que impedir que se pueda asignar una cita
+-- de un vehiculo de tipo X a una zona de trabajo de tipo Y.
+-- ==========================================================================
+
+-- Nota: los estados se escriben cualificados (EstadoCita::x, EstadoIntervencion::x)
+--       porque "pendiente" y "enCurso" existen en varias enumeraciones y "#x"
+--       resulta ambiguo en USE.
+
+-- 1. ESTADO BASE
+!new Clock('clock')
+!clock.now := 1
+
+!new Cliente('cliente1')
+!cliente1.dni := '12345678A'
+!cliente1.nombre := 'Lucia'
+!cliente1.apellidos := 'Martin Ruiz'
+!cliente1.telefono := '600111222'
+!cliente1.correoElectronico := 'lucia.martin@email.com'
+!cliente1.direccion := 'Calle Larios 5, Malaga'
+
+-- Vehiculo de tipo MOTO
+!new Vehiculo('moto1')
+!moto1.matricula := '9876XYZ'
+!moto1.marca := 'Yamaha'
+!moto1.modelo := 'MT-07'
+!moto1.anio := 2021
+!moto1.kilometraje := 12000
+!moto1.tipo := TipoVehiculo::moto
+
+!insert (cliente1, moto1) into VehiculosCliente
+
+!new ZonaTrabajo('zonaCoches')
+!zonaCoches.codigo := 'Z-COCHE-01'
+!zonaCoches.tipoAdmitido := TipoVehiculo::coche
+!zonaCoches.maxVehiculos := 2
+
+!new ZonaTrabajo('zonaMotos')
+!zonaMotos.codigo := 'Z-MOTO-01'
+!zonaMotos.tipoAdmitido := TipoVehiculo::moto
+!zonaMotos.maxVehiculos := 3
+
+!new Cita('cita1')
+!cita1.inicio := 2
+!cita1.finEstimado := 4
+!cita1.motivo := 'Lavado tras viaje'
+!cita1.estado := EstadoCita::programada
+
+!insert (moto1, cita1) into CitasVehiculo
+
+!new Lavado('lavMoto')
+!lavMoto.descripcion := 'Lavado exterior de la moto'
+!lavMoto.estado := EstadoIntervencion::pendiente
+!lavMoto.tipoLavado := TipoLavado::exterior
+
+!insert (cita1, lavMoto) into IntervencionesCita
+
+
+-- 2. VIOLACION: la cita de la MOTO se asigna a la zona de COCHES
+!insert (cita1, zonaCoches) into UsoZona
+
+
+-- 3. COMPROBACION
+check -d -v

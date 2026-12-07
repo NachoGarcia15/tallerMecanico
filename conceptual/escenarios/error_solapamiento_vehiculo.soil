@@ -1,0 +1,80 @@
+-- ==========================================================================
+-- ESCENARIO NEGATIVO: error_solapamiento_vehiculo.soil
+-- Invariante a violar : Vehiculo::SinSolapamientoCitasVehiculo
+-- Responsable         : Miembro 2 (Sergio)
+-- Ejecucion en USE    : use tallerMecanico_v2.use
+--                       use> open escenarios/error_solapamiento_vehiculo.soil
+-- Idea: Un cliente ha agendado varias citas para un mismo vehiculo. El sistema tiene que
+-- comprobar que esas citas no se solapan entre sí, ya que solo puede haber una (programada o en curso) a la vez.
+-- ==========================================================================
+
+-- Nota: los estados se escriben cualificados (EstadoCita::x, EstadoIntervencion::x)
+--       porque "pendiente" y "enCurso" existen en varias enumeraciones y "#x"
+--       resulta ambiguo en USE.
+
+-- 1. ESTADO BASE
+!new Clock('clock')
+!clock.now := 1
+
+!new Cliente('cliente1')
+!cliente1.dni := '12345678A'
+!cliente1.nombre := 'Lucia'
+!cliente1.apellidos := 'Martin Ruiz'
+!cliente1.telefono := '600111222'
+!cliente1.correoElectronico := 'lucia.martin@email.com'
+!cliente1.direccion := 'Calle Larios 5, Malaga'
+
+!new Vehiculo('coche1')
+!coche1.matricula := '1234ABC'
+!coche1.marca := 'Seat'
+!coche1.modelo := 'Leon'
+!coche1.anio := 2018
+!coche1.kilometraje := 85000
+!coche1.tipo := TipoVehiculo::coche
+
+!insert (cliente1, coche1) into VehiculosCliente
+
+!new ZonaTrabajo('zonaCoches')
+!zonaCoches.codigo := 'Z-COCHE-01'
+!zonaCoches.tipoAdmitido := TipoVehiculo::coche
+!zonaCoches.maxVehiculos := 2
+
+-- Cita 1: programada de 2 a 4
+!new Cita('cita1')
+!cita1.inicio := 2
+!cita1.finEstimado := 4
+!cita1.motivo := 'Cambio de aceite'
+!cita1.estado := EstadoCita::programada
+
+!insert (coche1, cita1) into CitasVehiculo
+!insert (cita1, zonaCoches) into UsoZona
+
+!new Revision('revAceite')
+!revAceite.descripcion := 'Revision de niveles y aceite'
+!revAceite.estado := EstadoIntervencion::pendiente
+!revAceite.diagnostico := 'POR DETERMINAR'
+!revAceite.apto := false
+
+!insert (cita1, revAceite) into IntervencionesCita
+
+
+-- 2. VIOLACION: segunda cita del MISMO vehiculo solapada con la primera
+!new Cita('cita2')
+!cita2.inicio := 3
+!cita2.finEstimado := 5
+!cita2.motivo := 'Lavado completo'
+!cita2.estado := EstadoCita::programada
+
+!insert (coche1, cita2) into CitasVehiculo
+!insert (cita2, zonaCoches) into UsoZona
+
+!new Lavado('lavCompleto')
+!lavCompleto.descripcion := 'Lavado interior y exterior'
+!lavCompleto.estado := EstadoIntervencion::pendiente
+!lavCompleto.tipoLavado := TipoLavado::ambos
+
+!insert (cita2, lavCompleto) into IntervencionesCita
+
+
+-- 3. COMPROBACION
+check -d -v

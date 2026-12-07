@@ -1,0 +1,112 @@
+-- ==========================================================================
+-- ESCENARIO NEGATIVO: error_solapamiento_mecanico.soil
+-- Invariante a violar : Mecanico::SinSolapamientoCitasActivasMecanico
+-- Responsable         : Miembro 2 (Sergio)
+-- Ejecucion en USE    : use tallerMecanico_v2.use
+--                       use> open escenarios/error_solapamiento_mecanico.soil
+-- Idea: Un mecanico puede ser asignado a mas de una cita. El sistema tiene que
+-- comprobar que esas citas no se solapan entre sí, ya que el mecanico solo puede estar en una (programada o en curso) a la vez
+-- dentro del mismo plazo.
+-- ==========================================================================
+
+-- Nota: los estados se escriben cualificados (EstadoCita::x, EstadoIntervencion::x)
+--       porque "pendiente" y "enCurso" existen en varias enumeraciones y "#x"
+--       resulta ambiguo en USE.
+
+-- 1. ESTADO BASE
+!new Clock('clock')
+!clock.now := 1
+
+!new Cliente('cliente1')
+!cliente1.dni := '12345678A'
+!cliente1.nombre := 'Lucia'
+!cliente1.apellidos := 'Martin Ruiz'
+!cliente1.telefono := '600111222'
+!cliente1.correoElectronico := 'lucia.martin@email.com'
+!cliente1.direccion := 'Calle Larios 5, Malaga'
+
+-- Dos vehiculos DISTINTOS
+!new Vehiculo('coche1')
+!coche1.matricula := '1234ABC'
+!coche1.marca := 'Seat'
+!coche1.modelo := 'Leon'
+!coche1.anio := 2018
+!coche1.kilometraje := 85000
+!coche1.tipo := TipoVehiculo::coche
+
+!new Vehiculo('coche2')
+!coche2.matricula := '5678DEF'
+!coche2.marca := 'Renault'
+!coche2.modelo := 'Clio'
+!coche2.anio := 2020
+!coche2.kilometraje := 40000
+!coche2.tipo := TipoVehiculo::coche
+
+!insert (cliente1, coche1) into VehiculosCliente
+!insert (cliente1, coche2) into VehiculosCliente
+
+!new ZonaTrabajo('zonaCoches')
+!zonaCoches.codigo := 'Z-COCHE-01'
+!zonaCoches.tipoAdmitido := TipoVehiculo::coche
+!zonaCoches.maxVehiculos := 2
+
+!new Mecanico('mecCoches')
+!mecCoches.dni := '22222222B'
+!mecCoches.nombre := 'Antonio'
+!mecCoches.apellidos := 'Lopez Garcia'
+!mecCoches.telefono := '600333444'
+!mecCoches.correoElectronico := 'antonio.lopez@taller.com'
+!mecCoches.antiguedad := 6
+!mecCoches.salario := 1650.0
+!mecCoches.especialidad := TipoVehiculo::coche
+
+!new Cita('cita1')
+!cita1.inicio := 2
+!cita1.finEstimado := 4
+!cita1.motivo := 'Testigo de bateria encendido'
+!cita1.estado := EstadoCita::programada
+
+!insert (coche1, cita1) into CitasVehiculo
+!insert (cita1, zonaCoches) into UsoZona
+
+!new Reparacion('repBateria')
+!repBateria.descripcion := 'Diagnostico de la bateria'
+!repBateria.estado := EstadoIntervencion::pendiente
+!repBateria.averia := 'Bateria descargada'
+!repBateria.gravedad := GravedadAveria::leve
+
+!insert (cita1, repBateria) into IntervencionesCita
+
+-- Mecanico asignado a la primera cita
+!new IntervencionMecanico('imBateria') between (repBateria, mecCoches)
+!imBateria.horasTrabajadas := 0.0
+!imBateria.tarifaHora := 30.0
+!imBateria.tareaRealizada := 'Comprobacion del circuito de carga'
+
+!new Cita('cita2')
+!cita2.inicio := 3
+!cita2.finEstimado := 5
+!cita2.motivo := 'Revision pre-ITV'
+!cita2.estado := EstadoCita::programada
+
+!insert (coche2, cita2) into CitasVehiculo
+!insert (cita2, zonaCoches) into UsoZona
+
+!new Revision('revITV')
+!revITV.descripcion := 'Revision PRE-ITV'
+!revITV.estado := EstadoIntervencion::pendiente
+!revITV.diagnostico := 'POR DETERMINAR'
+!revITV.apto := false
+
+!insert (cita2, revITV) into IntervencionesCita
+
+
+-- 2. VIOLACION: el MISMO mecanico asignado tambien a la cita solapada
+!new IntervencionMecanico('imITV') between (revITV, mecCoches)
+!imITV.horasTrabajadas := 0.0
+!imITV.tarifaHora := 30.0
+!imITV.tareaRealizada := 'Inspeccion general pre-ITV'
+
+
+-- 3. COMPROBACION
+check -d -v
