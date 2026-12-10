@@ -1,0 +1,20 @@
+public class Lavado extends Intervencion {
+
+	private TipoLavado tipoLavado;
+
+	/**
+	 * 
+	 * @param descripcion
+	 * @param cita
+	 * @param tipoLavado
+	 */
+	public Lavado(String descripcion, Cita cita, TipoLavado tipoLavado) {
+		super(descripcion, cita);
+		this.tipoLavado = tipoLavado;
+	}
+
+	public TipoLavado getTipoLavado() {
+		return this.tipoLavado;
+	}
+
+}
