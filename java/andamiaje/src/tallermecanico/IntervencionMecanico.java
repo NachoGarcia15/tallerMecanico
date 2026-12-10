@@ -1,7 +1,6 @@
 package tallermecanico;
 
-// ++++ COMIENZO DE BLOQUE DE CÓDIGO GENERADO POR IA ++++
-// Clase asociación reificada (Intervencion -- Mecanico)
+// Clase asociación reificada (Intervencion - Mecanico)
 public class IntervencionMecanico {
 
 	private final Intervencion intervencion;
@@ -12,20 +11,30 @@ public class IntervencionMecanico {
 
 	public IntervencionMecanico(Intervencion intervencion, Mecanico mecanico,
 								double horasTrabajadas, double tarifaHora, String tareaRealizada) {
-		// TODO (M) assert multiplicidad IntervencionMecanico: intervencion [1]
-		// TODO (M) assert multiplicidad IntervencionMecanico: mecanico [1]
-		// TODO (par) assert: un solo enlace por par (Intervencion, Mecanico)
-		// TODO (25) assert DatosTrabajoValidos: horasTrabajadas >= 0 and tarifaHora > 0 and (intervencion finalizada implies horasTrabajadas > 0)
+		assert intervencion != null : "(M) Multiplicidad IntervencionMecanico: intervencion [1] no puede ser null";
+		assert mecanico != null : "(M) Multiplicidad IntervencionMecanico: mecanico [1] no puede ser null";
+		assert !mecanico.tieneAsignacionCon(intervencion)
+				: "(par) Ya existe un enlace IntervencionMecanico para esa intervención y mecánico";
+		assert horasTrabajadas >= 0 && tarifaHora > 0
+				: "(25) DatosTrabajoValidos: horasTrabajadas >= 0 y tarifaHora > 0";
+		assert intervencion.getEstado() != EstadoIntervencion.finalizada || horasTrabajadas > 0
+				: "(25) DatosTrabajoValidos: si la intervención está finalizada, horasTrabajadas debe ser > 0";
+
 		this.intervencion = intervencion;
 		this.mecanico = mecanico;
 		this.horasTrabajadas = horasTrabajadas;
 		this.tarifaHora = tarifaHora;
 		this.tareaRealizada = tareaRealizada;
+
 		intervencion.addAsignacion(this);
 		mecanico.addAsignacion(this);
-		// TODO (22) assert EspecialidadMecanicoCompatible: mecanico.intervenciones->forAll(i | i.cita.vehiculo.tipo = mecanico.especialidad)
-		// TODO (23) assert UnicaIntervencionEnCurso: el mecánico tiene <= 1 intervención enCurso
-		// TODO (24) assert SinSolapamientoCitasActivasMecanico: las citas activas del mecánico no se solapan
+
+		assert mecanico.cumpleEspecialidadDeIntervenciones()
+				: "(22) EspecialidadMecanicoCompatible: el vehículo de cada intervención debe coincidir con la especialidad del mecánico";
+		assert mecanico.getNumeroIntervencionesEnCurso() <= 1
+				: "(23) UnicaIntervencionEnCurso: el mecánico no puede tener más de 1 intervención enCurso";
+		assert mecanico.sinSolapamientoCitasActivas()
+				: "(24) SinSolapamientoCitasActivasMecanico: las citas activas del mecánico no se solapan";
 	}
 
 	public Intervencion getIntervencion() {
@@ -41,7 +50,10 @@ public class IntervencionMecanico {
 	}
 
 	protected void setHorasTrabajadas(double horas) {
-		// TODO (25) assert DatosTrabajoValidos: horasTrabajadas >= 0 and tarifaHora > 0 and (intervencion finalizada implies horasTrabajadas > 0)
+		assert horas >= 0 && this.tarifaHora > 0
+				: "(25) DatosTrabajoValidos: horasTrabajadas >= 0 y tarifaHora > 0";
+		assert this.intervencion.getEstado() != EstadoIntervencion.finalizada || horas > 0
+				: "(25) DatosTrabajoValidos: si la intervención está finalizada, horasTrabajadas debe ser > 0";
 		this.horasTrabajadas = horas;
 	}
 
@@ -50,7 +62,10 @@ public class IntervencionMecanico {
 	}
 
 	protected void setTarifaHora(double tarifa) {
-		// TODO (25) assert DatosTrabajoValidos: horasTrabajadas >= 0 and tarifaHora > 0 and (intervencion finalizada implies horasTrabajadas > 0)
+		assert this.horasTrabajadas >= 0 && tarifa > 0
+				: "(25) DatosTrabajoValidos: horasTrabajadas >= 0 y tarifaHora > 0";
+		assert this.intervencion.getEstado() != EstadoIntervencion.finalizada || this.horasTrabajadas > 0
+				: "(25) DatosTrabajoValidos: si la intervención está finalizada, horasTrabajadas debe ser > 0";
 		this.tarifaHora = tarifa;
 	}
 

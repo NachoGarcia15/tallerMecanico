@@ -1,9 +1,9 @@
 package tallermecanico;
 
-// ++++ COMIENZO DE BLOQUE DE CÓDIGO GENERADO POR IA ++++
 import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.List;
+import java.util.Objects;
 
 import static java.util.Collections.enumeration;
 
@@ -29,7 +29,17 @@ public class Repuesto {
 		this.stock = stock;
 		this.stockMinimo = stockMinimo;
 		instancias.add(this);
-		// TODO (26) assert CodigoReferenciaUnico: Repuesto.allInstances()->isUnique(r | r.codigoReferencia)
+		assert precioUnitario >= 0 && stock >= 0 && stockMinimo >= 0
+				: "(27) DatosRepuestoValidos: precioUnitario, stock y stockMinimo deben ser >= 0";
+		assert codigoReferenciaUnico()
+				: "(26) CodigoReferenciaUnico: ya existe un Repuesto con ese codigoReferencia";
+	}
+
+	private boolean codigoReferenciaUnico() {
+		long coincidencias = instancias.stream()
+				.filter(r -> Objects.equals(r.codigoReferencia, this.codigoReferencia))
+				.count();
+		return coincidencias == 1;
 	}
 
 	public String getCodigoReferencia() {
@@ -49,7 +59,8 @@ public class Repuesto {
 	}
 
 	protected void setPrecioUnitario(double precio) {
-		// TODO (27) assert DatosRepuestoValidos: precioUnitario >= 0 and stock >= 0 and stockMinimo >= 0
+		assert precio >= 0 && this.stock >= 0 && this.stockMinimo >= 0
+				: "(27) DatosRepuestoValidos: precioUnitario, stock y stockMinimo deben ser >= 0";
 		this.precioUnitario = precio;
 	}
 
@@ -62,21 +73,41 @@ public class Repuesto {
 	}
 
 	protected void setStockMinimo(int minimo) {
-		// TODO (27) assert DatosRepuestoValidos: precioUnitario >= 0 and stock >= 0 and stockMinimo >= 0
+		assert this.precioUnitario >= 0 && this.stock >= 0 && minimo >= 0
+				: "(27) DatosRepuestoValidos: precioUnitario, stock y stockMinimo deben ser >= 0";
 		this.stockMinimo = minimo;
 	}
 
 	// Entrada de unidades al almacén
 	public void reponerStock(int unidades) {
-		// TODO (27) assert DatosRepuestoValidos: precioUnitario >= 0 and stock >= 0 and stockMinimo >= 0
+		assert this.precioUnitario >= 0 && unidades >= 0 && this.stockMinimo >= 0
+				: "(27) DatosRepuestoValidos: precioUnitario, stock y stockMinimo deben ser >= 0";
 		this.stock += unidades;
+	}
+
+	public int getUnidadesComprometidas() {
+		int total = 0;
+		for (DetalleRepuesto d : this.detalles) {
+			Reparacion rep = d.getReparacion();
+			if (rep != null && rep.getEstado() == EstadoIntervencion.pendiente) {
+				Cita cita = rep.getCita();
+				if (cita != null && cita.getEstado() != EstadoCita.cancelada) {
+					total += d.getCantidad();
+				}
+			}
+		}
+		return total;
 	}
 
 	// Salida de unidades (la usa Reparacion.iniciar())
 	protected void consumirStock(int unidades) {
-		// TODO (27) assert DatosRepuestoValidos: precioUnitario >= 0 and stock >= 0 and stockMinimo >= 0
+		assert unidades >= 0 && this.precioUnitario >= 0 && this.stock >= 0 && this.stockMinimo >= 0
+				: "(27) DatosRepuestoValidos: valores no válidos al consumir stock";
+		assert this.stock - unidades >= 0
+				: "(27) DatosRepuestoValidos: el stock no puede quedar negativo";
+		assert getUnidadesComprometidas() <= (this.stock - unidades)
+				: "(28) StockComprometidoNoSuperaDisponible: stock insuficiente frente a unidades comprometidas";
 		this.stock -= unidades;
-		// TODO (28) assert StockComprometidoNoSuperaDisponible: unidades de detalles con reparación pendiente y cita no cancelada <= stock
 	}
 
 	// Derivado: stock < stockMinimo
@@ -84,8 +115,27 @@ public class Repuesto {
 		return this.stock < this.stockMinimo;
 	}
 
+	public boolean tieneStockSuficiente(int unidades) {
+		if (unidades < 0) {
+			return false;
+		}
+		return this.stock >= unidades && getUnidadesComprometidas() <= (this.stock - unidades);
+	}
+
 	public Enumeration<DetalleRepuesto> getDetalles() {
 		return enumeration(this.detalles);
+	}
+
+	public boolean tieneDetallePara(Reparacion reparacion) {
+		if (reparacion == null) {
+			return false;
+		}
+		for (DetalleRepuesto d : this.detalles) {
+			if (reparacion.equals(d.getReparacion())) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	protected void addDetalle(DetalleRepuesto detalle) {
@@ -97,4 +147,3 @@ public class Repuesto {
 	}
 
 }
-// ++++ FIN DE BLOQUE DE CÓDIGO GENERADO POR IA ++++

@@ -4,6 +4,7 @@ package tallermecanico;
 import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.List;
+import java.util.Objects;
 
 import static java.util.Collections.enumeration;
 
@@ -18,16 +19,19 @@ public class Factura {
 	private final List<Pago> pagos = new ArrayList<>();
 
 	public Factura(String numero, int fechaEmision, double iva, Cita cita) {
-		// TODO (M) assert multiplicidad FacturacionCita: cita [1]
-		// TODO (32) assert IvaValido: iva >= 0 and iva <= 100
+		assert cita != null : "(M) Multiplicidad FacturacionCita: cita [1] no puede ser null";
+		assert iva >= 0 && iva <= 100 : "(32) IvaValido: el IVA debe estar entre 0 y 100";
+
 		this.numero = numero;
 		this.fechaEmision = fechaEmision;
 		this.iva = iva;
 		this.cita = cita;
 		cita.setFactura(this);
 		instancias.add(this);
-		// TODO (30) assert NumeroFacturaUnico: Factura.allInstances()->isUnique(f | f.numero)
-		// TODO (31) assert FechaEmisionPosteriorFinCita: fechaEmision > cita.finEstimado
+
+		assert numeroUnico() : "(30) NumeroFacturaUnico: ya existe una Factura con ese número";
+		assert fechaEmision > cita.getFinEstimado()
+				: "(31) FechaEmisionPosteriorFinCita: fechaEmision debe ser mayor que finEstimado de la cita";
 	}
 
 	public String getNumero() {
@@ -51,8 +55,17 @@ public class Factura {
 	}
 
 	protected void addPago(Pago pago) {
+		assert pago != null : "El pago no puede ser null";
 		this.pagos.add(pago);
-		// TODO (33) assert SumaPagosNoSuperaTotal: totalPagado <= importeTotal + 0.01
+		assert getTotalPagado() <= getImporteTotal() + 0.01
+				: "(33) SumaPagosNoSuperaTotal: totalPagado supera importeTotal + 0.01";
+	}
+
+	private boolean numeroUnico() {
+		long count = instancias.stream()
+				.filter(f -> Objects.equals(f.numero, this.numero))
+				.count();
+		return count == 1;
 	}
 
 	// Derivado: mano de obra de todas las intervenciones + repuestos de las reparaciones
