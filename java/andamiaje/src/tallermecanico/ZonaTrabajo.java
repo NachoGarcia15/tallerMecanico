@@ -39,7 +39,7 @@ public class ZonaTrabajo {
 	protected void setMaxVehiculos(int maxVehiculos) {
 		assert capacidadPositiva(maxVehiculos) : "ZonaTrabajo::CapacidadPositiva";
 		this.maxVehiculos = maxVehiculos;
-		// TODO (11) assert NoSuperarCapacidadZona: en ningún instante hay más de maxVehiculos citas activas a la vez
+		assert noSuperarCapacidadZona() : "ZonaTrabajo::NoSuperarCapacidadZona";
 	}
 
 	public Enumeration<Cita> getCitas() {
@@ -48,7 +48,7 @@ public class ZonaTrabajo {
 
 	protected void addCita(Cita cita) {
 		this.citas.add(cita);
-		// TODO (11) assert NoSuperarCapacidadZona: en ningún instante hay más de maxVehiculos citas activas a la vez
+		assert noSuperarCapacidadZona() : "ZonaTrabajo::NoSuperarCapacidadZona";
 	}
 
 	private static boolean capacidadPositiva(int maxVehiculos) {
@@ -58,6 +58,23 @@ public class ZonaTrabajo {
 	private static boolean codigoZonaUnico(String codigo){
 		for(ZonaTrabajo z : instancias) {
 			if (z.getCodigo().equals(codigo)) {return false;}
+		}
+		return true;
+	}
+
+	protected boolean noSuperarCapacidadZona() {
+		List<Cita> activas = new ArrayList<>();
+		for(Cita c : this.citas) { //Vemos que citas hay activas
+			if (c.getEstado() == EstadoCita.programada || c.getEstado() == EstadoCita.enCurso) {
+				activas.add(c);
+			}
+		}
+		for(Cita c : activas) { //Vemos cuantas hay simultaneas para cada cita activa
+			int citasSimultaneas = 0;
+			for (Cita otra : activas) {
+				if(otra.getInicio() <= c.getInicio() && c.getInicio() < otra.getFinEstimado()) { citasSimultaneas++;}
+			}
+			if(citasSimultaneas > this.getMaxVehiculos()) {return false;}
 		}
 		return true;
 	}
