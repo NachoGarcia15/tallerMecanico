@@ -1,21 +1,12 @@
 package tallermecanico;
 
+// ++++ COMIENZO DE BLOQUE DE CÓDIGO GENERADO POR IA ++++
 import java.util.ArrayList;
-import java.util.Collections;
+import java.util.Enumeration;
 import java.util.List;
 
-// ++++ COMIENZO DE BLOQUE DE CÓDIGO GENERADO POR IA ++++
-/**
- * Asociación VehiculosCliente: Cliente [1] propietario -- Vehiculo [1..*] vehiculos.
- *
- * Multiplicidad 1..*: un cliente no puede existir sin vehículos y un vehículo no
- * puede existir sin propietario. Para romper el ciclo, el constructor de Cliente
- * recibe los datos de su PRIMER vehículo y lo crea él mismo; así el cliente
- * tiene al menos un vehículo desde el primer momento. Los demás vehículos se
- * crean con new Vehiculo(..., cliente).
- *
- * No hay removeVehiculo(): un vehículo no puede quedarse sin propietario [1].
- */
+import static java.util.Collections.enumeration;
+
 public class Cliente extends Usuario {
 
 	private String direccion;
@@ -26,36 +17,32 @@ public class Cliente extends Usuario {
 				   String matricula, String marca, String modelo, int anio, int kilometraje, TipoVehiculo tipo) {
 		super(dni, nombre, apellidos, telefono, correoElectronico);
 		this.direccion = direccion;
-		new Vehiculo(matricula, marca, modelo, anio, kilometraje, tipo, this); // se añade a this.vehiculos
-		comprobarInvariantes();
+		new Vehiculo(matricula, marca, modelo, anio, kilometraje, tipo, this); // primer vehículo: se añade a this.vehiculos
+		// TODO (M) assert multiplicidad VehiculosCliente: vehiculos [1..*]
 	}
 
 	public String getDireccion() {
 		return this.direccion;
 	}
 
-	public void setDireccion(String direccion) {
+	protected void setDireccion(String direccion) {
 		this.direccion = direccion;
-		comprobarInvariantes();
 	}
 
-	public List<Vehiculo> getVehiculos() {
-		return Collections.unmodifiableList(this.vehiculos);
+	public Enumeration<Vehiculo> getVehiculos() {
+		return enumeration(this.vehiculos);
 	}
 
-	/** Solo la invoca el constructor de Vehiculo (visibilidad de paquete). */
-	void addVehiculo(Vehiculo vehiculo) {
+	protected void addVehiculo(Vehiculo vehiculo) {
 		this.vehiculos.add(vehiculo);
 	}
 
-	/**
-	 * Atributo derivado moroso: tiene alguna factura no pagada del todo
-	 * emitida hace más de 30 días.
-	 */
+	// Derivado: alguna factura no pagada del todo emitida hace más de 30 días
 	public boolean isMoroso(Clock clock) {
 		for (Vehiculo v : this.vehiculos) {
-			for (Cita c : v.getCitas()) {
-				Factura f = c.getFactura();
+			Enumeration<Cita> citas = v.getCitas();
+			while (citas.hasMoreElements()) {
+				Factura f = citas.nextElement().getFactura();
 				if (f != null && f.getEstadoPago() != EstadoPago.pagada
 						&& clock.getNow() - f.getFechaEmision() > 30) {
 					return true;
@@ -63,12 +50,6 @@ public class Cliente extends Usuario {
 			}
 		}
 		return false;
-	}
-
-	@Override
-	void comprobarInvariantes() {
-		super.comprobarInvariantes();
-		// TODO assert multiplicidad: vehiculos [1..*]
 	}
 
 }

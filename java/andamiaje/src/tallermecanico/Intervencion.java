@@ -1,23 +1,12 @@
 package tallermecanico;
 
+// ++++ COMIENZO DE BLOQUE DE CÓDIGO GENERADO POR IA ++++
 import java.util.ArrayList;
-import java.util.Collections;
+import java.util.Enumeration;
 import java.util.List;
 
-// ++++ COMIENZO DE BLOQUE DE CÓDIGO GENERADO POR IA ++++
-/**
- * Invariantes USE: IntervencionEnCursoSoloSiCitaEnCurso, MecanicoObligatorioSiNoPendiente.
- * Ciclo de vida (requisitos): pendiente -> enCurso -> finalizada.
- *
- * Asociaciones:
- *  - IntervencionesCita (composición): cita [1]. Se fija en el constructor,
- *    que además añade la intervención a la cita.
- *  - SupervisionIntervencion: supervisor [0..1] (unidireccional hacia Jefe).
- *  - IntervencionMecanico (clase asociación reificada): asignaciones [0..*].
- *
- * Es abstracta: su constructor no llama a comprobarInvariantes(); lo hacen los
- * constructores de Revision, Reparacion y Lavado.
- */
+import static java.util.Collections.enumeration;
+
 public abstract class Intervencion {
 
 	private final String descripcion;
@@ -27,7 +16,7 @@ public abstract class Intervencion {
 	private final List<IntervencionMecanico> asignaciones = new ArrayList<>();
 
 	protected Intervencion(String descripcion, Cita cita) {
-		// TODO assert multiplicidad: cita [1] (cita != null)
+		// TODO (M) assert multiplicidad IntervencionesCita: cita [1]
 		this.descripcion = descripcion;
 		this.estado = EstadoIntervencion.pendiente;
 		this.cita = cita;
@@ -50,26 +39,25 @@ public abstract class Intervencion {
 		return this.supervisor;
 	}
 
-	/** Asigna (o quita, con null) el jefe que supervisa la intervención. */
 	public void setSupervisor(Jefe supervisor) {
+		// TODO (21) assert JefeObligatorioEnReparacionGrave: gravedad = grave implies supervisor.isDefined()
 		this.supervisor = supervisor;
-		comprobarInvariantes();
 	}
 
-	public List<IntervencionMecanico> getAsignaciones() {
-		return Collections.unmodifiableList(this.asignaciones);
+	public Enumeration<IntervencionMecanico> getAsignaciones() {
+		return enumeration(this.asignaciones);
 	}
 
-	/** Rol "mecanicos" del modelo USE (navegación a través de la clase asociación). */
-	public List<Mecanico> getMecanicos() {
+	// Rol "mecanicos" de USE, navegando a través de la clase asociación
+	public Enumeration<Mecanico> getMecanicos() {
 		List<Mecanico> resultado = new ArrayList<>();
 		for (IntervencionMecanico im : this.asignaciones) {
 			resultado.add(im.getMecanico());
 		}
-		return Collections.unmodifiableList(resultado);
+		return enumeration(resultado);
 	}
 
-	/** Atributo derivado costeManoObra = suma de los subtotales de sus asignaciones. */
+	// Derivado: suma de los subtotales de sus asignaciones
 	public double getCosteManoObra() {
 		double total = 0.0;
 		for (IntervencionMecanico im : this.asignaciones) {
@@ -78,49 +66,29 @@ public abstract class Intervencion {
 		return total;
 	}
 
-	/** Solo la invoca IntervencionMecanico (visibilidad de paquete). */
-	void addAsignacion(IntervencionMecanico im) {
+	protected void addAsignacion(IntervencionMecanico im) {
 		this.asignaciones.add(im);
 	}
 
-	/** Solo la invoca IntervencionMecanico (visibilidad de paquete). */
-	void removeAsignacion(IntervencionMecanico im) {
+	protected void removeAsignacion(IntervencionMecanico im) {
 		this.asignaciones.remove(im);
 	}
 
-	// ---------------- Transiciones de estado ----------------
-
-	/** pendiente -> enCurso */
+	// pendiente -> enCurso
 	public void iniciar() {
-		// TODO assert pre: estado pendiente
+		// TODO (pre) assert intervencionPendiente: estado = pendiente
 		this.estado = EstadoIntervencion.enCurso;
-		comprobarInvariantesAfectados();
+		// TODO (17) assert IntervencionEnCursoSoloSiCitaEnCurso: estado = enCurso implies cita.estado = enCurso
+		// TODO (18) assert MecanicoObligatorioSiNoPendiente: estado <> pendiente implies mecanicos->notEmpty()
+		// TODO (23) assert UnicaIntervencionEnCurso: cada mecánico tiene <= 1 intervención enCurso
+		// TODO (24) assert SinSolapamientoCitasActivasMecanico: las citas activas de cada mecánico no se solapan
 	}
 
-	/** enCurso -> finalizada */
+	// enCurso -> finalizada
 	public void finalizar() {
-		// TODO assert pre: estado enCurso
+		// TODO (pre) assert intervencionEnCurso: estado = enCurso
 		this.estado = EstadoIntervencion.finalizada;
-		comprobarInvariantesAfectados();
-	}
-
-	// ---------------- Invariantes ----------------
-
-	void comprobarInvariantes() {
-		// TODO assert: IntervencionEnCursoSoloSiCitaEnCurso, MecanicoObligatorioSiNoPendiente
-	}
-
-	/**
-	 * Al cambiar el estado de la intervención pueden romperse invariantes de su
-	 * cita y de sus mecánicos (UnicaIntervencionEnCurso). Reparacion lo
-	 * redefine para incluir también sus repuestos.
-	 */
-	protected void comprobarInvariantesAfectados() {
-		comprobarInvariantes();
-		this.cita.comprobarInvariantes();
-		for (Mecanico m : getMecanicos()) {
-			m.comprobarInvariantes();
-		}
+		// TODO (25) assert DatosTrabajoValidos: intervencion finalizada implies horasTrabajadas > 0 en cada asignación
 	}
 
 }

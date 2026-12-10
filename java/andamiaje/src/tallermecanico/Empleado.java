@@ -1,10 +1,6 @@
 package tallermecanico;
 
 // ++++ COMIENZO DE BLOQUE DE CÓDIGO GENERADO POR IA ++++
-/**
- * Invariantes USE: DatosEmpleadoValidos.
- * Es abstracta: su constructor no llama a comprobarInvariantes() (ver Usuario).
- */
 public abstract class Empleado extends Usuario {
 
 	private int antiguedad;
@@ -13,6 +9,7 @@ public abstract class Empleado extends Usuario {
 	protected Empleado(String dni, String nombre, String apellidos, String telefono, String correoElectronico,
 					   int antiguedad, double salario) {
 		super(dni, nombre, apellidos, telefono, correoElectronico);
+		// TODO (4) assert DatosEmpleadoValidos: antiguedad >= 0 and salario > 0
 		this.antiguedad = antiguedad;
 		this.salario = salario;
 	}
@@ -21,24 +18,18 @@ public abstract class Empleado extends Usuario {
 		return this.antiguedad;
 	}
 
-	public void setAntiguedad(int antiguedad) {
+	protected void setAntiguedad(int antiguedad) {
+		// TODO (4) assert DatosEmpleadoValidos: antiguedad >= 0 and salario > 0
 		this.antiguedad = antiguedad;
-		comprobarInvariantes();
 	}
 
 	public double getSalario() {
 		return this.salario;
 	}
 
-	public void setSalario(double salario) {
+	protected void setSalario(double salario) {
+		// TODO (4) assert DatosEmpleadoValidos: antiguedad >= 0 and salario > 0
 		this.salario = salario;
-		comprobarInvariantes();
-	}
-
-	@Override
-	void comprobarInvariantes() {
-		super.comprobarInvariantes();
-		// TODO assert: DatosEmpleadoValidos
 	}
 
 }

@@ -1,22 +1,15 @@
 package tallermecanico;
 
+// ++++ COMIENZO DE BLOQUE DE CÓDIGO GENERADO POR IA ++++
 import java.util.ArrayList;
-import java.util.Collections;
+import java.util.Enumeration;
 import java.util.List;
 
-// ++++ COMIENZO DE BLOQUE DE CÓDIGO GENERADO POR IA ++++
-/**
- * Invariantes USE: MatriculaUnica, DatosVehiculoValidos,
- * SinSolapamientoCitasVehiculo, UnicaCitaEnCursoPorVehiculo.
- *
- * Asociaciones:
- *  - VehiculosCliente: propietario [1]. Se fija en el constructor y no cambia.
- *  - CitasVehiculo: citas [0..*]. Las añade el constructor de Cita.
- */
+import static java.util.Collections.enumeration;
+
 public class Vehiculo {
 
-	/** Equivalente a Vehiculo.allInstances() de OCL (para MatriculaUnica). */
-	private static final List<Vehiculo> instancias = new ArrayList<>();
+	private static final List<Vehiculo> instancias = new ArrayList<>(); // Vehiculo.allInstances()
 
 	private final String matricula;
 	private final String marca;
@@ -29,7 +22,8 @@ public class Vehiculo {
 
 	public Vehiculo(String matricula, String marca, String modelo, int anio, int kilometraje,
 					TipoVehiculo tipo, Cliente propietario) {
-		// TODO assert multiplicidad: propietario [1] (propietario != null)
+		// TODO (M) assert multiplicidad VehiculosCliente: propietario [1]
+		// TODO (6) assert DatosVehiculoValidos: anio >= 1900 and kilometraje >= 0
 		this.matricula = matricula;
 		this.marca = marca;
 		this.modelo = modelo;
@@ -39,7 +33,7 @@ public class Vehiculo {
 		this.propietario = propietario;
 		propietario.addVehiculo(this);
 		instancias.add(this);
-		comprobarInvariantes();
+		// TODO (5) assert MatriculaUnica: Vehiculo.allInstances()->isUnique(v | v.matricula)
 	}
 
 	public String getMatricula() {
@@ -62,9 +56,9 @@ public class Vehiculo {
 		return this.kilometraje;
 	}
 
-	public void setKilometraje(int kilometraje) {
+	protected void setKilometraje(int kilometraje) {
+		// TODO (6) assert DatosVehiculoValidos: anio >= 1900 and kilometraje >= 0
 		this.kilometraje = kilometraje;
-		comprobarInvariantes();
 	}
 
 	public TipoVehiculo getTipo() {
@@ -75,18 +69,14 @@ public class Vehiculo {
 		return this.propietario;
 	}
 
-	public List<Cita> getCitas() {
-		return Collections.unmodifiableList(this.citas);
+	public Enumeration<Cita> getCitas() {
+		return enumeration(this.citas);
 	}
 
-	/** Solo la invoca el constructor de Cita (visibilidad de paquete). */
-	void addCita(Cita cita) {
+	protected void addCita(Cita cita) {
 		this.citas.add(cita);
-	}
-
-	void comprobarInvariantes() {
-		// TODO assert: MatriculaUnica, DatosVehiculoValidos,
-		//              SinSolapamientoCitasVehiculo, UnicaCitaEnCursoPorVehiculo
+		// TODO (7) assert SinSolapamientoCitasVehiculo: citas activas (programada/enCurso) no se solapan
+		// TODO (8) assert UnicaCitaEnCursoPorVehiculo: citas->select(estado = enCurso)->size() <= 1
 	}
 
 }

@@ -1,19 +1,15 @@
 package tallermecanico;
 
+// ++++ COMIENZO DE BLOQUE DE CÓDIGO GENERADO POR IA ++++
 import java.util.ArrayList;
-import java.util.Collections;
+import java.util.Enumeration;
 import java.util.List;
 
-// ++++ COMIENZO DE BLOQUE DE CÓDIGO GENERADO POR IA ++++
-/**
- * Invariantes USE: CodigoZonaUnico, CapacidadPositiva, NoSuperarCapacidadZona.
- *
- * Asociación UsoZona: citas [0..*]. Las añade el constructor de Cita.
- */
+import static java.util.Collections.enumeration;
+
 public class ZonaTrabajo {
 
-	/** Equivalente a ZonaTrabajo.allInstances() de OCL (para CodigoZonaUnico). */
-	private static final List<ZonaTrabajo> instancias = new ArrayList<>();
+	private static final List<ZonaTrabajo> instancias = new ArrayList<>(); // ZonaTrabajo.allInstances()
 
 	private final String codigo;
 	private final TipoVehiculo tipoAdmitido;
@@ -21,11 +17,12 @@ public class ZonaTrabajo {
 	private final List<Cita> citas = new ArrayList<>();
 
 	public ZonaTrabajo(String codigo, TipoVehiculo tipoAdmitido, int maxVehiculos) {
+		// TODO (10) assert CapacidadPositiva: maxVehiculos >= 1
 		this.codigo = codigo;
 		this.tipoAdmitido = tipoAdmitido;
 		this.maxVehiculos = maxVehiculos;
 		instancias.add(this);
-		comprobarInvariantes();
+		// TODO (9) assert CodigoZonaUnico: ZonaTrabajo.allInstances()->isUnique(z | z.codigo)
 	}
 
 	public String getCodigo() {
@@ -40,22 +37,19 @@ public class ZonaTrabajo {
 		return this.maxVehiculos;
 	}
 
-	public void setMaxVehiculos(int maxVehiculos) {
+	protected void setMaxVehiculos(int maxVehiculos) {
+		// TODO (10) assert CapacidadPositiva: maxVehiculos >= 1
 		this.maxVehiculos = maxVehiculos;
-		comprobarInvariantes();
+		// TODO (11) assert NoSuperarCapacidadZona: en ningún instante hay más de maxVehiculos citas activas a la vez
 	}
 
-	public List<Cita> getCitas() {
-		return Collections.unmodifiableList(this.citas);
+	public Enumeration<Cita> getCitas() {
+		return enumeration(this.citas);
 	}
 
-	/** Solo la invoca el constructor de Cita (visibilidad de paquete). */
-	void addCita(Cita cita) {
+	protected void addCita(Cita cita) {
 		this.citas.add(cita);
-	}
-
-	void comprobarInvariantes() {
-		// TODO assert: CodigoZonaUnico, CapacidadPositiva, NoSuperarCapacidadZona
+		// TODO (11) assert NoSuperarCapacidadZona: en ningún instante hay más de maxVehiculos citas activas a la vez
 	}
 
 }

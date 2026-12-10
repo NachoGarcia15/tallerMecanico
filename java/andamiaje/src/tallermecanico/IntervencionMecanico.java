@@ -1,16 +1,7 @@
 package tallermecanico;
 
 // ++++ COMIENZO DE BLOQUE DE CÓDIGO GENERADO POR IA ++++
-/**
- * Reificación de la clase asociación IntervencionMecanico (Intervencion -- Mecanico).
- * Como indica el Tema 5, la clase asociación es la que mantiene la
- * consistencia: el constructor se añade a los dos extremos y eliminar() se
- * quita de ambos.
- *
- * Invariantes USE: DatosTrabajoValidos.
- * Además, la clase asociación de USE admite como máximo un enlace por cada
- * par (intervención, mecánico); en Java hay que comprobarlo explícitamente.
- */
+// Clase asociación reificada (Intervencion -- Mecanico)
 public class IntervencionMecanico {
 
 	private final Intervencion intervencion;
@@ -21,8 +12,10 @@ public class IntervencionMecanico {
 
 	public IntervencionMecanico(Intervencion intervencion, Mecanico mecanico,
 								double horasTrabajadas, double tarifaHora, String tareaRealizada) {
-		// TODO assert multiplicidad: intervencion [1] y mecanico [1] (no null)
-		// TODO assert: no existe ya una IntervencionMecanico para este par (intervencion, mecanico)
+		// TODO (M) assert multiplicidad IntervencionMecanico: intervencion [1]
+		// TODO (M) assert multiplicidad IntervencionMecanico: mecanico [1]
+		// TODO (par) assert: un solo enlace por par (Intervencion, Mecanico)
+		// TODO (25) assert DatosTrabajoValidos: horasTrabajadas >= 0 and tarifaHora > 0 and (intervencion finalizada implies horasTrabajadas > 0)
 		this.intervencion = intervencion;
 		this.mecanico = mecanico;
 		this.horasTrabajadas = horasTrabajadas;
@@ -30,9 +23,9 @@ public class IntervencionMecanico {
 		this.tareaRealizada = tareaRealizada;
 		intervencion.addAsignacion(this);
 		mecanico.addAsignacion(this);
-		comprobarInvariantes();
-		intervencion.comprobarInvariantes();
-		mecanico.comprobarInvariantes();
+		// TODO (22) assert EspecialidadMecanicoCompatible: mecanico.intervenciones->forAll(i | i.cita.vehiculo.tipo = mecanico.especialidad)
+		// TODO (23) assert UnicaIntervencionEnCurso: el mecánico tiene <= 1 intervención enCurso
+		// TODO (24) assert SinSolapamientoCitasActivasMecanico: las citas activas del mecánico no se solapan
 	}
 
 	public Intervencion getIntervencion() {
@@ -47,44 +40,38 @@ public class IntervencionMecanico {
 		return this.horasTrabajadas;
 	}
 
-	/** Las horas se van registrando a medida que avanza el trabajo. */
-	public void setHorasTrabajadas(double horas) {
+	protected void setHorasTrabajadas(double horas) {
+		// TODO (25) assert DatosTrabajoValidos: horasTrabajadas >= 0 and tarifaHora > 0 and (intervencion finalizada implies horasTrabajadas > 0)
 		this.horasTrabajadas = horas;
-		comprobarInvariantes();
 	}
 
 	public double getTarifaHora() {
 		return this.tarifaHora;
 	}
 
-	public void setTarifaHora(double tarifa) {
+	protected void setTarifaHora(double tarifa) {
+		// TODO (25) assert DatosTrabajoValidos: horasTrabajadas >= 0 and tarifaHora > 0 and (intervencion finalizada implies horasTrabajadas > 0)
 		this.tarifaHora = tarifa;
-		comprobarInvariantes();
 	}
 
 	public String getTareaRealizada() {
 		return this.tareaRealizada;
 	}
 
-	public void setTareaRealizada(String tarea) {
+	protected void setTareaRealizada(String tarea) {
 		this.tareaRealizada = tarea;
 	}
 
-	/** Atributo derivado subtotal = horasTrabajadas * tarifaHora. */
+	// Derivado: horasTrabajadas * tarifaHora
 	public double getSubtotal() {
 		return this.horasTrabajadas * this.tarifaHora;
 	}
 
-	/** Elimina el enlace de los dos extremos. */
+	// Quita el enlace de los dos extremos
 	public void eliminar() {
 		this.intervencion.removeAsignacion(this);
 		this.mecanico.removeAsignacion(this);
-		this.intervencion.comprobarInvariantes();
-		this.mecanico.comprobarInvariantes();
-	}
-
-	void comprobarInvariantes() {
-		// TODO assert: DatosTrabajoValidos
+		// TODO (18) assert MecanicoObligatorioSiNoPendiente: intervencion.estado <> pendiente implies intervencion.mecanicos->notEmpty()
 	}
 
 }

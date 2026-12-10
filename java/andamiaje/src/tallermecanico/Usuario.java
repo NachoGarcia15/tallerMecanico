@@ -1,22 +1,12 @@
 package tallermecanico;
 
+// ++++ COMIENZO DE BLOQUE DE CÓDIGO GENERADO POR IA ++++
 import java.util.ArrayList;
 import java.util.List;
 
-// ++++ COMIENZO DE BLOQUE DE CÓDIGO GENERADO POR IA ++++
-/**
- * Superclase abstracta de Cliente y Empleado.
- * Invariantes USE: DniUnico.
- *
- * Nota: el constructor de una clase abstracta NO llama a comprobarInvariantes(),
- * porque se ejecutaría la versión redefinida de la subclase antes de que la
- * subclase haya inicializado sus atributos. Lo hace el constructor de cada
- * clase concreta, al final.
- */
 public abstract class Usuario {
 
-	/** Equivalente a Usuario.allInstances() de OCL (para DniUnico). */
-	private static final List<Usuario> instancias = new ArrayList<>();
+	private static final List<Usuario> instancias = new ArrayList<>(); // Usuario.allInstances()
 
 	private final String dni;
 	private String nombre;
@@ -31,6 +21,7 @@ public abstract class Usuario {
 		this.telefono = telefono;
 		this.correoElectronico = correoElectronico;
 		instancias.add(this);
+		// TODO (3) assert DniUnico: Usuario.allInstances()->isUnique(u | u.dni)
 	}
 
 	public String getDni() {
@@ -49,22 +40,16 @@ public abstract class Usuario {
 		return this.telefono;
 	}
 
-	public void setTelefono(String telefono) {
+	protected void setTelefono(String telefono) {
 		this.telefono = telefono;
-		comprobarInvariantes();
 	}
 
 	public String getCorreoElectronico() {
 		return this.correoElectronico;
 	}
 
-	public void setCorreoElectronico(String correo) {
+	protected void setCorreoElectronico(String correo) {
 		this.correoElectronico = correo;
-		comprobarInvariantes();
-	}
-
-	void comprobarInvariantes() {
-		// TODO assert: DniUnico
 	}
 
 }

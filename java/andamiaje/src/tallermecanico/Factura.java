@@ -1,26 +1,15 @@
 package tallermecanico;
 
+// ++++ COMIENZO DE BLOQUE DE CÓDIGO GENERADO POR IA ++++
 import java.util.ArrayList;
-import java.util.Collections;
+import java.util.Enumeration;
 import java.util.List;
 
-// ++++ COMIENZO DE BLOQUE DE CÓDIGO GENERADO POR IA ++++
-/**
- * Invariantes USE: NumeroFacturaUnico, FechaEmisionPosteriorFinCita, IvaValido,
- * SumaPagosNoSuperaTotal.
- *
- * Asociaciones:
- *  - FacturacionCita: cita [1]. Se fija en el constructor, que además enlaza
- *    la factura en la cita (cita.factura [0..1]).
- *  - PagosFactura (composición): pagos [0..*]. Los añade el constructor de Pago.
- *
- * baseImponible, importeTotal, totalPagado y estadoPago son derivados: se
- * calculan en sus getters, igual que en USE, y no se guardan.
- */
+import static java.util.Collections.enumeration;
+
 public class Factura {
 
-	/** Equivalente a Factura.allInstances() de OCL (para NumeroFacturaUnico). */
-	private static final List<Factura> instancias = new ArrayList<>();
+	private static final List<Factura> instancias = new ArrayList<>(); // Factura.allInstances()
 
 	private final String numero;
 	private final int fechaEmision;
@@ -29,15 +18,16 @@ public class Factura {
 	private final List<Pago> pagos = new ArrayList<>();
 
 	public Factura(String numero, int fechaEmision, double iva, Cita cita) {
-		// TODO assert multiplicidad: cita [1] (cita != null)
+		// TODO (M) assert multiplicidad FacturacionCita: cita [1]
+		// TODO (32) assert IvaValido: iva >= 0 and iva <= 100
 		this.numero = numero;
 		this.fechaEmision = fechaEmision;
 		this.iva = iva;
 		this.cita = cita;
 		cita.setFactura(this);
 		instancias.add(this);
-		comprobarInvariantes();
-		cita.comprobarInvariantes();
+		// TODO (30) assert NumeroFacturaUnico: Factura.allInstances()->isUnique(f | f.numero)
+		// TODO (31) assert FechaEmisionPosteriorFinCita: fechaEmision > cita.finEstimado
 	}
 
 	public String getNumero() {
@@ -56,33 +46,38 @@ public class Factura {
 		return this.cita;
 	}
 
-	public List<Pago> getPagos() {
-		return Collections.unmodifiableList(this.pagos);
+	public Enumeration<Pago> getPagos() {
+		return enumeration(this.pagos);
 	}
 
-	/** Solo la invoca el constructor de Pago (visibilidad de paquete). */
-	void addPago(Pago pago) {
+	protected void addPago(Pago pago) {
 		this.pagos.add(pago);
+		// TODO (33) assert SumaPagosNoSuperaTotal: totalPagado <= importeTotal + 0.01
 	}
 
-	/** Mano de obra de todas las intervenciones + repuestos de las reparaciones. */
+	// Derivado: mano de obra de todas las intervenciones + repuestos de las reparaciones
 	public double getBaseImponible() {
 		double total = 0.0;
-		for (Intervencion i : this.cita.getIntervenciones()) {
+		Enumeration<Intervencion> intervenciones = this.cita.getIntervenciones();
+		while (intervenciones.hasMoreElements()) {
+			Intervencion i = intervenciones.nextElement();
 			total += i.getCosteManoObra();
 			if (i instanceof Reparacion) {
-				for (DetalleRepuesto d : ((Reparacion) i).getDetalles()) {
-					total += d.getSubtotal();
+				Enumeration<DetalleRepuesto> detalles = ((Reparacion) i).getDetalles();
+				while (detalles.hasMoreElements()) {
+					total += detalles.nextElement().getSubtotal();
 				}
 			}
 		}
 		return total;
 	}
 
+	// Derivado: baseImponible * (1 + iva / 100)
 	public double getImporteTotal() {
 		return getBaseImponible() * (1.0 + this.iva / 100.0);
 	}
 
+	// Derivado: suma de los importes de los pagos
 	public double getTotalPagado() {
 		double total = 0.0;
 		for (Pago p : this.pagos) {
@@ -91,7 +86,7 @@ public class Factura {
 		return total;
 	}
 
-	/** Misma definición (y misma tolerancia de 0.005) que en USE. */
+	// Derivado: misma definición (y tolerancia de 0.005) que en USE
 	public EstadoPago getEstadoPago() {
 		double importeTotal = getImporteTotal();
 		double totalPagado = getTotalPagado();
@@ -102,11 +97,6 @@ public class Factura {
 		} else {
 			return EstadoPago.parcial;
 		}
-	}
-
-	void comprobarInvariantes() {
-		// TODO assert: NumeroFacturaUnico, FechaEmisionPosteriorFinCita, IvaValido,
-		//              SumaPagosNoSuperaTotal
 	}
 
 }

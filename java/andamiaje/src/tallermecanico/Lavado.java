@@ -8,8 +8,6 @@ public class Lavado extends Intervencion {
 	public Lavado(String descripcion, Cita cita, TipoLavado tipoLavado) {
 		super(descripcion, cita);
 		this.tipoLavado = tipoLavado;
-		comprobarInvariantes();
-		cita.comprobarInvariantes();
 	}
 
 	public TipoLavado getTipoLavado() {

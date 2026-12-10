@@ -1,28 +1,12 @@
 package tallermecanico;
 
+// ++++ COMIENZO DE BLOQUE DE CÓDIGO GENERADO POR IA ++++
 import java.util.ArrayList;
-import java.util.Collections;
+import java.util.Enumeration;
 import java.util.List;
 
-// ++++ COMIENZO DE BLOQUE DE CÓDIGO GENERADO POR IA ++++
-/**
- * Invariantes USE: IntervaloCitaValido, ZonaCompatibleConVehiculo,
- * FacturaSoloEnCitaCompletada, CitaCanceladaIntervencionesPendientes,
- * CitaCompletadaIntervencionesFinalizadas.
- * Operaciones con pre/post en USE: iniciar(), cancelar(), completar(), reprogramar().
- *
- * Asociaciones:
- *  - CitasVehiculo: vehiculo [1]. Se fija en el constructor.
- *  - UsoZona: zona [1]. Se fija en el constructor.
- *  - IntervencionesCita (composición): intervenciones [1..*].
- *    Intervencion es abstracta y necesita su cita, así que la cita se crea
- *    primero y sus intervenciones justo después (new Revision/Reparacion/Lavado(..., cita)).
- *    El [1..*] se comprueba en las operaciones de la cita (no se puede iniciar,
- *    cancelar, completar ni reprogramar una cita sin intervenciones).
- *  - FacturacionCita: factura [0..1]. La asigna el constructor de Factura.
- *
- * Toda cita nace en estado programada: el estado solo cambia con las operaciones.
- */
+import static java.util.Collections.enumeration;
+
 public class Cita {
 
 	private final int inicio;
@@ -35,16 +19,18 @@ public class Cita {
 	private Factura factura;
 
 	public Cita(int inicio, int finEstimado, String motivo, Vehiculo vehiculo, ZonaTrabajo zona) {
-		// TODO assert multiplicidad: vehiculo [1] y zona [1] (no null)
+		// TODO (M) assert multiplicidad CitasVehiculo: vehiculo [1]
+		// TODO (M) assert multiplicidad UsoZona: zona [1]
+		// TODO (12) assert IntervaloCitaValido: inicio >= 0 and inicio < finEstimado
 		this.inicio = inicio;
 		this.finEstimado = finEstimado;
 		this.motivo = motivo;
 		this.estado = EstadoCita.programada;
 		this.vehiculo = vehiculo;
 		this.zona = zona;
+		// TODO (13) assert ZonaCompatibleConVehiculo: zona.tipoAdmitido = vehiculo.tipo
 		vehiculo.addCita(this);
 		zona.addCita(this);
-		comprobarInvariantesAfectados();
 	}
 
 	public int getInicio() {
@@ -55,7 +41,7 @@ public class Cita {
 		return this.finEstimado;
 	}
 
-	/** Atributo derivado duracionEstimada = finEstimado - inicio. */
+	// Derivado: finEstimado - inicio
 	public int getDuracionEstimada() {
 		return this.finEstimado - this.inicio;
 	}
@@ -76,91 +62,66 @@ public class Cita {
 		return this.zona;
 	}
 
-	public List<Intervencion> getIntervenciones() {
-		return Collections.unmodifiableList(this.intervenciones);
+	public Enumeration<Intervencion> getIntervenciones() {
+		return enumeration(this.intervenciones);
 	}
 
 	public Factura getFactura() {
 		return this.factura;
 	}
 
-	/** Solo la invoca el constructor de Intervencion (visibilidad de paquete). */
-	void addIntervencion(Intervencion intervencion) {
+	protected void addIntervencion(Intervencion intervencion) {
 		this.intervenciones.add(intervencion);
+		// TODO (15) assert CitaCanceladaIntervencionesPendientes: estado = cancelada implies intervenciones->forAll(estado = pendiente)
+		// TODO (16) assert CitaCompletadaIntervencionesFinalizadas: estado = completada implies intervenciones->forAll(estado = finalizada)
 	}
 
-	/** Solo la invoca el constructor de Factura (visibilidad de paquete). */
-	void setFactura(Factura factura) {
-		// TODO assert multiplicidad: factura [0..1] (la cita no tenía ya factura)
+	protected void setFactura(Factura factura) {
+		// TODO (M) assert multiplicidad FacturacionCita: factura [0..1]
 		this.factura = factura;
+		// TODO (14) assert FacturaSoloEnCitaCompletada: factura.isDefined() implies estado = completada
 	}
 
-	// ---------------- Transiciones de estado (USE) ----------------
-
-	/** programada -> enCurso */
+	// programada -> enCurso
 	public void iniciar() {
-		// TODO assert multiplicidad: intervenciones [1..*]
-		// TODO assert pre puedeIniciarCita
+		// TODO (M) assert multiplicidad IntervencionesCita: intervenciones [1..*]
+		// TODO (pre) assert puedeIniciarCita: estado = programada
 		this.estado = EstadoCita.enCurso;
-		// TODO assert post citaAhoraEnCurso
-		comprobarInvariantesAfectados();
+		// TODO (post) assert citaAhoraEnCurso: estado = enCurso
+		// TODO (7) assert SinSolapamientoCitasVehiculo: citas activas (programada/enCurso) del vehículo no se solapan
+		// TODO (8) assert UnicaCitaEnCursoPorVehiculo: vehiculo.citas->select(estado = enCurso)->size() <= 1
 	}
 
-	/** programada -> cancelada */
+	// programada -> cancelada
 	public void cancelar() {
-		// TODO assert multiplicidad: intervenciones [1..*]
-		// TODO assert pre puedeCancelarCita
+		// TODO (M) assert multiplicidad IntervencionesCita: intervenciones [1..*]
+		// TODO (pre) assert puedeCancelarCita: estado = programada
 		this.estado = EstadoCita.cancelada;
-		// TODO assert post citaAhoraCancelada
-		comprobarInvariantesAfectados();
+		// TODO (post) assert citaAhoraCancelada: estado = cancelada and intervenciones->forAll(estado = pendiente)
+		// TODO (15) assert CitaCanceladaIntervencionesPendientes: estado = cancelada implies intervenciones->forAll(estado = pendiente)
 	}
 
-	/** enCurso -> completada (todas las intervenciones finalizadas) */
+	// enCurso -> completada
 	public void completar() {
-		// TODO assert multiplicidad: intervenciones [1..*]
-		// TODO assert pre puedeCompletarCita
+		// TODO (M) assert multiplicidad IntervencionesCita: intervenciones [1..*]
+		// TODO (pre) assert puedeCompletarCita: estado = enCurso and intervenciones->forAll(estado = finalizada)
 		this.estado = EstadoCita.completada;
-		// TODO assert post citaAhoraCompletada
-		comprobarInvariantesAfectados();
+		// TODO (post) assert citaAhoraCompletada: estado = completada
+		// TODO (16) assert CitaCompletadaIntervencionesFinalizadas: estado = completada implies intervenciones->forAll(estado = finalizada)
 	}
 
-	/** cancelada -> programada */
+	// cancelada -> programada
 	public void reprogramar() {
-		// TODO assert multiplicidad: intervenciones [1..*]
-		// TODO assert pre puedeReprogramarCita
+		// TODO (M) assert multiplicidad IntervencionesCita: intervenciones [1..*]
+		// TODO (pre) assert puedeReprogramarCita: estado = cancelada
 		this.estado = EstadoCita.programada;
-		// TODO assert post citaAhoraProgramada
-		comprobarInvariantesAfectados();
-	}
-
-	// ---------------- Invariantes ----------------
-
-	void comprobarInvariantes() {
-		// TODO assert: IntervaloCitaValido, ZonaCompatibleConVehiculo,
-		//              FacturaSoloEnCitaCompletada, CitaCanceladaIntervencionesPendientes,
-		//              CitaCompletadaIntervencionesFinalizadas
-	}
-
-	/**
-	 * Al crear la cita o cambiar su estado pueden romperse invariantes de otros
-	 * objetos: solapamientos del vehículo, capacidad de la zona, solapamientos
-	 * de los mecánicos y stock comprometido de los repuestos.
-	 */
-	private void comprobarInvariantesAfectados() {
-		comprobarInvariantes();
-		this.vehiculo.comprobarInvariantes();
-		this.zona.comprobarInvariantes();
-		for (Intervencion i : this.intervenciones) {
-			i.comprobarInvariantes();
-			for (Mecanico m : i.getMecanicos()) {
-				m.comprobarInvariantes();
-			}
-			if (i instanceof Reparacion) {
-				for (Repuesto r : ((Reparacion) i).getRepuestos()) {
-					r.comprobarInvariantes();
-				}
-			}
-		}
+		// TODO (post) assert citaAhoraProgramada: estado = programada
+		// TODO (7) assert SinSolapamientoCitasVehiculo: citas activas (programada/enCurso) del vehículo no se solapan
+		// TODO (8) assert UnicaCitaEnCursoPorVehiculo: vehiculo.citas->select(estado = enCurso)->size() <= 1
+		// TODO (11) assert NoSuperarCapacidadZona: en ningún instante hay más de zona.maxVehiculos citas activas a la vez
+		// TODO (23) assert UnicaIntervencionEnCurso: cada mecánico de la cita tiene <= 1 intervención enCurso
+		// TODO (24) assert SinSolapamientoCitasActivasMecanico: las citas activas de cada mecánico de la cita no se solapan
+		// TODO (28) assert StockComprometidoNoSuperaDisponible: unidades comprometidas de cada repuesto de la cita <= stock
 	}
 
 }
