@@ -17,7 +17,7 @@ public class ZonaTrabajo {
 	private final List<Cita> citas = new ArrayList<>();
 
 	public ZonaTrabajo(String codigo, TipoVehiculo tipoAdmitido, int maxVehiculos) {
-		// TODO (10) assert CapacidadPositiva: maxVehiculos >= 1
+		assert(maxVehiculos >= 1);
 		this.codigo = codigo;
 		this.tipoAdmitido = tipoAdmitido;
 		this.maxVehiculos = maxVehiculos;
@@ -38,7 +38,7 @@ public class ZonaTrabajo {
 	}
 
 	protected void setMaxVehiculos(int maxVehiculos) {
-		// TODO (10) assert CapacidadPositiva: maxVehiculos >= 1
+		assert(maxVehiculos >= 1);
 		this.maxVehiculos = maxVehiculos;
 		// TODO (11) assert NoSuperarCapacidadZona: en ningún instante hay más de maxVehiculos citas activas a la vez
 	}
