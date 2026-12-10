@@ -13,10 +13,19 @@ Trabajo en grupo de **Modelado y Diseño del Software** (UMA, curso 2026/2027): 
 │       ├── escenario_*.soil        # Escenarios válidos
 │       └── error_*.soil            # Escenarios negativos (violan un único invariante)
 ├── diseno/                         # Diagrama de clases de diseño (.vpp)
+├── java/
+│   └── andamiaje/                  # Código de andamiaje (sin patrones), módulo IntelliJ
+│       ├── andamiaje.iml
+│       └── src/tallermecanico/     # Clases del modelo de diseño
 └── docs/
     ├── plan_de_trabajo_y_reglas_fase_soil_y_diseno.md
+    ├── guia_asserts_y_multiplicidades.md   # Qué assert va en cada clase y quién lo hace
     └── capturas_use/               # Capturas de la ventana "Class invariants" de USE
 ```
+
+## Código Java de andamiaje
+
+Abrid `java/andamiaje` como módulo en IntelliJ (JDK 17 o superior) y ejecutad siempre con la opción de VM `-ea` para que se comprueben los asserts. Qué falta y cómo hacerlo está en [`docs/guia_asserts_y_multiplicidades.md`](docs/guia_asserts_y_multiplicidades.md).
 
 Cada escenario negativo `error_X.soil` tiene su captura con el mismo nombre en `docs/capturas_use/error_X.png`.
 
