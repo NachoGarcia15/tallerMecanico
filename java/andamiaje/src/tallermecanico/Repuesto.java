@@ -1,20 +1,15 @@
 package tallermecanico;
 
+// ++++ COMIENZO DE BLOQUE DE CÓDIGO GENERADO POR IA ++++
 import java.util.ArrayList;
-import java.util.Collections;
+import java.util.Enumeration;
 import java.util.List;
 
-// ++++ COMIENZO DE BLOQUE DE CÓDIGO GENERADO POR IA ++++
-/**
- * Invariantes USE: CodigoReferenciaUnico, DatosRepuestoValidos,
- * StockComprometidoNoSuperaDisponible.
- *
- * DetalleRepuesto (clase asociación reificada): detalles [0..*].
- */
+import static java.util.Collections.enumeration;
+
 public class Repuesto {
 
-	/** Equivalente a Repuesto.allInstances() de OCL (para CodigoReferenciaUnico). */
-	private static final List<Repuesto> instancias = new ArrayList<>();
+	private static final List<Repuesto> instancias = new ArrayList<>(); // Repuesto.allInstances()
 
 	private final String codigoReferencia;
 	private final TipoRepuesto tipo;
@@ -26,6 +21,7 @@ public class Repuesto {
 
 	public Repuesto(String codigoReferencia, TipoRepuesto tipo, String nombre,
 					double precioUnitario, int stock, int stockMinimo) {
+		// TODO (27) assert DatosRepuestoValidos: precioUnitario >= 0 and stock >= 0 and stockMinimo >= 0
 		this.codigoReferencia = codigoReferencia;
 		this.tipo = tipo;
 		this.nombre = nombre;
@@ -33,7 +29,7 @@ public class Repuesto {
 		this.stock = stock;
 		this.stockMinimo = stockMinimo;
 		instancias.add(this);
-		comprobarInvariantes();
+		// TODO (26) assert CodigoReferenciaUnico: Repuesto.allInstances()->isUnique(r | r.codigoReferencia)
 	}
 
 	public String getCodigoReferencia() {
@@ -52,10 +48,9 @@ public class Repuesto {
 		return this.precioUnitario;
 	}
 
-	/** No altera los detalles ya registrados: guardan su precioUnitarioAplicado. */
-	public void setPrecioUnitario(double precio) {
+	protected void setPrecioUnitario(double precio) {
+		// TODO (27) assert DatosRepuestoValidos: precioUnitario >= 0 and stock >= 0 and stockMinimo >= 0
 		this.precioUnitario = precio;
-		comprobarInvariantes();
 	}
 
 	public int getStock() {
@@ -66,45 +61,39 @@ public class Repuesto {
 		return this.stockMinimo;
 	}
 
-	public void setStockMinimo(int minimo) {
+	protected void setStockMinimo(int minimo) {
+		// TODO (27) assert DatosRepuestoValidos: precioUnitario >= 0 and stock >= 0 and stockMinimo >= 0
 		this.stockMinimo = minimo;
-		comprobarInvariantes();
 	}
 
-	/** Entrada de unidades al almacén. */
+	// Entrada de unidades al almacén
 	public void reponerStock(int unidades) {
+		// TODO (27) assert DatosRepuestoValidos: precioUnitario >= 0 and stock >= 0 and stockMinimo >= 0
 		this.stock += unidades;
-		comprobarInvariantes();
 	}
 
-	/** Salida de unidades. Solo la invoca Reparacion.iniciar() (visibilidad de paquete). */
-	void consumirStock(int unidades) {
+	// Salida de unidades (la usa Reparacion.iniciar())
+	protected void consumirStock(int unidades) {
+		// TODO (27) assert DatosRepuestoValidos: precioUnitario >= 0 and stock >= 0 and stockMinimo >= 0
 		this.stock -= unidades;
-		comprobarInvariantes();
+		// TODO (28) assert StockComprometidoNoSuperaDisponible: unidades de detalles con reparación pendiente y cita no cancelada <= stock
 	}
 
-	/** Atributo derivado bajoMinimos = stock < stockMinimo. */
+	// Derivado: stock < stockMinimo
 	public boolean isBajoMinimos() {
 		return this.stock < this.stockMinimo;
 	}
 
-	public List<DetalleRepuesto> getDetalles() {
-		return Collections.unmodifiableList(this.detalles);
+	public Enumeration<DetalleRepuesto> getDetalles() {
+		return enumeration(this.detalles);
 	}
 
-	/** Solo la invoca DetalleRepuesto (visibilidad de paquete). */
-	void addDetalle(DetalleRepuesto detalle) {
+	protected void addDetalle(DetalleRepuesto detalle) {
 		this.detalles.add(detalle);
 	}
 
-	/** Solo la invoca DetalleRepuesto (visibilidad de paquete). */
-	void removeDetalle(DetalleRepuesto detalle) {
+	protected void removeDetalle(DetalleRepuesto detalle) {
 		this.detalles.remove(detalle);
-	}
-
-	void comprobarInvariantes() {
-		// TODO assert: CodigoReferenciaUnico, DatosRepuestoValidos,
-		//              StockComprometidoNoSuperaDisponible
 	}
 
 }

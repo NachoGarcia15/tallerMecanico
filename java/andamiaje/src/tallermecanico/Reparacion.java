@@ -1,19 +1,12 @@
 package tallermecanico;
 
+// ++++ COMIENZO DE BLOQUE DE CÓDIGO GENERADO POR IA ++++
 import java.util.ArrayList;
-import java.util.Collections;
+import java.util.Enumeration;
 import java.util.List;
 
-// ++++ COMIENZO DE BLOQUE DE CÓDIGO GENERADO POR IA ++++
-/**
- * Invariantes USE: JefeObligatorioEnReparacionGrave.
- * Operación con pre/post en USE: iniciar() (comprueba y descuenta stock).
- *
- * Asociaciones:
- *  - ReparacionesDerivadas: revisionOrigen [0..1]. setRevisionOrigen() mantiene
- *    la consistencia de los dos extremos.
- *  - DetalleRepuesto (clase asociación reificada): detalles [0..*].
- */
+import static java.util.Collections.enumeration;
+
 public class Reparacion extends Intervencion {
 
 	private final String averia;
@@ -21,12 +14,12 @@ public class Reparacion extends Intervencion {
 	private Revision revisionOrigen;
 	private final List<DetalleRepuesto> detalles = new ArrayList<>();
 
-	public Reparacion(String descripcion, Cita cita, String averia, GravedadAveria gravedad) {
+	public Reparacion(String descripcion, Cita cita, String averia, GravedadAveria gravedad, Jefe supervisor) {
 		super(descripcion, cita);
 		this.averia = averia;
 		this.gravedad = gravedad;
-		comprobarInvariantes();
-		cita.comprobarInvariantes();
+		setSupervisor(supervisor);
+		// TODO (21) assert JefeObligatorioEnReparacionGrave: gravedad = grave implies supervisor.isDefined()
 	}
 
 	public String getAveria() {
@@ -41,72 +34,46 @@ public class Reparacion extends Intervencion {
 		return this.revisionOrigen;
 	}
 
-	/** Enlaza (o desenlaza, con null) la revisión que originó esta reparación. */
+	// Enlaza (o desenlaza, con null) la revisión que originó esta reparación
 	public void setRevisionOrigen(Revision revision) {
-		Revision anterior = this.revisionOrigen;
-		if (anterior != null) {
-			anterior.removeReparacionDerivada(this);
+		if (this.revisionOrigen != null) {
+			this.revisionOrigen.removeReparacionDerivada(this);
 		}
 		this.revisionOrigen = revision;
 		if (revision != null) {
 			revision.addReparacionDerivada(this);
-			revision.comprobarInvariantes();
 		}
-		if (anterior != null) {
-			anterior.comprobarInvariantes();
-		}
-		comprobarInvariantes();
 	}
 
-	public List<DetalleRepuesto> getDetalles() {
-		return Collections.unmodifiableList(this.detalles);
+	public Enumeration<DetalleRepuesto> getDetalles() {
+		return enumeration(this.detalles);
 	}
 
-	/** Rol "repuestos" del modelo USE (navegación a través de la clase asociación). */
-	public List<Repuesto> getRepuestos() {
+	// Rol "repuestos" de USE, navegando a través de la clase asociación
+	public Enumeration<Repuesto> getRepuestos() {
 		List<Repuesto> resultado = new ArrayList<>();
 		for (DetalleRepuesto d : this.detalles) {
 			resultado.add(d.getRepuesto());
 		}
-		return Collections.unmodifiableList(resultado);
+		return enumeration(resultado);
 	}
 
-	/** Solo la invoca DetalleRepuesto (visibilidad de paquete). */
-	void addDetalle(DetalleRepuesto detalle) {
+	protected void addDetalle(DetalleRepuesto detalle) {
 		this.detalles.add(detalle);
 	}
 
-	/** Solo la invoca DetalleRepuesto (visibilidad de paquete). */
-	void removeDetalle(DetalleRepuesto detalle) {
+	protected void removeDetalle(DetalleRepuesto detalle) {
 		this.detalles.remove(detalle);
 	}
 
-	/**
-	 * Redefine Intervencion.iniciar(): antes de pasar a enCurso descuenta del
-	 * stock las unidades de cada repuesto (Reparacion::iniciar() en USE).
-	 */
 	@Override
 	public void iniciar() {
-		// TODO assert pre stockSuficienteParaIniciar
+		// TODO (pre) assert stockSuficienteParaIniciar: estado = pendiente and cita.estado = enCurso and mecanicos->notEmpty() and detalles->forAll(cantidad <= repuesto.stock)
+		super.iniciar(); // primero pasa a enCurso: así sus detalles ya no cuentan como stock comprometido (28)
 		for (DetalleRepuesto d : this.detalles) {
 			d.getRepuesto().consumirStock(d.getCantidad());
 		}
-		super.iniciar();
-		// TODO assert post reparacionIniciadaYStockActualizado
-	}
-
-	@Override
-	void comprobarInvariantes() {
-		super.comprobarInvariantes();
-		// TODO assert: JefeObligatorioEnReparacionGrave
-	}
-
-	@Override
-	protected void comprobarInvariantesAfectados() {
-		super.comprobarInvariantesAfectados();
-		for (Repuesto r : getRepuestos()) {
-			r.comprobarInvariantes();
-		}
+		// TODO (post) assert reparacionIniciadaYStockActualizado: estado = enCurso and detalles->forAll(repuesto.stock = repuesto.stock@pre - cantidad)
 	}
 
 }

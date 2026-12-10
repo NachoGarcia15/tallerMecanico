@@ -1,16 +1,12 @@
 package tallermecanico;
 
+// ++++ COMIENZO DE BLOQUE DE CÓDIGO GENERADO POR IA ++++
 import java.util.ArrayList;
-import java.util.Collections;
+import java.util.Enumeration;
 import java.util.List;
 
-// ++++ COMIENZO DE BLOQUE DE CÓDIGO GENERADO POR IA ++++
-/**
- * Invariantes USE: RevisionAptaSinReparaciones, ReparacionesDerivadasValidas.
- *
- * Asociación ReparacionesDerivadas: reparacionesDerivadas [0..*].
- * El enlace lo gestiona Reparacion.setRevisionOrigen(), que actualiza ambos extremos.
- */
+import static java.util.Collections.enumeration;
+
 public class Revision extends Intervencion {
 
 	private String diagnostico;
@@ -21,47 +17,38 @@ public class Revision extends Intervencion {
 		super(descripcion, cita);
 		this.diagnostico = diagnostico;
 		this.apto = apto;
-		comprobarInvariantes();
-		cita.comprobarInvariantes();
 	}
 
 	public String getDiagnostico() {
 		return this.diagnostico;
 	}
 
-	/** El diagnóstico se completa mientras se realiza la revisión. */
-	public void setDiagnostico(String diagnostico) {
+	protected void setDiagnostico(String diagnostico) {
 		this.diagnostico = diagnostico;
-		comprobarInvariantes();
 	}
 
 	public boolean isApto() {
 		return this.apto;
 	}
 
-	public void setApto(boolean apto) {
+	protected void setApto(boolean apto) {
 		this.apto = apto;
-		comprobarInvariantes();
+		// TODO (19) assert RevisionAptaSinReparaciones: apto implies reparacionesDerivadas->isEmpty()
+		// TODO (20) assert ReparacionesDerivadasValidas: cada reparación derivada es del mismo vehículo y su cita empieza después
 	}
 
-	public List<Reparacion> getReparacionesDerivadas() {
-		return Collections.unmodifiableList(this.reparacionesDerivadas);
+	public Enumeration<Reparacion> getReparacionesDerivadas() {
+		return enumeration(this.reparacionesDerivadas);
 	}
 
-	/** Solo la invoca Reparacion.setRevisionOrigen() (visibilidad de paquete). */
-	void addReparacionDerivada(Reparacion reparacion) {
+	protected void addReparacionDerivada(Reparacion reparacion) {
 		this.reparacionesDerivadas.add(reparacion);
+		// TODO (19) assert RevisionAptaSinReparaciones: apto implies reparacionesDerivadas->isEmpty()
+		// TODO (20) assert ReparacionesDerivadasValidas: cada reparación derivada es del mismo vehículo y su cita empieza después
 	}
 
-	/** Solo la invoca Reparacion.setRevisionOrigen() (visibilidad de paquete). */
-	void removeReparacionDerivada(Reparacion reparacion) {
+	protected void removeReparacionDerivada(Reparacion reparacion) {
 		this.reparacionesDerivadas.remove(reparacion);
-	}
-
-	@Override
-	void comprobarInvariantes() {
-		super.comprobarInvariantes();
-		// TODO assert: RevisionAptaSinReparaciones, ReparacionesDerivadasValidas
 	}
 
 }
