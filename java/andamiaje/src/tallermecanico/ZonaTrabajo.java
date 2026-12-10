@@ -1,6 +1,5 @@
 package tallermecanico;
 
-// ++++ COMIENZO DE BLOQUE DE CÓDIGO GENERADO POR IA ++++
 import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.List;
@@ -21,8 +20,8 @@ public class ZonaTrabajo {
 		this.codigo = codigo;
 		this.tipoAdmitido = tipoAdmitido;
 		this.maxVehiculos = maxVehiculos;
+		assert codigoZonaUnico(codigo) : "ZonaTrabajo::CodigoZonaUnico";
 		instancias.add(this);
-		// TODO (9) assert CodigoZonaUnico: ZonaTrabajo.allInstances()->isUnique(z | z.codigo)
 	}
 
 	public String getCodigo() {
@@ -56,5 +55,11 @@ public class ZonaTrabajo {
 		return maxVehiculos >= 1;
 	}
 
+	private static boolean codigoZonaUnico(String codigo){
+		for(ZonaTrabajo z : instancias) {
+			if (z.getCodigo().equals(codigo)) {return false;}
+		}
+		return true;
+	}
+
 }
-// ++++ FIN DE BLOQUE DE CÓDIGO GENERADO POR IA ++++
