@@ -1,7 +1,6 @@
 package tallermecanico;
 
-// ++++ COMIENZO DE BLOQUE DE CÓDIGO GENERADO POR IA ++++
-// Clase asociación reificada (Reparacion -- Repuesto)
+// Clase asociación reificada (Reparacion - Repuesto)
 public class DetalleRepuesto {
 
 	private final Reparacion reparacion;
@@ -10,17 +9,23 @@ public class DetalleRepuesto {
 	private final double precioUnitarioAplicado;
 
 	public DetalleRepuesto(Reparacion reparacion, Repuesto repuesto, int cantidad) {
-		// TODO (M) assert multiplicidad DetalleRepuesto: reparacion [1]
-		// TODO (M) assert multiplicidad DetalleRepuesto: repuesto [1]
-		// TODO (par) assert: un solo enlace por par (Reparacion, Repuesto)
-		// TODO (29) assert DatosDetalleRepuestoValidos: cantidad > 0 and precioUnitarioAplicado >= 0
+		assert reparacion != null : "(M) Multiplicidad DetalleRepuesto: reparacion [1] no puede ser null";
+		assert repuesto != null : "(M) Multiplicidad DetalleRepuesto: repuesto [1] no puede ser null";
+		assert !repuesto.tieneDetallePara(reparacion)
+				: "(par) Ya existe un DetalleRepuesto para esa reparación y repuesto";
+		assert cantidad > 0 && repuesto.getPrecioUnitario() >= 0
+				: "(29) DatosDetalleRepuestoValidos: cantidad > 0 y precioUnitarioAplicado >= 0";
+
 		this.reparacion = reparacion;
 		this.repuesto = repuesto;
 		this.cantidad = cantidad;
-		this.precioUnitarioAplicado = repuesto.getPrecioUnitario(); // precio del momento: no cambia después
+		this.precioUnitarioAplicado = repuesto.getPrecioUnitario();
+
 		reparacion.addDetalle(this);
 		repuesto.addDetalle(this);
-		// TODO (28) assert StockComprometidoNoSuperaDisponible: unidades de detalles con reparación pendiente y cita no cancelada <= repuesto.stock
+
+		assert repuesto.getUnidadesComprometidas() <= repuesto.getStock()
+				: "(28) StockComprometidoNoSuperaDisponible: unidades comprometidas superan el stock del repuesto";
 	}
 
 	public Reparacion getReparacion() {
@@ -36,9 +41,11 @@ public class DetalleRepuesto {
 	}
 
 	protected void setCantidad(int cantidad) {
-		// TODO (29) assert DatosDetalleRepuestoValidos: cantidad > 0 and precioUnitarioAplicado >= 0
+		assert cantidad > 0 && this.precioUnitarioAplicado >= 0
+				: "(29) DatosDetalleRepuestoValidos: cantidad > 0 y precioUnitarioAplicado >= 0";
 		this.cantidad = cantidad;
-		// TODO (28) assert StockComprometidoNoSuperaDisponible: unidades de detalles con reparación pendiente y cita no cancelada <= repuesto.stock
+		assert this.repuesto.getUnidadesComprometidas() <= this.repuesto.getStock()
+				: "(28) StockComprometidoNoSuperaDisponible: unidades comprometidas superan el stock del repuesto";
 	}
 
 	public double getPrecioUnitarioAplicado() {
@@ -57,4 +64,3 @@ public class DetalleRepuesto {
 	}
 
 }
-// ++++ FIN DE BLOQUE DE CÓDIGO GENERADO POR IA ++++

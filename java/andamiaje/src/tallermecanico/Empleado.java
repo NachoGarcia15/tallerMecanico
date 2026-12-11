@@ -1,6 +1,5 @@
 package tallermecanico;
 
-// ++++ COMIENZO DE BLOQUE DE CÓDIGO GENERADO POR IA ++++
 public abstract class Empleado extends Usuario {
 
 	private int antiguedad;
@@ -9,7 +8,8 @@ public abstract class Empleado extends Usuario {
 	protected Empleado(String dni, String nombre, String apellidos, String telefono, String correoElectronico,
 					   int antiguedad, double salario) {
 		super(dni, nombre, apellidos, telefono, correoElectronico);
-		// TODO (4) assert DatosEmpleadoValidos: antiguedad >= 0 and salario > 0
+		assert antiguedad >= 0 && salario > 0
+				: "(4) DatosEmpleadoValidos: antigüedad debe ser >= 0 y salario > 0";
 		this.antiguedad = antiguedad;
 		this.salario = salario;
 	}
@@ -19,7 +19,8 @@ public abstract class Empleado extends Usuario {
 	}
 
 	protected void setAntiguedad(int antiguedad) {
-		// TODO (4) assert DatosEmpleadoValidos: antiguedad >= 0 and salario > 0
+		assert antiguedad >= 0 && this.salario > 0
+				: "(4) DatosEmpleadoValidos: antigüedad debe ser >= 0 y salario > 0";
 		this.antiguedad = antiguedad;
 	}
 
@@ -28,9 +29,9 @@ public abstract class Empleado extends Usuario {
 	}
 
 	protected void setSalario(double salario) {
-		// TODO (4) assert DatosEmpleadoValidos: antiguedad >= 0 and salario > 0
+		assert this.antiguedad >= 0 && salario > 0
+				: "(4) DatosEmpleadoValidos: antigüedad debe ser >= 0 y salario > 0";
 		this.salario = salario;
 	}
 
 }
-// ++++ FIN DE BLOQUE DE CÓDIGO GENERADO POR IA ++++
