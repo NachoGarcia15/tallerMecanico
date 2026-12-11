@@ -6,7 +6,7 @@ import java.util.List;
 
 import static java.util.Collections.enumeration;
 
-public class Cliente extends Usuario {
+public class Cliente extends Usuario implements ColeccionIterable<Factura> {
 
 	private String direccion;
 	private final List<Vehiculo> vehiculos = new ArrayList<>();
@@ -41,18 +41,20 @@ public class Cliente extends Usuario {
 	}
 
 	// Derivado: alguna factura no pagada del todo emitida hace más de 30 días
-	public boolean isMoroso(Clock clock) {
-		for (Vehiculo v : this.vehiculos) {
-			Enumeration<Cita> citas = v.getCitas();
-			while (citas.hasMoreElements()) {
-				Factura f = citas.nextElement().getFactura();
-				if (f != null && f.getEstadoPago() != EstadoPago.pagada
-						&& clock.getNow() - f.getFechaEmision() > 30) {
-					return true;
-				}
+	public boolean isMoroso() {
+		int now = Clock.ejemplar().getNow();
+		Iterador<Factura> it = crearIterador();
+		while (it.hayMas()) {
+			if (now - it.siguiente().getFechaEmision() > 30) {
+				return true;
 			}
 		}
 		return false;
+	}
+
+	@Override
+	public Iterador<Factura> crearIterador() {
+		return new IteradorFacturasPendientes(this);
 	}
 
 }

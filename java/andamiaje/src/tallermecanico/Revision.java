@@ -1,6 +1,11 @@
 package tallermecanico;
 
 // ++++ COMIENZO DE BLOQUE DE CÓDIGO GENERADO POR IA ++++
+// Autoría
+//   José Luis: 85 %
+//   IA: 15 %
+//	 Assert de isApto y addReparacionDerivada por José Luis
+
 import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.List;
@@ -26,6 +31,8 @@ public class Revision extends Intervencion {
 	protected void setDiagnostico(String diagnostico) {
 		this.diagnostico = diagnostico;
 	}
+
+	// ++++ FIN DE BLOQUE DE CÓDIGO GENERADO POR IA ++++
 
 	public boolean isApto() {
 		return this.apto;
@@ -72,4 +79,4 @@ public class Revision extends Intervencion {
 	}
 
 }
-// ++++ FIN DE BLOQUE DE CÓDIGO GENERADO POR IA ++++
+

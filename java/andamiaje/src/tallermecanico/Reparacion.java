@@ -1,6 +1,11 @@
 package tallermecanico;
 
 // ++++ COMIENZO DE BLOQUE DE CÓDIGO GENERADO POR IA ++++
+// Autoría
+//   José Luis: 75 %
+//   IA: 25 %
+//	 Assert de Reparacion, setSupervisor, y iniciar por José Luis
+
 import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.HashMap;
@@ -79,6 +84,8 @@ public class Reparacion extends Intervencion {
 		this.detalles.remove(detalle);
 	}
 
+	// ++++ FIN DE BLOQUE DE CÓDIGO GENERADO POR IA ++++
+
 	@Override
 	public void iniciar() {
 		// Precondición stockSuficienteParaIniciar
@@ -113,4 +120,4 @@ public class Reparacion extends Intervencion {
 	}
 
 }
-// ++++ FIN DE BLOQUE DE CÓDIGO GENERADO POR IA ++++
+

@@ -85,6 +85,8 @@ public class Factura {
 				while (detalles.hasMoreElements()) {
 					total += detalles.nextElement().getSubtotal();
 				}
+			} else if (i instanceof Lavado) {
+				total += ((Lavado) i).getCosteTotal();
 			}
 		}
 		return total;
