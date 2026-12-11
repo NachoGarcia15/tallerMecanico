@@ -87,8 +87,8 @@ public class Cita {
 		assert puedeIniciarCita() : "Cita::iniciar() pre puedeIniciarCita: la cita debe estar programada, pero está " + this.estado;
 		this.estado = EstadoCita.enCurso;
 		assert citaAhoraEnCurso() : "Cita::iniciar() post citaAhoraEnCurso: la cita debe estar en curso, pero está " + this.estado;
-		// TODO (7) assert SinSolapamientoCitasVehiculo: citas activas (programada/enCurso) del vehículo no se solapan
-		// TODO (8) assert UnicaCitaEnCursoPorVehiculo: vehiculo.citas->select(estado = enCurso)->size() <= 1
+		assert !this.vehiculo.tieneSolapamientos() : "(7) El vehículo tiene citas activas que se solapan";
+		assert !this.vehiculo.tieneVariasCitasEnCurso() : "(8) El vehículo tiene más de una cita en curso";
 	}
 
 	// programada -> cancelada
@@ -115,8 +115,8 @@ public class Cita {
 		assert puedeReprogramarCita() : "Cita::reprogramar() pre puedeReprogramarCita: la cita debe estar cancelada, pero está " + this.estado;
 		this.estado = EstadoCita.programada;
 		assert citaAhoraProgramada() : "Cita::reprogramar() post citaAhoraProgramada: la cita debe estar programada, pero está " + this.estado;
-		// TODO (7) assert SinSolapamientoCitasVehiculo: citas activas (programada/enCurso) del vehículo no se solapan
-		// TODO (8) assert UnicaCitaEnCursoPorVehiculo: vehiculo.citas->select(estado = enCurso)->size() <= 1
+		assert !this.vehiculo.tieneSolapamientos() : "(7) El vehículo tiene citas activas que se solapan";
+		assert !this.vehiculo.tieneVariasCitasEnCurso() : "(8) El vehículo tiene más de una cita en curso";
 		assert this.zona.noSuperarCapacidadZona() : "Invariante NoSuperarCapacidadZona violado: hay más citas activas a la vez de las que admite la zona (zona: " + this.zona.getCodigo() + ", capacidad: " + this.zona.getMaxVehiculos() + ")";
 		assert unicaIntervencionEnCurso() : "Invariante UnicaIntervencionEnCurso violado: un mecánico solo puede tener una intervención enCurso a la vez";
 		assert sinSolapamientoCitasActivasMecanico() : "Invariante SinSolapamientoCitasActivasMecanico violado: las citas activas de un mecánico no pueden solaparse";

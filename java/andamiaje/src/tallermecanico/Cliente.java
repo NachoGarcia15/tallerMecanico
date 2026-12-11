@@ -1,6 +1,5 @@
 package tallermecanico;
 
-// ++++ COMIENZO DE BLOQUE DE CÓDIGO GENERADO POR IA ++++
 import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.List;
@@ -13,12 +12,16 @@ public class Cliente extends Usuario {
 	private final List<Vehiculo> vehiculos = new ArrayList<>();
 
 	public Cliente(String dni, String nombre, String apellidos, String telefono, String correoElectronico,
-				   String direccion,
-				   String matricula, String marca, String modelo, int anio, int kilometraje, TipoVehiculo tipo) {
+			String direccion,
+			String matricula, String marca, String modelo, int anio, int kilometraje, TipoVehiculo tipo) {
 		super(dni, nombre, apellidos, telefono, correoElectronico);
 		this.direccion = direccion;
-		new Vehiculo(matricula, marca, modelo, anio, kilometraje, tipo, this); // primer vehículo: se añade a this.vehiculos
-		// TODO (M) assert multiplicidad VehiculosCliente: vehiculos [1..*]
+		// //// COMIENZO DE BLOQUE DE CÓDIGO DE IA MODIFICADO ////
+		new Vehiculo(matricula, marca, modelo, anio, kilometraje, tipo, this); // primer vehículo: se añade a
+																				// this.vehiculos
+		// //// FIN DE BLOQUE DE CÓDIGO DE IA MODIFICADO ////
+		//Multiplicidad VehiculosCliente: vehiculos [1..*]
+		assert !this.vehiculos.isEmpty() : "Multiplicidad VehiculosCliente: El cliente debe tener al menos un vehículo";
 	}
 
 	public String getDireccion() {
@@ -53,4 +56,3 @@ public class Cliente extends Usuario {
 	}
 
 }
-// ++++ FIN DE BLOQUE DE CÓDIGO GENERADO POR IA ++++

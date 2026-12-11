@@ -1,6 +1,5 @@
 package tallermecanico;
 
-// ++++ COMIENZO DE BLOQUE DE CÓDIGO GENERADO POR IA ++++
 import java.util.ArrayList;
 import java.util.List;
 
@@ -21,7 +20,12 @@ public abstract class Usuario {
 		this.telefono = telefono;
 		this.correoElectronico = correoElectronico;
 		instancias.add(this);
-		// TODO (3) assert DniUnico: Usuario.allInstances()->isUnique(u | u.dni)
+
+		// //// COMIENZO DE BLOQUE DE CÓDIGO DE IA MODIFICADO ////
+		//(3) DniUnico
+		assert instancias.stream().map(Usuario::getDni).distinct().count() == instancias.size()
+				: "(3) El DNI debe ser único para cada usuario";
+		// //// FIN DE BLOQUE DE CÓDIGO DE IA MODIFICADO ////
 	}
 
 	public String getDni() {
@@ -53,4 +57,3 @@ public abstract class Usuario {
 	}
 
 }
-// ++++ FIN DE BLOQUE DE CÓDIGO GENERADO POR IA ++++
