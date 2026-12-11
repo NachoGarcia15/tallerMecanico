@@ -1,6 +1,5 @@
 package tallermecanico;
 
-// ++++ COMIENZO DE BLOQUE DE CÓDIGO GENERADO POR IA ++++
 import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.List;
@@ -43,5 +42,81 @@ public class Mecanico extends Empleado {
 		this.asignaciones.remove(im);
 	}
 
+	public boolean esCompatibleCon(Intervencion intervencion) {
+		if (intervencion == null || intervencion.getCita() == null || intervencion.getCita().getVehiculo() == null) {
+			return false;
+		}
+		return this.especialidad == intervencion.getCita().getVehiculo().getTipo();
+	}
+
+	public boolean tieneIntervencionEnCurso() {
+		for (IntervencionMecanico im : this.asignaciones) {
+			Intervencion i = im.getIntervencion();
+			if (i != null && i.getEstado() == EstadoIntervencion.enCurso) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	// BLOQUE GENERADO POR IA
+
+	public boolean tieneAsignacionCon(Intervencion intervencion) {
+		if (intervencion == null) {
+			return false;
+		}
+		for (IntervencionMecanico im : this.asignaciones) {
+			if (intervencion.equals(im.getIntervencion())) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	public boolean cumpleEspecialidadDeIntervenciones() {
+		for (IntervencionMecanico im : this.asignaciones) {
+			Intervencion i = im.getIntervencion();
+			if (i != null && i.getCita() != null && i.getCita().getVehiculo() != null) {
+				if (this.especialidad != i.getCita().getVehiculo().getTipo()) {
+					return false;
+				}
+			}
+		}
+		return true;
+	}
+
+	public int getNumeroIntervencionesEnCurso() {
+		int contador = 0;
+		for (IntervencionMecanico im : this.asignaciones) {
+			Intervencion i = im.getIntervencion();
+			if (i != null && i.getEstado() == EstadoIntervencion.enCurso) {
+				contador++;
+			}
+		}
+		return contador;
+	}
+
+	public boolean sinSolapamientoCitasActivas() {
+		List<Cita> citasActivas = new ArrayList<>();
+		for (IntervencionMecanico im : this.asignaciones) {
+			Intervencion i = im.getIntervencion();
+			if (i != null && i.getCita() != null) {
+				Cita c = i.getCita();
+				if (c.getEstado() != EstadoCita.cancelada && !citasActivas.contains(c)) {
+					citasActivas.add(c);
+				}
+			}
+		}
+
+		for (int a = 0; a < citasActivas.size(); a++) {
+			for (int b = a + 1; b < citasActivas.size(); b++) {
+				Cita c1 = citasActivas.get(a);
+				Cita c2 = citasActivas.get(b);
+				if (c1.getInicio() < c2.getFinEstimado() && c2.getInicio() < c1.getFinEstimado()) {
+					return false;
+				}
+			}
+		}
+		return true;
+	}
 }
-// ++++ FIN DE BLOQUE DE CÓDIGO GENERADO POR IA ++++

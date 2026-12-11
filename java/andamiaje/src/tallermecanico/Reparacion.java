@@ -3,7 +3,9 @@ package tallermecanico;
 // ++++ COMIENZO DE BLOQUE DE CÓDIGO GENERADO POR IA ++++
 import java.util.ArrayList;
 import java.util.Enumeration;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import static java.util.Collections.enumeration;
 
@@ -19,8 +21,17 @@ public class Reparacion extends Intervencion {
 		this.averia = averia;
 		this.gravedad = gravedad;
 		setSupervisor(supervisor);
-		// TODO (21) assert JefeObligatorioEnReparacionGrave: gravedad = grave implies supervisor.isDefined()
+		assert (this.gravedad != GravedadAveria.grave || getSupervisor() != null)
+				: "Invariante (21) JefeObligatorioEnReparacionGrave violado: una reparación grave requiere supervisor";
 	}
+
+	@Override
+	public void setSupervisor(Jefe supervisor) {
+		super.setSupervisor(supervisor);
+		assert (this.gravedad != GravedadAveria.grave || supervisor != null)
+				: "Invariante (21) JefeObligatorioEnReparacionGrave violado: una reparación grave requiere supervisor";
+	}
+
 
 	public String getAveria() {
 		return this.averia;
@@ -68,12 +79,35 @@ public class Reparacion extends Intervencion {
 
 	@Override
 	public void iniciar() {
-		// TODO (pre) assert stockSuficienteParaIniciar: estado = pendiente and cita.estado = enCurso and mecanicos->notEmpty() and detalles->forAll(cantidad <= repuesto.stock)
+		// Precondición stockSuficienteParaIniciar
+		assert getEstado() == EstadoIntervencion.pendiente
+				: "Precondición stockSuficienteParaIniciar violada: estado debe ser pendiente";
+		assert getCita().getEstado() == EstadoCita.enCurso
+				: "Precondición stockSuficienteParaIniciar violada: cita.estado debe ser enCurso";
+		assert getMecanicos().hasMoreElements()
+				: "Precondición stockSuficienteParaIniciar violada: debe haber al menos un mecánico asignado";
+
+		Map<Repuesto, Integer> stockAntes = new HashMap<>();
+		for (DetalleRepuesto d : this.detalles) {
+			Repuesto r = d.getRepuesto();
+			assert d.getCantidad() <= r.getStock()
+					: "Precondición stockSuficienteParaIniciar violada: stock insuficiente para " + r.getNombre();
+			stockAntes.put(r, r.getStock());
+		}
+
 		super.iniciar(); // primero pasa a enCurso: así sus detalles ya no cuentan como stock comprometido (28)
 		for (DetalleRepuesto d : this.detalles) {
 			d.getRepuesto().consumirStock(d.getCantidad());
 		}
-		// TODO (post) assert reparacionIniciadaYStockActualizado: estado = enCurso and detalles->forAll(repuesto.stock = repuesto.stock@pre - cantidad)
+
+		// Postcondición reparacionIniciadaYStockActualizado
+		assert getEstado() == EstadoIntervencion.enCurso
+				: "Postcondición reparacionIniciadaYStockActualizado violada: estado debe ser enCurso";
+		for (DetalleRepuesto d : this.detalles) {
+			Repuesto r = d.getRepuesto();
+			assert r.getStock() == stockAntes.get(r) - d.getCantidad()
+					: "Postcondición reparacionIniciadaYStockActualizado violada en " + r.getNombre();
+		}
 	}
 
 }
