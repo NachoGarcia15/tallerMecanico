@@ -85,7 +85,7 @@ public class Cita {
 	// programada -> enCurso
 	public void iniciar() {
 		assert !this.intervenciones.isEmpty() : "Multiplicidad IntervencionesCita: intervenciones [1..*]";
-		// TODO (pre) assert puedeIniciarCita: estado = programada
+		assert puedeIniciarCita() : "Cita::iniciar() pre puedeIniciarCita: la cita debe estar programada, pero está " + this.estado;
 		this.estado = EstadoCita.enCurso;
 		// TODO (post) assert citaAhoraEnCurso: estado = enCurso
 		// TODO (7) assert SinSolapamientoCitasVehiculo: citas activas (programada/enCurso) del vehículo no se solapan
@@ -95,7 +95,7 @@ public class Cita {
 	// programada -> cancelada
 	public void cancelar() {
 		assert !this.intervenciones.isEmpty() : "Multiplicidad IntervencionesCita: intervenciones [1..*]";
-		// TODO (pre) assert puedeCancelarCita: estado = programada
+		assert puedeCancelarCita() : "Cita::cancelar() pre puedeCancelarCita: la cita debe estar programada, pero está " + this.estado;
 		this.estado = EstadoCita.cancelada;
 		// TODO (post) assert citaAhoraCancelada: estado = cancelada and intervenciones->forAll(estado = pendiente)
 		// TODO (15) assert CitaCanceladaIntervencionesPendientes: estado = cancelada implies intervenciones->forAll(estado = pendiente)
@@ -104,7 +104,7 @@ public class Cita {
 	// enCurso -> completada
 	public void completar() {
 		assert !this.intervenciones.isEmpty() : "Multiplicidad IntervencionesCita: intervenciones [1..*]";
-		// TODO (pre) assert puedeCompletarCita: estado = enCurso and intervenciones->forAll(estado = finalizada)
+		assert puedeCompletarCita() : "Cita::completar() pre puedeCompletarCita: la cita debe estar enCurso y todas sus intervenciones finalizadas, pero está " + this.estado + " (y / o alguna intervencion no finalizada)";
 		this.estado = EstadoCita.completada;
 		// TODO (post) assert citaAhoraCompletada: estado = completada
 		// TODO (16) assert CitaCompletadaIntervencionesFinalizadas: estado = completada implies intervenciones->forAll(estado = finalizada)
@@ -113,7 +113,7 @@ public class Cita {
 	// cancelada -> programada
 	public void reprogramar() {
 		assert !this.intervenciones.isEmpty() : "Multiplicidad IntervencionesCita: intervenciones [1..*]";
-		// TODO (pre) assert puedeReprogramarCita: estado = cancelada
+		assert puedeReprogramarCita() : "Cita::reprogramar() pre puedeReprogramarCita: la cita debe estar cancelada, pero está " + this.estado;
 		this.estado = EstadoCita.programada;
 		// TODO (post) assert citaAhoraProgramada: estado = programada
 		// TODO (7) assert SinSolapamientoCitasVehiculo: citas activas (programada/enCurso) del vehículo no se solapan
@@ -122,6 +122,35 @@ public class Cita {
 		// TODO (23) assert UnicaIntervencionEnCurso: cada mecánico de la cita tiene <= 1 intervención enCurso
 		// TODO (24) assert SinSolapamientoCitasActivasMecanico: las citas activas de cada mecánico de la cita no se solapan
 		// TODO (28) assert StockComprometidoNoSuperaDisponible: unidades comprometidas de cada repuesto de la cita <= stock
+	}
+
+	private boolean puedeIniciarCita() {
+		return this.estado == EstadoCita.programada;
+	}
+
+	private boolean puedeCancelarCita() {
+		return this.estado == EstadoCita.programada;
+	}
+
+	private boolean puedeCompletarCita() {
+		if (this.estado != EstadoCita.enCurso) {
+			return false;
+		}
+
+		return todasIntervencionesEn(EstadoIntervencion.finalizada);
+	}
+
+	private boolean puedeReprogramarCita() {
+		return this.estado == EstadoCita.cancelada;
+	}
+
+	private boolean todasIntervencionesEn(EstadoIntervencion estado) {
+		for (Intervencion i : this.intervenciones) {
+			if (i.getEstado() != estado) {
+				return false;
+			}
+		}
+		return true;
 	}
 
 }
