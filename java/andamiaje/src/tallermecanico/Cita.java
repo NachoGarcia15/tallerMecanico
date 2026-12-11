@@ -1,7 +1,15 @@
 package tallermecanico;
 
+// //// COMIENZO DE BLOQUE DE CÓDIGO DE IA MODIFICADO ////
+// Autoría
+//   Sergio: 75 %
+//   IA: 25 %
+//   Los asserts (7) y (8) son de Nacho
+//   La totalidad del código generado por IA ha sido revisado por Sergio
+
 import java.util.ArrayList;
 import java.util.Enumeration;
+import java.util.Iterator;
 import java.util.List;
 
 import static java.util.Collections.enumeration;
@@ -20,7 +28,7 @@ public class Cita {
 	public Cita(int inicio, int finEstimado, String motivo, Vehiculo vehiculo, ZonaTrabajo zona) {
 		assert vehiculo != null : "Multiplicidad CitasVehiculo: vehiculo [1]";
 		assert zona != null : "Multiplicidad UsoZona: zona [1]";
-		assert intervaloCitaValido() : "Invariante IntervaloCitaValido violado: debe cumplirse 0 <= inicio < finEstimado (inicio: " + inicio + ", finEstimado: " + finEstimado + ")";
+		assert intervaloCitaValido(inicio, finEstimado) : "Invariante IntervaloCitaValido violado: debe cumplirse 0 <= inicio < finEstimado (inicio: " + inicio + ", finEstimado: " + finEstimado + ")";
 		this.inicio = inicio;
 		this.finEstimado = finEstimado;
 		this.motivo = motivo;
@@ -126,43 +134,70 @@ public class Cita {
 
 	// ASSERTS
 
-	private boolean intervaloCitaValido() {
-		return this.getInicio() >= 0 && this.getInicio() < this.getFinEstimado();
+	private boolean intervaloCitaValido(int inicio, int finEstimado) {
+		return inicio >= 0 && inicio < finEstimado;
 	}
 
 	// zona.tipoAdmitido = vehiculo.tipo
 	private boolean zonaCompatibleConVehiculo() {
-		return true; // TODO desarrollar
+		return this.getZona().getTipoAdmitido() == this.getVehiculo().getTipo();
 	}
 
 	// factura.isDefined() implies estado = completada
 	private boolean facturaSoloEnCitaCompletada() {
-		return true; // TODO desarrollar
+		return this.factura == null || this.getEstado() == EstadoCita.completada;
 	}
 
 	// estado = cancelada implies intervenciones->forAll(estado = pendiente)
 	private boolean citaCanceladaIntervencionesPendientes() {
-		return true; // TODO desarrollar
+		return this.getEstado() != EstadoCita.cancelada || todasIntervencionesEn(EstadoIntervencion.pendiente);
 	}
 
 	// estado = completada implies intervenciones->forAll(estado = finalizada)
 	private boolean citaCompletadaIntervencionesFinalizadas() {
-		return true; // TODO desarrollar
+		return this.getEstado() != EstadoCita.completada || todasIntervencionesEn(EstadoIntervencion.finalizada);
 	}
 
 	// cada mecánico de la cita tiene <= 1 intervención enCurso
 	private boolean unicaIntervencionEnCurso() {
-		return true; // TODO desarrollar
+		for(Intervencion i : this.intervenciones) {
+			Enumeration<Mecanico> mecanicos = i.getMecanicos();
+			while(mecanicos.hasMoreElements()) {
+				if(mecanicos.nextElement().getNumeroIntervencionesEnCurso() > 1) {
+					return false;
+				}
+			}
+		}
+		return true;
 	}
 
 	// las citas activas (programada/enCurso) de cada mecánico de la cita no se solapan
 	private boolean sinSolapamientoCitasActivasMecanico() {
-		return true; // TODO desarrollar
+		for(Intervencion i : this.intervenciones) {
+			Enumeration<Mecanico> mecanicos = i.getMecanicos();
+			while(mecanicos.hasMoreElements()) {
+				if(!mecanicos.nextElement().sinSolapamientoCitasActivas()) {
+					return false;
+				}
+			}
+		}
+		return true;
 	}
 
 	// unidades comprometidas de cada repuesto de la cita <= stock
 	private boolean stockComprometidoNoSuperaDisponible() {
-		return true; // TODO desarrollar
+		for (Intervencion i :  intervenciones) {
+			if(i instanceof Reparacion) {
+				Enumeration<Repuesto> repuestos = ((Reparacion) i).getRepuestos();
+				while(repuestos.hasMoreElements()) {
+					Repuesto r = repuestos.nextElement();
+					if(r.getUnidadesComprometidas() > r.getStock()) {
+						return false;
+					}
+				}
+			}
+		}
+		return true;
 	}
 
 
@@ -224,3 +259,4 @@ public class Cita {
 	}
 
 }
+// //// FIN DE BLOQUE DE CÓDIGO DE IA MODIFICADO ////

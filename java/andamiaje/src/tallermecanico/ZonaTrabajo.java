@@ -1,5 +1,11 @@
 package tallermecanico;
 
+// //// COMIENZO DE BLOQUE DE CÓDIGO DE IA MODIFICADO ////
+// Autoría
+//   Sergio: 80 %
+//   IA: 20 %
+//   La totalidad del código generado por IA ha sido revisado por Sergio
+
 import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.List;
@@ -80,3 +86,4 @@ public class ZonaTrabajo {
 	}
 
 }
+// //// FIN DE BLOQUE DE CÓDIGO DE IA MODIFICADO ////
