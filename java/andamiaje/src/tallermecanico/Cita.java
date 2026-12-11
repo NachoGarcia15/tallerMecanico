@@ -87,7 +87,7 @@ public class Cita {
 		assert !this.intervenciones.isEmpty() : "Multiplicidad IntervencionesCita: intervenciones [1..*]";
 		assert puedeIniciarCita() : "Cita::iniciar() pre puedeIniciarCita: la cita debe estar programada, pero está " + this.estado;
 		this.estado = EstadoCita.enCurso;
-		// TODO (post) assert citaAhoraEnCurso: estado = enCurso
+		assert citaAhoraEnCurso() : "Cita::iniciar() post citaAhoraEnCurso: la cita debe estar en curso, pero está " + this.estado;
 		// TODO (7) assert SinSolapamientoCitasVehiculo: citas activas (programada/enCurso) del vehículo no se solapan
 		// TODO (8) assert UnicaCitaEnCursoPorVehiculo: vehiculo.citas->select(estado = enCurso)->size() <= 1
 	}
@@ -97,7 +97,7 @@ public class Cita {
 		assert !this.intervenciones.isEmpty() : "Multiplicidad IntervencionesCita: intervenciones [1..*]";
 		assert puedeCancelarCita() : "Cita::cancelar() pre puedeCancelarCita: la cita debe estar programada, pero está " + this.estado;
 		this.estado = EstadoCita.cancelada;
-		// TODO (post) assert citaAhoraCancelada: estado = cancelada and intervenciones->forAll(estado = pendiente)
+		assert citaAhoraCancelada() : "Cita::cancelar() post citaAhoraCancelada: la cita debe estar cancelada y todas sus intervenciones pendientes, pero está " + this.estado + " (y / o alguna intervencion no pendiente)";
 		// TODO (15) assert CitaCanceladaIntervencionesPendientes: estado = cancelada implies intervenciones->forAll(estado = pendiente)
 	}
 
@@ -106,7 +106,7 @@ public class Cita {
 		assert !this.intervenciones.isEmpty() : "Multiplicidad IntervencionesCita: intervenciones [1..*]";
 		assert puedeCompletarCita() : "Cita::completar() pre puedeCompletarCita: la cita debe estar enCurso y todas sus intervenciones finalizadas, pero está " + this.estado + " (y / o alguna intervencion no finalizada)";
 		this.estado = EstadoCita.completada;
-		// TODO (post) assert citaAhoraCompletada: estado = completada
+		assert citaAhoraCompletada() : "Cita::completar() post citaAhoraCompletada: la cita debe estar completada, pero está " + this.estado;
 		// TODO (16) assert CitaCompletadaIntervencionesFinalizadas: estado = completada implies intervenciones->forAll(estado = finalizada)
 	}
 
@@ -115,7 +115,7 @@ public class Cita {
 		assert !this.intervenciones.isEmpty() : "Multiplicidad IntervencionesCita: intervenciones [1..*]";
 		assert puedeReprogramarCita() : "Cita::reprogramar() pre puedeReprogramarCita: la cita debe estar cancelada, pero está " + this.estado;
 		this.estado = EstadoCita.programada;
-		// TODO (post) assert citaAhoraProgramada: estado = programada
+		assert citaAhoraProgramada() : "Cita::reprogramar() post citaAhoraProgramada: la cita debe estar programada, pero está " + this.estado;
 		// TODO (7) assert SinSolapamientoCitasVehiculo: citas activas (programada/enCurso) del vehículo no se solapan
 		// TODO (8) assert UnicaCitaEnCursoPorVehiculo: vehiculo.citas->select(estado = enCurso)->size() <= 1
 		// TODO (11) assert NoSuperarCapacidadZona: en ningún instante hay más de zona.maxVehiculos citas activas a la vez
@@ -123,6 +123,8 @@ public class Cita {
 		// TODO (24) assert SinSolapamientoCitasActivasMecanico: las citas activas de cada mecánico de la cita no se solapan
 		// TODO (28) assert StockComprometidoNoSuperaDisponible: unidades comprometidas de cada repuesto de la cita <= stock
 	}
+
+	// PREs
 
 	private boolean puedeIniciarCita() {
 		return this.estado == EstadoCita.programada;
@@ -142,6 +144,29 @@ public class Cita {
 
 	private boolean puedeReprogramarCita() {
 		return this.estado == EstadoCita.cancelada;
+	}
+
+
+	// POSTs
+
+	private  boolean citaAhoraEnCurso() {
+		return this.estado == EstadoCita.enCurso;
+	}
+
+	private  boolean citaAhoraCancelada() {
+		if (this.estado != EstadoCita.cancelada) {
+			return false;
+		}
+
+		return todasIntervencionesEn(EstadoIntervencion.pendiente);
+	}
+
+	private boolean citaAhoraCompletada() {
+		return this.estado == EstadoCita.completada;
+	}
+
+	private boolean citaAhoraProgramada() {
+		return this.estado == EstadoCita.programada;
 	}
 
 	private boolean todasIntervencionesEn(EstadoIntervencion estado) {
