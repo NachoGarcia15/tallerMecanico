@@ -1,6 +1,5 @@
 package tallermecanico;
 
-// ++++ COMIENZO DE BLOQUE DE CÓDIGO GENERADO POR IA ++++
 import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.List;
@@ -21,7 +20,7 @@ public class Cita {
 	public Cita(int inicio, int finEstimado, String motivo, Vehiculo vehiculo, ZonaTrabajo zona) {
 		assert vehiculo != null : "Multiplicidad CitasVehiculo: vehiculo [1]";
 		assert zona != null : "Multiplicidad UsoZona: zona [1]";
-		// TODO (12) assert IntervaloCitaValido: inicio >= 0 and inicio < finEstimado
+		assert intervaloCitaValido() : "Invariante IntervaloCitaValido violado: debe cumplirse 0 <= inicio < finEstimado (inicio: " + inicio + ", finEstimado: " + finEstimado + ")";
 		this.inicio = inicio;
 		this.finEstimado = finEstimado;
 		this.motivo = motivo;
@@ -124,6 +123,14 @@ public class Cita {
 		// TODO (28) assert StockComprometidoNoSuperaDisponible: unidades comprometidas de cada repuesto de la cita <= stock
 	}
 
+
+	// ASSERTS
+
+	private boolean intervaloCitaValido() {
+		return this.getInicio() >= 0 && this.getInicio() < this.getFinEstimado();
+	}
+
+
 	// PREs
 
 	private boolean puedeIniciarCita() {
@@ -169,6 +176,9 @@ public class Cita {
 		return this.estado == EstadoCita.programada;
 	}
 
+
+	// AUX
+
 	private boolean todasIntervencionesEn(EstadoIntervencion estado) {
 		for (Intervencion i : this.intervenciones) {
 			if (i.getEstado() != estado) {
@@ -179,4 +189,3 @@ public class Cita {
 	}
 
 }
-// ++++ FIN DE BLOQUE DE CÓDIGO GENERADO POR IA ++++
