@@ -19,8 +19,8 @@ public class Cita {
 	private Factura factura;
 
 	public Cita(int inicio, int finEstimado, String motivo, Vehiculo vehiculo, ZonaTrabajo zona) {
-		// TODO (M) assert multiplicidad CitasVehiculo: vehiculo [1]
-		// TODO (M) assert multiplicidad UsoZona: zona [1]
+		assert vehiculo != null : "Multiplicidad CitasVehiculo: vehiculo [1]";
+		assert zona != null : "Multiplicidad UsoZona: zona [1]";
 		// TODO (12) assert IntervaloCitaValido: inicio >= 0 and inicio < finEstimado
 		this.inicio = inicio;
 		this.finEstimado = finEstimado;
@@ -77,14 +77,14 @@ public class Cita {
 	}
 
 	protected void setFactura(Factura factura) {
-		// TODO (M) assert multiplicidad FacturacionCita: factura [0..1]
+		assert this.factura == null : "Multiplicidad FacturacionCita: factura [0..1]";
 		this.factura = factura;
 		// TODO (14) assert FacturaSoloEnCitaCompletada: factura.isDefined() implies estado = completada
 	}
 
 	// programada -> enCurso
 	public void iniciar() {
-		// TODO (M) assert multiplicidad IntervencionesCita: intervenciones [1..*]
+		assert !this.intervenciones.isEmpty() : "Multiplicidad IntervencionesCita: intervenciones [1..*]";
 		// TODO (pre) assert puedeIniciarCita: estado = programada
 		this.estado = EstadoCita.enCurso;
 		// TODO (post) assert citaAhoraEnCurso: estado = enCurso
@@ -94,7 +94,7 @@ public class Cita {
 
 	// programada -> cancelada
 	public void cancelar() {
-		// TODO (M) assert multiplicidad IntervencionesCita: intervenciones [1..*]
+		assert !this.intervenciones.isEmpty() : "Multiplicidad IntervencionesCita: intervenciones [1..*]";
 		// TODO (pre) assert puedeCancelarCita: estado = programada
 		this.estado = EstadoCita.cancelada;
 		// TODO (post) assert citaAhoraCancelada: estado = cancelada and intervenciones->forAll(estado = pendiente)
@@ -103,7 +103,7 @@ public class Cita {
 
 	// enCurso -> completada
 	public void completar() {
-		// TODO (M) assert multiplicidad IntervencionesCita: intervenciones [1..*]
+		assert !this.intervenciones.isEmpty() : "Multiplicidad IntervencionesCita: intervenciones [1..*]";
 		// TODO (pre) assert puedeCompletarCita: estado = enCurso and intervenciones->forAll(estado = finalizada)
 		this.estado = EstadoCita.completada;
 		// TODO (post) assert citaAhoraCompletada: estado = completada
@@ -112,7 +112,7 @@ public class Cita {
 
 	// cancelada -> programada
 	public void reprogramar() {
-		// TODO (M) assert multiplicidad IntervencionesCita: intervenciones [1..*]
+		assert !this.intervenciones.isEmpty() : "Multiplicidad IntervencionesCita: intervenciones [1..*]";
 		// TODO (pre) assert puedeReprogramarCita: estado = cancelada
 		this.estado = EstadoCita.programada;
 		// TODO (post) assert citaAhoraProgramada: estado = programada
