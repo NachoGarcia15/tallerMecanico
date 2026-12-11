@@ -16,6 +16,7 @@ public class Main {
 
         escenarioCicloCitas(reloj);
         escenarioValidoCompleto(reloj);
+        escenarioObserverKitEmbrague();
         escenarioViolacionInvariante();
 
         System.out.println("=== TODAS LAS PRUEBAS FINALIZADAS CORRECTAMENTE ===");
@@ -145,6 +146,30 @@ public class Main {
                 + ", bajoMinimos = " + bateriaCoche.isBajoMinimos());
 
         System.out.println("Escenario 1 completado.");
+    }
+
+    // Observador (RF6): kit de embrague pasa bajo minimos y alerta al Jefe
+    private static void escenarioObserverKitEmbrague() {
+        System.out.println("\n=== Escenario Observer: kit de embrague bajo minimos ===");
+
+        Jefe jefe = new Jefe(
+                "99887766X", "Elena", "Martin Gomez", "600333444", "elena@taller.es",
+                10, 2600.0
+        );
+
+        Repuesto kitEmbrague = new Repuesto(
+                "REP-EMB-01", TipoRepuesto.values()[0], "Kit de embrague",
+                180.0, 3, 2
+        );
+        kitEmbrague.suscribir(jefe);
+
+        // Al pasar de stock 3 a 1 (con stockMinimo = 2) dispara actualizar(kitEmbrague)
+        kitEmbrague.consumirStock(2);
+
+        assert kitEmbrague.isBajoMinimos() : "El kit de embrague deberia estar bajo minimos";
+        assert !jefe.getAlertasStock().isEmpty() : "El jefe deberia haber recibido la alerta de stock";
+
+        System.out.println("Escenario Observer completado.");
     }
 
     // 2. Reproducción de escenario_valido_completo.soil
