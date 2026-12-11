@@ -104,16 +104,18 @@ public class Repuesto {
 	}
 
 	// Salida de unidades (la usa Reparacion.iniciar())
-	protected void consumirStock(int unidades) {
-		//(27) DatosRepuestoValidos
+    public void consumirStock(int unidades) {
+		boolean yaEstabaBajoMinimos = isBajoMinimos();
 		assert unidades >= 0 && this.precioUnitario >= 0 && this.stock >= 0 && this.stockMinimo >= 0
 				: "(27) DatosRepuestoValidos: valores no válidos al consumir stock";
 		assert this.stock - unidades >= 0
 				: "(27) DatosRepuestoValidos: el stock no puede quedar negativo";
-		//(28) StockComprometidoNoSuperaDisponible
 		assert getUnidadesComprometidas() <= (this.stock - unidades)
 				: "(28) StockComprometidoNoSuperaDisponible: stock insuficiente frente a unidades comprometidas";
 		this.stock -= unidades;
+		if (!yaEstabaBajoMinimos && isBajoMinimos()) {
+			notificarObservadores();
+		}
 	}
 
 	// Derivado: stock < stockMinimo
@@ -152,4 +154,21 @@ public class Repuesto {
 		this.detalles.remove(detalle);
 	}
 
+	private final List<ObservadorStock> observadores = new ArrayList<>();
+
+	public void suscribir(ObservadorStock observador) {
+		if (observador != null && !this.observadores.contains(observador)) {
+			this.observadores.add(observador);
+		}
+	}
+
+	public void desuscribir(ObservadorStock observador) {
+		this.observadores.remove(observador);
+	}
+
+	protected void notificarObservadores() {
+		for (ObservadorStock observador : new ArrayList<>(this.observadores)) {
+			observador.actualizar(this);
+		}
+	}
 }
