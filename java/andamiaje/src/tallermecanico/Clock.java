@@ -1,6 +1,5 @@
 package tallermecanico;
 
-// ++++ COMIENZO DE BLOQUE DE CÓDIGO GENERADO POR IA ++++
 import java.util.ArrayList;
 import java.util.List;
 
@@ -11,10 +10,14 @@ public class Clock {
 	private int now;
 
 	public Clock(int now) {
-		// TODO (2) assert TiempoNoNegativo: now >= 0
+		//(2) TiempoNoNegativo
+		assert now >= 0 : "(2) El tiempo no puede ser negativo";
 		this.now = now;
+		// //// COMIENZO DE BLOQUE DE CÓDIGO DE IA MODIFICADO ////
 		instancias.add(this);
-		// TODO (1) assert SingletonClock: Clock.allInstances()->size() = 1
+		// //// FIN DE BLOQUE DE CÓDIGO DE IA MODIFICADO ////
+		//(1) SingletonClock
+		assert instancias.size() == 1 : "(1) Solo puede existir una instancia de Clock";
 	}
 
 	public int getNow() {
@@ -22,13 +25,15 @@ public class Clock {
 	}
 
 	protected void setNow(int now) {
-		// TODO (2) assert TiempoNoNegativo: now >= 0
+		//(2) TiempoNoNegativo
+		assert now >= 0 : "(2) El tiempo no puede ser negativo";
 		this.now = now;
 	}
 
+	// //// COMIENZO DE BLOQUE DE CÓDIGO DE IA MODIFICADO ////
 	public void avanzar(int dias) {
 		setNow(this.now + dias);
 	}
+	// //// FIN DE BLOQUE DE CÓDIGO DE IA MODIFICADO ////
 
 }
-// ++++ FIN DE BLOQUE DE CÓDIGO GENERADO POR IA ++++

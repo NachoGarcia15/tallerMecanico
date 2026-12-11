@@ -1,6 +1,5 @@
 package tallermecanico;
 
-// ++++ COMIENZO DE BLOQUE DE CÓDIGO GENERADO POR IA ++++
 import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.List;
@@ -21,9 +20,14 @@ public class Vehiculo {
 	private final List<Cita> citas = new ArrayList<>();
 
 	public Vehiculo(String matricula, String marca, String modelo, int anio, int kilometraje,
-					TipoVehiculo tipo, Cliente propietario) {
-		// TODO (M) assert multiplicidad VehiculosCliente: propietario [1]
-		// TODO (6) assert DatosVehiculoValidos: anio >= 1900 and kilometraje >= 0
+			TipoVehiculo tipo, Cliente propietario) {
+
+		//Multiplicidad VehiculosCliente: propietario [1]
+		assert propietario != null : "Multiplicidad VehiculosCliente: El propietario no puede ser nulo";
+		//(6) DatosVehiculoValidos
+		assert anio >= 1900 : "(6) El año del vehículo debe ser mayor o igual a 1900";
+		assert kilometraje >= 0 : "(6) El kilometraje del vehículo no puede ser negativo";
+
 		this.matricula = matricula;
 		this.marca = marca;
 		this.modelo = modelo;
@@ -33,7 +37,9 @@ public class Vehiculo {
 		this.propietario = propietario;
 		propietario.addVehiculo(this);
 		instancias.add(this);
-		// TODO (5) assert MatriculaUnica: Vehiculo.allInstances()->isUnique(v | v.matricula)
+
+		//(5) MatriculaUnica
+		assert matriculaUnica() : "(5) Ya existe un vehículo con la matrícula " + matricula;
 	}
 
 	public String getMatricula() {
@@ -57,7 +63,9 @@ public class Vehiculo {
 	}
 
 	protected void setKilometraje(int kilometraje) {
-		// TODO (6) assert DatosVehiculoValidos: anio >= 1900 and kilometraje >= 0
+
+		//(6) DatosVehiculoValidos
+		assert kilometraje >= 0 : "(6) El kilometraje del vehículo no puede ser negativo: " + kilometraje;
 		this.kilometraje = kilometraje;
 	}
 
@@ -75,9 +83,53 @@ public class Vehiculo {
 
 	protected void addCita(Cita cita) {
 		this.citas.add(cita);
-		// TODO (7) assert SinSolapamientoCitasVehiculo: citas activas (programada/enCurso) no se solapan
-		// TODO (8) assert UnicaCitaEnCursoPorVehiculo: citas->select(estado = enCurso)->size() <= 1
+		//(7) SinSolapamientoCitasVehiculo
+		assert !tieneSolapamientos() : "(7) El vehículo " + matricula + " tiene citas activas que se solapan";
+		//(8) UnicaCitaEnCursoPorVehiculo
+		assert !tieneVariasCitasEnCurso() : "(8) El vehículo " + matricula + " tiene más de una cita en curso";
+
 	}
 
+	// //// COMIENZO DE BLOQUE DE CÓDIGO DE IA MODIFICADO ////
+	// Métodos para comprobar restricciones
+
+	// Basta con comparar este vehículo con los demás: antes de crearlo ya no había
+	// matrículas repetidas
+	private boolean matriculaUnica() {
+		for (Vehiculo v : instancias) {
+			if (v != this && v.matricula.equals(this.matricula)) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	// Dos citas activas se solapan si cada una empieza antes de que acabe la otra
+	public boolean tieneSolapamientos() {
+		for (Cita c1 : this.citas) {
+			for (Cita c2 : this.citas) {
+				if (c1 != c2 && esActiva(c1) && esActiva(c2)
+						&& c1.getInicio() < c2.getFinEstimado() && c2.getInicio() < c1.getFinEstimado()) {
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
+	public boolean tieneVariasCitasEnCurso() {
+		int enCurso = 0;
+		for (Cita c : this.citas) {
+			if (c.getEstado() == EstadoCita.enCurso) {
+				enCurso++;
+			}
+		}
+		return enCurso > 1;
+	}
+
+	// Una cita activa es la que está programada o en curso
+	private boolean esActiva(Cita cita) {
+		return cita.getEstado() == EstadoCita.programada || cita.getEstado() == EstadoCita.enCurso;
+	}
+	// //// FIN DE BLOQUE DE CÓDIGO DE IA MODIFICADO ////
 }
-// ++++ FIN DE BLOQUE DE CÓDIGO GENERADO POR IA ++++

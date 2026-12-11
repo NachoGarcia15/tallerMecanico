@@ -72,14 +72,17 @@ public class Cita {
 
 	protected void addIntervencion(Intervencion intervencion) {
 		this.intervenciones.add(intervencion);
-		// TODO (15) assert CitaCanceladaIntervencionesPendientes: estado = cancelada implies intervenciones->forAll(estado = pendiente)
-		// TODO (16) assert CitaCompletadaIntervencionesFinalizadas: estado = completada implies intervenciones->forAll(estado = finalizada)
+		// TODO (15) assert CitaCanceladaIntervencionesPendientes: estado = cancelada
+		// implies intervenciones->forAll(estado = pendiente)
+		// TODO (16) assert CitaCompletadaIntervencionesFinalizadas: estado = completada
+		// implies intervenciones->forAll(estado = finalizada)
 	}
 
 	protected void setFactura(Factura factura) {
 		// TODO (M) assert multiplicidad FacturacionCita: factura [0..1]
 		this.factura = factura;
-		// TODO (14) assert FacturaSoloEnCitaCompletada: factura.isDefined() implies estado = completada
+		// TODO (14) assert FacturaSoloEnCitaCompletada: factura.isDefined() implies
+		// estado = completada
 	}
 
 	// programada -> enCurso
@@ -88,8 +91,10 @@ public class Cita {
 		// TODO (pre) assert puedeIniciarCita: estado = programada
 		this.estado = EstadoCita.enCurso;
 		// TODO (post) assert citaAhoraEnCurso: estado = enCurso
-		// TODO (7) assert SinSolapamientoCitasVehiculo: citas activas (programada/enCurso) del vehículo no se solapan
-		// TODO (8) assert UnicaCitaEnCursoPorVehiculo: vehiculo.citas->select(estado = enCurso)->size() <= 1
+		//(7) SinSolapamientoCitasVehiculo
+		assert !this.vehiculo.tieneSolapamientos() : "(7) El vehículo tiene citas activas que se solapan";
+		//(8) UnicaCitaEnCursoPorVehiculo
+		assert !this.vehiculo.tieneVariasCitasEnCurso() : "(8) El vehículo tiene más de una cita en curso";
 	}
 
 	// programada -> cancelada
@@ -97,17 +102,21 @@ public class Cita {
 		// TODO (M) assert multiplicidad IntervencionesCita: intervenciones [1..*]
 		// TODO (pre) assert puedeCancelarCita: estado = programada
 		this.estado = EstadoCita.cancelada;
-		// TODO (post) assert citaAhoraCancelada: estado = cancelada and intervenciones->forAll(estado = pendiente)
-		// TODO (15) assert CitaCanceladaIntervencionesPendientes: estado = cancelada implies intervenciones->forAll(estado = pendiente)
+		// TODO (post) assert citaAhoraCancelada: estado = cancelada and
+		// intervenciones->forAll(estado = pendiente)
+		// TODO (15) assert CitaCanceladaIntervencionesPendientes: estado = cancelada
+		// implies intervenciones->forAll(estado = pendiente)
 	}
 
 	// enCurso -> completada
 	public void completar() {
 		// TODO (M) assert multiplicidad IntervencionesCita: intervenciones [1..*]
-		// TODO (pre) assert puedeCompletarCita: estado = enCurso and intervenciones->forAll(estado = finalizada)
+		// TODO (pre) assert puedeCompletarCita: estado = enCurso and
+		// intervenciones->forAll(estado = finalizada)
 		this.estado = EstadoCita.completada;
 		// TODO (post) assert citaAhoraCompletada: estado = completada
-		// TODO (16) assert CitaCompletadaIntervencionesFinalizadas: estado = completada implies intervenciones->forAll(estado = finalizada)
+		// TODO (16) assert CitaCompletadaIntervencionesFinalizadas: estado = completada
+		// implies intervenciones->forAll(estado = finalizada)
 	}
 
 	// cancelada -> programada
@@ -116,12 +125,18 @@ public class Cita {
 		// TODO (pre) assert puedeReprogramarCita: estado = cancelada
 		this.estado = EstadoCita.programada;
 		// TODO (post) assert citaAhoraProgramada: estado = programada
-		// TODO (7) assert SinSolapamientoCitasVehiculo: citas activas (programada/enCurso) del vehículo no se solapan
-		// TODO (8) assert UnicaCitaEnCursoPorVehiculo: vehiculo.citas->select(estado = enCurso)->size() <= 1
-		// TODO (11) assert NoSuperarCapacidadZona: en ningún instante hay más de zona.maxVehiculos citas activas a la vez
-		// TODO (23) assert UnicaIntervencionEnCurso: cada mecánico de la cita tiene <= 1 intervención enCurso
-		// TODO (24) assert SinSolapamientoCitasActivasMecanico: las citas activas de cada mecánico de la cita no se solapan
-		// TODO (28) assert StockComprometidoNoSuperaDisponible: unidades comprometidas de cada repuesto de la cita <= stock
+		//(7) SinSolapamientoCitasVehiculo
+		assert !this.vehiculo.tieneSolapamientos() : "(7) El vehículo tiene citas activas que se solapan";
+		//(8) UnicaCitaEnCursoPorVehiculo
+		assert !this.vehiculo.tieneVariasCitasEnCurso() : "(8) El vehículo tiene más de una cita en curso";
+		// TODO (11) assert NoSuperarCapacidadZona: en ningún instante hay más de
+		// zona.maxVehiculos citas activas a la vez
+		// TODO (23) assert UnicaIntervencionEnCurso: cada mecánico de la cita tiene <=
+		// 1 intervención enCurso
+		// TODO (24) assert SinSolapamientoCitasActivasMecanico: las citas activas de
+		// cada mecánico de la cita no se solapan
+		// TODO (28) assert StockComprometidoNoSuperaDisponible: unidades comprometidas
+		// de cada repuesto de la cita <= stock
 	}
 
 }
