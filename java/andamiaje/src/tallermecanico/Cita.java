@@ -27,7 +27,7 @@ public class Cita {
 		this.estado = EstadoCita.programada;
 		this.vehiculo = vehiculo;
 		this.zona = zona;
-		// TODO (13) assert ZonaCompatibleConVehiculo: zona.tipoAdmitido = vehiculo.tipo
+		assert zonaCompatibleConVehiculo() : "Invariante ZonaCompatibleConVehiculo violado: la zona debe admitir el tipo del vehículo (zona: " + zona.getTipoAdmitido() + ", vehículo: " + vehiculo.getTipo() + ")";
 		vehiculo.addCita(this);
 		zona.addCita(this);
 	}
@@ -71,14 +71,14 @@ public class Cita {
 
 	protected void addIntervencion(Intervencion intervencion) {
 		this.intervenciones.add(intervencion);
-		// TODO (15) assert CitaCanceladaIntervencionesPendientes: estado = cancelada implies intervenciones->forAll(estado = pendiente)
-		// TODO (16) assert CitaCompletadaIntervencionesFinalizadas: estado = completada implies intervenciones->forAll(estado = finalizada)
+		assert citaCanceladaIntervencionesPendientes() : "Invariante CitaCanceladaIntervencionesPendientes violado: una cita cancelada solo puede tener intervenciones pendientes";
+		assert citaCompletadaIntervencionesFinalizadas() : "Invariante CitaCompletadaIntervencionesFinalizadas violado: una cita completada solo puede tener intervenciones finalizadas";
 	}
 
 	protected void setFactura(Factura factura) {
 		assert this.factura == null : "Multiplicidad FacturacionCita: factura [0..1]";
 		this.factura = factura;
-		// TODO (14) assert FacturaSoloEnCitaCompletada: factura.isDefined() implies estado = completada
+		assert facturaSoloEnCitaCompletada() : "Invariante FacturaSoloEnCitaCompletada violado: solo se puede facturar una cita completada (estado actual: " + this.estado + ")";
 	}
 
 	// programada -> enCurso
@@ -97,7 +97,7 @@ public class Cita {
 		assert puedeCancelarCita() : "Cita::cancelar() pre puedeCancelarCita: la cita debe estar programada, pero está " + this.estado;
 		this.estado = EstadoCita.cancelada;
 		assert citaAhoraCancelada() : "Cita::cancelar() post citaAhoraCancelada: la cita debe estar cancelada y todas sus intervenciones pendientes, pero está " + this.estado + " (y / o alguna intervencion no pendiente)";
-		// TODO (15) assert CitaCanceladaIntervencionesPendientes: estado = cancelada implies intervenciones->forAll(estado = pendiente)
+		assert citaCanceladaIntervencionesPendientes() : "Invariante CitaCanceladaIntervencionesPendientes violado: una cita cancelada solo puede tener intervenciones pendientes";
 	}
 
 	// enCurso -> completada
@@ -106,7 +106,7 @@ public class Cita {
 		assert puedeCompletarCita() : "Cita::completar() pre puedeCompletarCita: la cita debe estar enCurso y todas sus intervenciones finalizadas, pero está " + this.estado + " (y / o alguna intervencion no finalizada)";
 		this.estado = EstadoCita.completada;
 		assert citaAhoraCompletada() : "Cita::completar() post citaAhoraCompletada: la cita debe estar completada, pero está " + this.estado;
-		// TODO (16) assert CitaCompletadaIntervencionesFinalizadas: estado = completada implies intervenciones->forAll(estado = finalizada)
+		assert citaCompletadaIntervencionesFinalizadas() : "Invariante CitaCompletadaIntervencionesFinalizadas violado: una cita completada solo puede tener intervenciones finalizadas";
 	}
 
 	// cancelada -> programada
@@ -117,10 +117,10 @@ public class Cita {
 		assert citaAhoraProgramada() : "Cita::reprogramar() post citaAhoraProgramada: la cita debe estar programada, pero está " + this.estado;
 		// TODO (7) assert SinSolapamientoCitasVehiculo: citas activas (programada/enCurso) del vehículo no se solapan
 		// TODO (8) assert UnicaCitaEnCursoPorVehiculo: vehiculo.citas->select(estado = enCurso)->size() <= 1
-		// TODO (11) assert NoSuperarCapacidadZona: en ningún instante hay más de zona.maxVehiculos citas activas a la vez
-		// TODO (23) assert UnicaIntervencionEnCurso: cada mecánico de la cita tiene <= 1 intervención enCurso
-		// TODO (24) assert SinSolapamientoCitasActivasMecanico: las citas activas de cada mecánico de la cita no se solapan
-		// TODO (28) assert StockComprometidoNoSuperaDisponible: unidades comprometidas de cada repuesto de la cita <= stock
+		assert this.zona.noSuperarCapacidadZona() : "Invariante NoSuperarCapacidadZona violado: hay más citas activas a la vez de las que admite la zona (zona: " + this.zona.getCodigo() + ", capacidad: " + this.zona.getMaxVehiculos() + ")";
+		assert unicaIntervencionEnCurso() : "Invariante UnicaIntervencionEnCurso violado: un mecánico solo puede tener una intervención enCurso a la vez";
+		assert sinSolapamientoCitasActivasMecanico() : "Invariante SinSolapamientoCitasActivasMecanico violado: las citas activas de un mecánico no pueden solaparse";
+		assert stockComprometidoNoSuperaDisponible() : "Invariante StockComprometidoNoSuperaDisponible violado: las unidades comprometidas de un repuesto superan su stock";
 	}
 
 
@@ -128,6 +128,41 @@ public class Cita {
 
 	private boolean intervaloCitaValido() {
 		return this.getInicio() >= 0 && this.getInicio() < this.getFinEstimado();
+	}
+
+	// zona.tipoAdmitido = vehiculo.tipo
+	private boolean zonaCompatibleConVehiculo() {
+		return true; // TODO desarrollar
+	}
+
+	// factura.isDefined() implies estado = completada
+	private boolean facturaSoloEnCitaCompletada() {
+		return true; // TODO desarrollar
+	}
+
+	// estado = cancelada implies intervenciones->forAll(estado = pendiente)
+	private boolean citaCanceladaIntervencionesPendientes() {
+		return true; // TODO desarrollar
+	}
+
+	// estado = completada implies intervenciones->forAll(estado = finalizada)
+	private boolean citaCompletadaIntervencionesFinalizadas() {
+		return true; // TODO desarrollar
+	}
+
+	// cada mecánico de la cita tiene <= 1 intervención enCurso
+	private boolean unicaIntervencionEnCurso() {
+		return true; // TODO desarrollar
+	}
+
+	// las citas activas (programada/enCurso) de cada mecánico de la cita no se solapan
+	private boolean sinSolapamientoCitasActivasMecanico() {
+		return true; // TODO desarrollar
+	}
+
+	// unidades comprometidas de cada repuesto de la cita <= stock
+	private boolean stockComprometidoNoSuperaDisponible() {
+		return true; // TODO desarrollar
 	}
 
 
