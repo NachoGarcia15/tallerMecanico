@@ -2,6 +2,7 @@ package tallermecanico;
 
 // ++++ COMIENZO DE BLOQUE DE CÓDIGO GENERADO POR IA ++++
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Enumeration;
 import java.util.List;
 
@@ -17,6 +18,7 @@ public abstract class Intervencion {
 
 	protected Intervencion(String descripcion, Cita cita) {
 		// TODO (M) assert multiplicidad IntervencionesCita: cita [1]
+		assert cita != null : "Multiplicidad IntervencionesCita violada: cita [1] obligatoria";
 		this.descripcion = descripcion;
 		this.estado = EstadoIntervencion.pendiente;
 		this.cita = cita;
@@ -41,6 +43,8 @@ public abstract class Intervencion {
 
 	public void setSupervisor(Jefe supervisor) {
 		// TODO (21) assert JefeObligatorioEnReparacionGrave: gravedad = grave implies supervisor.isDefined()
+		// Nota: el invariante (21) depende de 'gravedad', que pertenece a la subclase Reparacion,
+		// por lo que se valida directamente en Reparacion (constructor y setSupervisor sobrescrito).
 		this.supervisor = supervisor;
 	}
 
@@ -76,19 +80,60 @@ public abstract class Intervencion {
 
 	// pendiente -> enCurso
 	public void iniciar() {
-		// TODO (pre) assert intervencionPendiente: estado = pendiente
+		assert this.estado == EstadoIntervencion.pendiente
+				: "Precondición intervencionPendiente violada: estado debe ser pendiente";
 		this.estado = EstadoIntervencion.enCurso;
-		// TODO (17) assert IntervencionEnCursoSoloSiCitaEnCurso: estado = enCurso implies cita.estado = enCurso
-		// TODO (18) assert MecanicoObligatorioSiNoPendiente: estado <> pendiente implies mecanicos->notEmpty()
-		// TODO (23) assert UnicaIntervencionEnCurso: cada mecánico tiene <= 1 intervención enCurso
-		// TODO (24) assert SinSolapamientoCitasActivasMecanico: las citas activas de cada mecánico no se solapan
+
+		// (17) IntervencionEnCursoSoloSiCitaEnCurso
+		assert this.cita.getEstado() == EstadoCita.enCurso
+				: "Invariante (17) IntervencionEnCursoSoloSiCitaEnCurso violado";
+
+		// (18) MecanicoObligatorioSiNoPendiente
+		assert !this.asignaciones.isEmpty()
+				: "Invariante (18) MecanicoObligatorioSiNoPendiente violado";
+
+		// (23) UnicaIntervencionEnCurso y (24) SinSolapamientoCitasActivasMecanico
+		for (IntervencionMecanico im : this.asignaciones) {
+			Mecanico m = im.getMecanico();
+			int enCursoCount = 0;
+
+			for (IntervencionMecanico otraAsig : Collections.list(m.getAsignaciones())) {
+				Intervencion otraInt = otraAsig.getIntervencion();
+
+				if (otraInt.getEstado() == EstadoIntervencion.enCurso) {
+					enCursoCount++;
+				}
+
+				Cita c1 = this.cita;
+				Cita c2 = otraInt.getCita();
+				boolean c1Activa = (c1.getEstado() == EstadoCita.programada || c1.getEstado() == EstadoCita.enCurso);
+				boolean c2Activa = (c2.getEstado() == EstadoCita.programada || c2.getEstado() == EstadoCita.enCurso);
+
+				if (c1 != c2 && c1Activa && c2Activa) {
+					boolean solapan = c1.getInicio() < c2.getFinEstimado() && c2.getInicio() < c1.getFinEstimado();
+					assert !solapan : "Invariante (24) SinSolapamientoCitasActivasMecanico violado";
+				}
+			}
+
+			assert enCursoCount <= 1 : "Invariante (23) UnicaIntervencionEnCurso violado";
+		}
 	}
 
 	// enCurso -> finalizada
 	public void finalizar() {
-		// TODO (pre) assert intervencionEnCurso: estado = enCurso
+		assert this.estado == EstadoIntervencion.enCurso
+				: "Precondición intervencionEnCurso violada: estado debe ser enCurso";
 		this.estado = EstadoIntervencion.finalizada;
-		// TODO (25) assert DatosTrabajoValidos: intervencion finalizada implies horasTrabajadas > 0 en cada asignación
+
+		// (18) MecanicoObligatorioSiNoPendiente
+		assert !this.asignaciones.isEmpty()
+				: "Invariante (18) MecanicoObligatorioSiNoPendiente violado";
+
+		// (25) DatosTrabajoValidos
+		for (IntervencionMecanico im : this.asignaciones) {
+			assert im.getHorasTrabajadas() > 0
+					: "Invariante (25) DatosTrabajoValidos violado: horasTrabajadas debe ser > 0";
+		}
 	}
 
 }
