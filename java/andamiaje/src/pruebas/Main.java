@@ -9,10 +9,10 @@ public class Main {
     public static void main(String[] args) {
         System.out.println("=== INICIO DE PRUEBAS DE INTEGRACIÓN (-ea) ===");
 
-        // Unica instancia compartida del reloj del sistema (SingletonClock).
+        // Se obtiene el único ejemplar del reloj del sistema con Clock.ejemplar() (Singular).
         // Solo avanza: el ciclo de citas va de t = 1 a t = 4 y el escenario
         // completo de t = 5 a t = 50, por eso se ejecuta primero el ciclo de citas.
-        Clock reloj = new Clock(0);
+        Clock reloj = Clock.ejemplar();
 
         escenarioCicloCitas(reloj);
         escenarioValidoCompleto(reloj);
@@ -401,10 +401,44 @@ public class Main {
         System.out.println(factPendiente.getNumero() + ": estadoPago = " + factPendiente.getEstadoPago());
 
         assert reloj.getNow() == 50 : "El reloj debe estar en 50";
-        assert clienteMoroso.isMoroso(reloj) : "11111111A debe ser moroso (FAC-2026-002 parcial con 35 días)";
-        assert !clienteAlDia.isMoroso(reloj) : "22222222B no debe ser moroso (FAC-2026-003 con 10 días)";
-        System.out.println(clienteMoroso.getDni() + " moroso = " + clienteMoroso.isMoroso(reloj));
-        System.out.println(clienteAlDia.getDni() + " moroso = " + clienteAlDia.isMoroso(reloj));
+        assert clienteMoroso.isMoroso() : "11111111A debe ser moroso (FAC-2026-002 parcial con 35 días)";
+        assert !clienteAlDia.isMoroso() : "22222222B no debe ser moroso (FAC-2026-003 con 10 días)";
+        System.out.println(clienteMoroso.getDni() + " moroso = " + clienteMoroso.isMoroso());
+        System.out.println(clienteAlDia.getDni() + " moroso = " + clienteAlDia.isMoroso());
+
+        // 9. Patrones Singular e Iterador
+        assert Clock.ejemplar() == reloj : "Clock.ejemplar() debe devolver siempre el mismo reloj";
+        System.out.println("Clock.ejemplar() == reloj -> " + (Clock.ejemplar() == reloj));
+
+        int pendientesMoroso = 0;
+        Factura primeraMoroso = null;
+        Iterador<Factura> itMoroso = clienteMoroso.crearIterador();
+        while (itMoroso.hayMas()) {
+            Factura f = itMoroso.siguiente();
+            if (primeraMoroso == null) {
+                primeraMoroso = f;
+            }
+            pendientesMoroso++;
+            System.out.println(clienteMoroso.getDni() + " pendiente: " + f.getNumero() + " -> " + f.getEstadoPago());
+        }
+        assert pendientesMoroso == 1 : "11111111A debe tener exactamente 1 factura pendiente";
+        assert primeraMoroso.getNumero().equals("FAC-2026-002") : "La pendiente de 11111111A debe ser FAC-2026-002";
+        assert primeraMoroso.getEstadoPago() == EstadoPago.parcial : "FAC-2026-002 debe estar parcial";
+
+        int pendientesAlDia = 0;
+        Factura primeraAlDia = null;
+        Iterador<Factura> itAlDia = clienteAlDia.crearIterador();
+        while (itAlDia.hayMas()) {
+            Factura f = itAlDia.siguiente();
+            if (primeraAlDia == null) {
+                primeraAlDia = f;
+            }
+            pendientesAlDia++;
+            System.out.println(clienteAlDia.getDni() + " pendiente: " + f.getNumero() + " -> " + f.getEstadoPago());
+        }
+        assert pendientesAlDia == 1 : "22222222B debe tener exactamente 1 factura pendiente";
+        assert primeraAlDia.getNumero().equals("FAC-2026-003") : "La pendiente de 22222222B debe ser FAC-2026-003";
+        assert primeraAlDia.getEstadoPago() == EstadoPago.pendiente : "FAC-2026-003 debe estar pendiente";
 
         System.out.println("Escenario 2 completado.");
     }
