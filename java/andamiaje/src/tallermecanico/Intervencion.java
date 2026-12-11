@@ -1,6 +1,11 @@
 package tallermecanico;
 
 // ++++ COMIENZO DE BLOQUE DE CÓDIGO GENERADO POR IA ++++
+// Autoría
+//   José Luis: 70 %
+//   IA: 30 %
+//	 Assert de Intervencion, Iniciar y Finalizar hechos completamente por José Luis
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Enumeration;
@@ -77,6 +82,8 @@ public abstract class Intervencion {
 		this.asignaciones.remove(im);
 	}
 
+	// ++++ FIN DE BLOQUE DE CÓDIGO GENERADO POR IA ++++
+
 	// pendiente -> enCurso
 	public void iniciar() {
 		assert this.estado == EstadoIntervencion.pendiente
@@ -137,4 +144,4 @@ public abstract class Intervencion {
 	}
 
 }
-// ++++ FIN DE BLOQUE DE CÓDIGO GENERADO POR IA ++++
+
