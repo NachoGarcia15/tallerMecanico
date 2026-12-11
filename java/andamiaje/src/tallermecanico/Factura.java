@@ -19,7 +19,9 @@ public class Factura {
 	private final List<Pago> pagos = new ArrayList<>();
 
 	public Factura(String numero, int fechaEmision, double iva, Cita cita) {
-		assert cita != null : "(M) Multiplicidad FacturacionCita: cita [1] no puede ser null";
+		//Multiplicidad FacturacionCita: cita [1]
+		assert cita != null : "Multiplicidad FacturacionCita: cita [1] no puede ser null";
+		//(32) IvaValido
 		assert iva >= 0 && iva <= 100 : "(32) IvaValido: el IVA debe estar entre 0 y 100";
 
 		this.numero = numero;
@@ -29,7 +31,9 @@ public class Factura {
 		cita.setFactura(this);
 		instancias.add(this);
 
+		//(30) NumeroFacturaUnico
 		assert numeroUnico() : "(30) NumeroFacturaUnico: ya existe una Factura con ese número";
+		//(31) FechaEmisionPosteriorFinCita
 		assert fechaEmision > cita.getFinEstimado()
 				: "(31) FechaEmisionPosteriorFinCita: fechaEmision debe ser mayor que finEstimado de la cita";
 	}
@@ -55,8 +59,9 @@ public class Factura {
 	}
 
 	protected void addPago(Pago pago) {
-		assert pago != null : "El pago no puede ser null";
+		assert pago != null : "Pre pagoDefinido: El pago no puede ser null";
 		this.pagos.add(pago);
+		//(33) SumaPagosNoSuperaTotal
 		assert getTotalPagado() <= getImporteTotal() + 0.01
 				: "(33) SumaPagosNoSuperaTotal: totalPagado supera importeTotal + 0.01";
 	}

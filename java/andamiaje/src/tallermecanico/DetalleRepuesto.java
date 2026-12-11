@@ -9,10 +9,14 @@ public class DetalleRepuesto {
 	private final double precioUnitarioAplicado;
 
 	public DetalleRepuesto(Reparacion reparacion, Repuesto repuesto, int cantidad) {
-		assert reparacion != null : "(M) Multiplicidad DetalleRepuesto: reparacion [1] no puede ser null";
-		assert repuesto != null : "(M) Multiplicidad DetalleRepuesto: repuesto [1] no puede ser null";
+		//Multiplicidad DetalleRepuesto: reparacion [1]
+		assert reparacion != null : "Multiplicidad DetalleRepuesto: reparacion [1] no puede ser null";
+		//Multiplicidad DetalleRepuesto: repuesto [1]
+		assert repuesto != null : "Multiplicidad DetalleRepuesto: repuesto [1] no puede ser null";
+		//Multiplicidad DetalleRepuesto: un enlace por par (reparacion, repuesto) [0..1]
 		assert !repuesto.tieneDetallePara(reparacion)
-				: "(par) Ya existe un DetalleRepuesto para esa reparación y repuesto";
+				: "Multiplicidad DetalleRepuesto: Ya existe un DetalleRepuesto para esa reparación y repuesto";
+		//(29) DatosDetalleRepuestoValidos
 		assert cantidad > 0 && repuesto.getPrecioUnitario() >= 0
 				: "(29) DatosDetalleRepuestoValidos: cantidad > 0 y precioUnitarioAplicado >= 0";
 
@@ -24,6 +28,7 @@ public class DetalleRepuesto {
 		reparacion.addDetalle(this);
 		repuesto.addDetalle(this);
 
+		//(28) StockComprometidoNoSuperaDisponible
 		assert repuesto.getUnidadesComprometidas() <= repuesto.getStock()
 				: "(28) StockComprometidoNoSuperaDisponible: unidades comprometidas superan el stock del repuesto";
 	}
@@ -41,9 +46,11 @@ public class DetalleRepuesto {
 	}
 
 	protected void setCantidad(int cantidad) {
+		//(29) DatosDetalleRepuestoValidos
 		assert cantidad > 0 && this.precioUnitarioAplicado >= 0
 				: "(29) DatosDetalleRepuestoValidos: cantidad > 0 y precioUnitarioAplicado >= 0";
 		this.cantidad = cantidad;
+		//(28) StockComprometidoNoSuperaDisponible
 		assert this.repuesto.getUnidadesComprometidas() <= this.repuesto.getStock()
 				: "(28) StockComprometidoNoSuperaDisponible: unidades comprometidas superan el stock del repuesto";
 	}

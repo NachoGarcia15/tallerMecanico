@@ -26,16 +26,20 @@ public class Cita {
 	private Factura factura;
 
 	public Cita(int inicio, int finEstimado, String motivo, Vehiculo vehiculo, ZonaTrabajo zona) {
+		//Multiplicidad CitasVehiculo: vehiculo [1]
 		assert vehiculo != null : "Multiplicidad CitasVehiculo: vehiculo [1]";
+		//Multiplicidad UsoZona: zona [1]
 		assert zona != null : "Multiplicidad UsoZona: zona [1]";
-		assert intervaloCitaValido(inicio, finEstimado) : "Invariante IntervaloCitaValido violado: debe cumplirse 0 <= inicio < finEstimado (inicio: " + inicio + ", finEstimado: " + finEstimado + ")";
+		//(12) IntervaloCitaValido
+		assert intervaloCitaValido(inicio, finEstimado) : "(12) debe cumplirse 0 <= inicio < finEstimado (inicio: " + inicio + ", finEstimado: " + finEstimado + ")";
 		this.inicio = inicio;
 		this.finEstimado = finEstimado;
 		this.motivo = motivo;
 		this.estado = EstadoCita.programada;
 		this.vehiculo = vehiculo;
 		this.zona = zona;
-		assert zonaCompatibleConVehiculo() : "Invariante ZonaCompatibleConVehiculo violado: la zona debe admitir el tipo del vehículo (zona: " + zona.getTipoAdmitido() + ", vehículo: " + vehiculo.getTipo() + ")";
+		//(13) ZonaCompatibleConVehiculo
+		assert zonaCompatibleConVehiculo() : "(13) la zona debe admitir el tipo del vehículo (zona: " + zona.getTipoAdmitido() + ", vehículo: " + vehiculo.getTipo() + ")";
 		vehiculo.addCita(this);
 		zona.addCita(this);
 	}
@@ -79,56 +83,74 @@ public class Cita {
 
 	protected void addIntervencion(Intervencion intervencion) {
 		this.intervenciones.add(intervencion);
-		assert citaCanceladaIntervencionesPendientes() : "Invariante CitaCanceladaIntervencionesPendientes violado: una cita cancelada solo puede tener intervenciones pendientes";
-		assert citaCompletadaIntervencionesFinalizadas() : "Invariante CitaCompletadaIntervencionesFinalizadas violado: una cita completada solo puede tener intervenciones finalizadas";
+		//(15) CitaCanceladaIntervencionesPendientes
+		assert citaCanceladaIntervencionesPendientes() : "(15) una cita cancelada solo puede tener intervenciones pendientes";
+		//(16) CitaCompletadaIntervencionesFinalizadas
+		assert citaCompletadaIntervencionesFinalizadas() : "(16) una cita completada solo puede tener intervenciones finalizadas";
 	}
 
 	protected void setFactura(Factura factura) {
+		//Multiplicidad FacturacionCita: factura [0..1]
 		assert this.factura == null : "Multiplicidad FacturacionCita: factura [0..1]";
 		this.factura = factura;
-		assert facturaSoloEnCitaCompletada() : "Invariante FacturaSoloEnCitaCompletada violado: solo se puede facturar una cita completada (estado actual: " + this.estado + ")";
+		//(14) FacturaSoloEnCitaCompletada
+		assert facturaSoloEnCitaCompletada() : "(14) solo se puede facturar una cita completada (estado actual: " + this.estado + ")";
 	}
 
 	// programada -> enCurso
 	public void iniciar() {
+		//Multiplicidad IntervencionesCita: intervenciones [1..*]
 		assert !this.intervenciones.isEmpty() : "Multiplicidad IntervencionesCita: intervenciones [1..*]";
-		assert puedeIniciarCita() : "Cita::iniciar() pre puedeIniciarCita: la cita debe estar programada, pero está " + this.estado;
+		assert puedeIniciarCita() : "Pre puedeIniciarCita: la cita debe estar programada, pero está " + this.estado;
 		this.estado = EstadoCita.enCurso;
-		assert citaAhoraEnCurso() : "Cita::iniciar() post citaAhoraEnCurso: la cita debe estar en curso, pero está " + this.estado;
+		assert citaAhoraEnCurso() : "Post citaAhoraEnCurso: la cita debe estar en curso, pero está " + this.estado;
+		//(7) SinSolapamientoCitasVehiculo
 		assert !this.vehiculo.tieneSolapamientos() : "(7) El vehículo tiene citas activas que se solapan";
+		//(8) UnicaCitaEnCursoPorVehiculo
 		assert !this.vehiculo.tieneVariasCitasEnCurso() : "(8) El vehículo tiene más de una cita en curso";
 	}
 
 	// programada -> cancelada
 	public void cancelar() {
+		//Multiplicidad IntervencionesCita: intervenciones [1..*]
 		assert !this.intervenciones.isEmpty() : "Multiplicidad IntervencionesCita: intervenciones [1..*]";
-		assert puedeCancelarCita() : "Cita::cancelar() pre puedeCancelarCita: la cita debe estar programada, pero está " + this.estado;
+		assert puedeCancelarCita() : "Pre puedeCancelarCita: la cita debe estar programada, pero está " + this.estado;
 		this.estado = EstadoCita.cancelada;
-		assert citaAhoraCancelada() : "Cita::cancelar() post citaAhoraCancelada: la cita debe estar cancelada y todas sus intervenciones pendientes, pero está " + this.estado + " (y / o alguna intervencion no pendiente)";
-		assert citaCanceladaIntervencionesPendientes() : "Invariante CitaCanceladaIntervencionesPendientes violado: una cita cancelada solo puede tener intervenciones pendientes";
+		assert citaAhoraCancelada() : "Post citaAhoraCancelada: la cita debe estar cancelada y todas sus intervenciones pendientes, pero está " + this.estado + " (y / o alguna intervencion no pendiente)";
+		//(15) CitaCanceladaIntervencionesPendientes
+		assert citaCanceladaIntervencionesPendientes() : "(15) una cita cancelada solo puede tener intervenciones pendientes";
 	}
 
 	// enCurso -> completada
 	public void completar() {
+		//Multiplicidad IntervencionesCita: intervenciones [1..*]
 		assert !this.intervenciones.isEmpty() : "Multiplicidad IntervencionesCita: intervenciones [1..*]";
-		assert puedeCompletarCita() : "Cita::completar() pre puedeCompletarCita: la cita debe estar enCurso y todas sus intervenciones finalizadas, pero está " + this.estado + " (y / o alguna intervencion no finalizada)";
+		assert puedeCompletarCita() : "Pre puedeCompletarCita: la cita debe estar enCurso y todas sus intervenciones finalizadas, pero está " + this.estado + " (y / o alguna intervencion no finalizada)";
 		this.estado = EstadoCita.completada;
-		assert citaAhoraCompletada() : "Cita::completar() post citaAhoraCompletada: la cita debe estar completada, pero está " + this.estado;
-		assert citaCompletadaIntervencionesFinalizadas() : "Invariante CitaCompletadaIntervencionesFinalizadas violado: una cita completada solo puede tener intervenciones finalizadas";
+		assert citaAhoraCompletada() : "Post citaAhoraCompletada: la cita debe estar completada, pero está " + this.estado;
+		//(16) CitaCompletadaIntervencionesFinalizadas
+		assert citaCompletadaIntervencionesFinalizadas() : "(16) una cita completada solo puede tener intervenciones finalizadas";
 	}
 
 	// cancelada -> programada
 	public void reprogramar() {
+		//Multiplicidad IntervencionesCita: intervenciones [1..*]
 		assert !this.intervenciones.isEmpty() : "Multiplicidad IntervencionesCita: intervenciones [1..*]";
-		assert puedeReprogramarCita() : "Cita::reprogramar() pre puedeReprogramarCita: la cita debe estar cancelada, pero está " + this.estado;
+		assert puedeReprogramarCita() : "Pre puedeReprogramarCita: la cita debe estar cancelada, pero está " + this.estado;
 		this.estado = EstadoCita.programada;
-		assert citaAhoraProgramada() : "Cita::reprogramar() post citaAhoraProgramada: la cita debe estar programada, pero está " + this.estado;
+		assert citaAhoraProgramada() : "Post citaAhoraProgramada: la cita debe estar programada, pero está " + this.estado;
+		//(7) SinSolapamientoCitasVehiculo
 		assert !this.vehiculo.tieneSolapamientos() : "(7) El vehículo tiene citas activas que se solapan";
+		//(8) UnicaCitaEnCursoPorVehiculo
 		assert !this.vehiculo.tieneVariasCitasEnCurso() : "(8) El vehículo tiene más de una cita en curso";
-		assert this.zona.noSuperarCapacidadZona() : "Invariante NoSuperarCapacidadZona violado: hay más citas activas a la vez de las que admite la zona (zona: " + this.zona.getCodigo() + ", capacidad: " + this.zona.getMaxVehiculos() + ")";
-		assert unicaIntervencionEnCurso() : "Invariante UnicaIntervencionEnCurso violado: un mecánico solo puede tener una intervención enCurso a la vez";
-		assert sinSolapamientoCitasActivasMecanico() : "Invariante SinSolapamientoCitasActivasMecanico violado: las citas activas de un mecánico no pueden solaparse";
-		assert stockComprometidoNoSuperaDisponible() : "Invariante StockComprometidoNoSuperaDisponible violado: las unidades comprometidas de un repuesto superan su stock";
+		//(11) NoSuperarCapacidadZona
+		assert this.zona.noSuperarCapacidadZona() : "(11) hay más citas activas a la vez de las que admite la zona (zona: " + this.zona.getCodigo() + ", capacidad: " + this.zona.getMaxVehiculos() + ")";
+		//(23) UnicaIntervencionEnCurso
+		assert unicaIntervencionEnCurso() : "(23) un mecánico solo puede tener una intervención enCurso a la vez";
+		//(24) SinSolapamientoCitasActivasMecanico
+		assert sinSolapamientoCitasActivasMecanico() : "(24) las citas activas de un mecánico no pueden solaparse";
+		//(28) StockComprometidoNoSuperaDisponible
+		assert stockComprometidoNoSuperaDisponible() : "(28) las unidades comprometidas de un repuesto superan su stock";
 	}
 
 

@@ -22,11 +22,13 @@ public class ZonaTrabajo {
 	private final List<Cita> citas = new ArrayList<>();
 
 	public ZonaTrabajo(String codigo, TipoVehiculo tipoAdmitido, int maxVehiculos) {
-		assert capacidadPositiva(maxVehiculos) : "ZonaTrabajo::CapacidadPositiva";
+		//(10) CapacidadPositiva
+		assert capacidadPositiva(maxVehiculos) : "(10) La zona debe admitir al menos un vehículo";
 		this.codigo = codigo;
 		this.tipoAdmitido = tipoAdmitido;
 		this.maxVehiculos = maxVehiculos;
-		assert codigoZonaUnico(codigo) : "ZonaTrabajo::CodigoZonaUnico";
+		//(9) CodigoZonaUnico
+		assert codigoZonaUnico(codigo) : "(9) Ya existe una zona de trabajo con ese código";
 		instancias.add(this);
 	}
 
@@ -43,9 +45,11 @@ public class ZonaTrabajo {
 	}
 
 	protected void setMaxVehiculos(int maxVehiculos) {
-		assert capacidadPositiva(maxVehiculos) : "ZonaTrabajo::CapacidadPositiva";
+		//(10) CapacidadPositiva
+		assert capacidadPositiva(maxVehiculos) : "(10) La zona debe admitir al menos un vehículo";
 		this.maxVehiculos = maxVehiculos;
-		assert noSuperarCapacidadZona() : "ZonaTrabajo::NoSuperarCapacidadZona";
+		//(11) NoSuperarCapacidadZona
+		assert noSuperarCapacidadZona() : "(11) Hay más citas activas a la vez de las que admite la zona";
 	}
 
 	public Enumeration<Cita> getCitas() {
@@ -54,7 +58,8 @@ public class ZonaTrabajo {
 
 	protected void addCita(Cita cita) {
 		this.citas.add(cita);
-		assert noSuperarCapacidadZona() : "ZonaTrabajo::NoSuperarCapacidadZona";
+		//(11) NoSuperarCapacidadZona
+		assert noSuperarCapacidadZona() : "(11) Hay más citas activas a la vez de las que admite la zona";
 	}
 
 	private static boolean capacidadPositiva(int maxVehiculos) {

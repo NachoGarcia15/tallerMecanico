@@ -11,10 +11,14 @@ public class IntervencionMecanico {
 
 	public IntervencionMecanico(Intervencion intervencion, Mecanico mecanico,
 								double horasTrabajadas, double tarifaHora, String tareaRealizada) {
-		assert intervencion != null : "(M) Multiplicidad IntervencionMecanico: intervencion [1] no puede ser null";
-		assert mecanico != null : "(M) Multiplicidad IntervencionMecanico: mecanico [1] no puede ser null";
+		//Multiplicidad IntervencionMecanico: intervencion [1]
+		assert intervencion != null : "Multiplicidad IntervencionMecanico: intervencion [1] no puede ser null";
+		//Multiplicidad IntervencionMecanico: mecanico [1]
+		assert mecanico != null : "Multiplicidad IntervencionMecanico: mecanico [1] no puede ser null";
+		//Multiplicidad IntervencionMecanico: un enlace por par (intervencion, mecanico) [0..1]
 		assert !mecanico.tieneAsignacionCon(intervencion)
-				: "(par) Ya existe un enlace IntervencionMecanico para esa intervención y mecánico";
+				: "Multiplicidad IntervencionMecanico: Ya existe un enlace IntervencionMecanico para esa intervención y mecánico";
+		//(25) DatosTrabajoValidos
 		assert horasTrabajadas >= 0 && tarifaHora > 0
 				: "(25) DatosTrabajoValidos: horasTrabajadas >= 0 y tarifaHora > 0";
 		assert intervencion.getEstado() != EstadoIntervencion.finalizada || horasTrabajadas > 0
@@ -29,10 +33,13 @@ public class IntervencionMecanico {
 		intervencion.addAsignacion(this);
 		mecanico.addAsignacion(this);
 
+		//(22) EspecialidadMecanicoCompatible
 		assert mecanico.cumpleEspecialidadDeIntervenciones()
 				: "(22) EspecialidadMecanicoCompatible: el vehículo de cada intervención debe coincidir con la especialidad del mecánico";
+		//(23) UnicaIntervencionEnCurso
 		assert mecanico.getNumeroIntervencionesEnCurso() <= 1
 				: "(23) UnicaIntervencionEnCurso: el mecánico no puede tener más de 1 intervención enCurso";
+		//(24) SinSolapamientoCitasActivasMecanico
 		assert mecanico.sinSolapamientoCitasActivas()
 				: "(24) SinSolapamientoCitasActivasMecanico: las citas activas del mecánico no se solapan";
 	}
@@ -50,6 +57,7 @@ public class IntervencionMecanico {
 	}
 
 	protected void setHorasTrabajadas(double horas) {
+		//(25) DatosTrabajoValidos
 		assert horas >= 0 && this.tarifaHora > 0
 				: "(25) DatosTrabajoValidos: horasTrabajadas >= 0 y tarifaHora > 0";
 		assert this.intervencion.getEstado() != EstadoIntervencion.finalizada || horas > 0
@@ -62,6 +70,7 @@ public class IntervencionMecanico {
 	}
 
 	protected void setTarifaHora(double tarifa) {
+		//(25) DatosTrabajoValidos
 		assert this.horasTrabajadas >= 0 && tarifa > 0
 				: "(25) DatosTrabajoValidos: horasTrabajadas >= 0 y tarifaHora > 0";
 		assert this.intervencion.getEstado() != EstadoIntervencion.finalizada || this.horasTrabajadas > 0
@@ -86,7 +95,8 @@ public class IntervencionMecanico {
 	public void eliminar() {
 		this.intervencion.removeAsignacion(this);
 		this.mecanico.removeAsignacion(this);
-		// TODO (18) assert MecanicoObligatorioSiNoPendiente: intervencion.estado <> pendiente implies intervencion.mecanicos->notEmpty()
+		//(18) MecanicoObligatorioSiNoPendiente
+		assert this.intervencion.getEstado() == EstadoIntervencion.pendiente || this.intervencion.getMecanicos().hasMoreElements() : "(18) Una intervención que no está pendiente debe tener al menos un mecánico";
 	}
 
 }

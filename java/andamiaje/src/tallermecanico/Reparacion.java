@@ -21,15 +21,17 @@ public class Reparacion extends Intervencion {
 		this.averia = averia;
 		this.gravedad = gravedad;
 		setSupervisor(supervisor);
+		//(21) JefeObligatorioEnReparacionGrave
 		assert (this.gravedad != GravedadAveria.grave || getSupervisor() != null)
-				: "Invariante (21) JefeObligatorioEnReparacionGrave violado: una reparación grave requiere supervisor";
+				: "(21) una reparación grave requiere supervisor";
 	}
 
 	@Override
 	public void setSupervisor(Jefe supervisor) {
 		super.setSupervisor(supervisor);
+		//(21) JefeObligatorioEnReparacionGrave
 		assert (this.gravedad != GravedadAveria.grave || supervisor != null)
-				: "Invariante (21) JefeObligatorioEnReparacionGrave violado: una reparación grave requiere supervisor";
+				: "(21) una reparación grave requiere supervisor";
 	}
 
 
@@ -81,17 +83,17 @@ public class Reparacion extends Intervencion {
 	public void iniciar() {
 		// Precondición stockSuficienteParaIniciar
 		assert getEstado() == EstadoIntervencion.pendiente
-				: "Precondición stockSuficienteParaIniciar violada: estado debe ser pendiente";
+				: "Pre stockSuficienteParaIniciar: estado debe ser pendiente";
 		assert getCita().getEstado() == EstadoCita.enCurso
-				: "Precondición stockSuficienteParaIniciar violada: cita.estado debe ser enCurso";
+				: "Pre stockSuficienteParaIniciar: cita.estado debe ser enCurso";
 		assert getMecanicos().hasMoreElements()
-				: "Precondición stockSuficienteParaIniciar violada: debe haber al menos un mecánico asignado";
+				: "Pre stockSuficienteParaIniciar: debe haber al menos un mecánico asignado";
 
 		Map<Repuesto, Integer> stockAntes = new HashMap<>();
 		for (DetalleRepuesto d : this.detalles) {
 			Repuesto r = d.getRepuesto();
 			assert d.getCantidad() <= r.getStock()
-					: "Precondición stockSuficienteParaIniciar violada: stock insuficiente para " + r.getNombre();
+					: "Pre stockSuficienteParaIniciar: stock insuficiente para " + r.getNombre();
 			stockAntes.put(r, r.getStock());
 		}
 
@@ -102,11 +104,11 @@ public class Reparacion extends Intervencion {
 
 		// Postcondición reparacionIniciadaYStockActualizado
 		assert getEstado() == EstadoIntervencion.enCurso
-				: "Postcondición reparacionIniciadaYStockActualizado violada: estado debe ser enCurso";
+				: "Post reparacionIniciadaYStockActualizado: estado debe ser enCurso";
 		for (DetalleRepuesto d : this.detalles) {
 			Repuesto r = d.getRepuesto();
 			assert r.getStock() == stockAntes.get(r) - d.getCantidad()
-					: "Postcondición reparacionIniciadaYStockActualizado violada en " + r.getNombre();
+					: "Post reparacionIniciadaYStockActualizado: stock mal actualizado en " + r.getNombre();
 		}
 	}
 

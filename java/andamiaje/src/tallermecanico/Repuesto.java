@@ -21,7 +21,6 @@ public class Repuesto {
 
 	public Repuesto(String codigoReferencia, TipoRepuesto tipo, String nombre,
 					double precioUnitario, int stock, int stockMinimo) {
-		// TODO (27) assert DatosRepuestoValidos: precioUnitario >= 0 and stock >= 0 and stockMinimo >= 0
 		this.codigoReferencia = codigoReferencia;
 		this.tipo = tipo;
 		this.nombre = nombre;
@@ -29,8 +28,10 @@ public class Repuesto {
 		this.stock = stock;
 		this.stockMinimo = stockMinimo;
 		instancias.add(this);
+		//(27) DatosRepuestoValidos
 		assert precioUnitario >= 0 && stock >= 0 && stockMinimo >= 0
 				: "(27) DatosRepuestoValidos: precioUnitario, stock y stockMinimo deben ser >= 0";
+		//(26) CodigoReferenciaUnico
 		assert codigoReferenciaUnico()
 				: "(26) CodigoReferenciaUnico: ya existe un Repuesto con ese codigoReferencia";
 	}
@@ -59,6 +60,7 @@ public class Repuesto {
 	}
 
 	protected void setPrecioUnitario(double precio) {
+		//(27) DatosRepuestoValidos
 		assert precio >= 0 && this.stock >= 0 && this.stockMinimo >= 0
 				: "(27) DatosRepuestoValidos: precioUnitario, stock y stockMinimo deben ser >= 0";
 		this.precioUnitario = precio;
@@ -73,6 +75,7 @@ public class Repuesto {
 	}
 
 	protected void setStockMinimo(int minimo) {
+		//(27) DatosRepuestoValidos
 		assert this.precioUnitario >= 0 && this.stock >= 0 && minimo >= 0
 				: "(27) DatosRepuestoValidos: precioUnitario, stock y stockMinimo deben ser >= 0";
 		this.stockMinimo = minimo;
@@ -80,6 +83,7 @@ public class Repuesto {
 
 	// Entrada de unidades al almacén
 	public void reponerStock(int unidades) {
+		//(27) DatosRepuestoValidos
 		assert this.precioUnitario >= 0 && unidades >= 0 && this.stockMinimo >= 0
 				: "(27) DatosRepuestoValidos: precioUnitario, stock y stockMinimo deben ser >= 0";
 		this.stock += unidades;
@@ -101,10 +105,12 @@ public class Repuesto {
 
 	// Salida de unidades (la usa Reparacion.iniciar())
 	protected void consumirStock(int unidades) {
+		//(27) DatosRepuestoValidos
 		assert unidades >= 0 && this.precioUnitario >= 0 && this.stock >= 0 && this.stockMinimo >= 0
 				: "(27) DatosRepuestoValidos: valores no válidos al consumir stock";
 		assert this.stock - unidades >= 0
 				: "(27) DatosRepuestoValidos: el stock no puede quedar negativo";
+		//(28) StockComprometidoNoSuperaDisponible
 		assert getUnidadesComprometidas() <= (this.stock - unidades)
 				: "(28) StockComprometidoNoSuperaDisponible: stock insuficiente frente a unidades comprometidas";
 		this.stock -= unidades;

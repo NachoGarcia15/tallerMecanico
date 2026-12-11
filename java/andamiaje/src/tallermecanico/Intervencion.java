@@ -17,8 +17,8 @@ public abstract class Intervencion {
 	private final List<IntervencionMecanico> asignaciones = new ArrayList<>();
 
 	protected Intervencion(String descripcion, Cita cita) {
-		// TODO (M) assert multiplicidad IntervencionesCita: cita [1]
-		assert cita != null : "Multiplicidad IntervencionesCita violada: cita [1] obligatoria";
+		//Multiplicidad IntervencionesCita: cita [1]
+		assert cita != null : "Multiplicidad IntervencionesCita: cita [1] obligatoria";
 		this.descripcion = descripcion;
 		this.estado = EstadoIntervencion.pendiente;
 		this.cita = cita;
@@ -42,7 +42,6 @@ public abstract class Intervencion {
 	}
 
 	public void setSupervisor(Jefe supervisor) {
-		// TODO (21) assert JefeObligatorioEnReparacionGrave: gravedad = grave implies supervisor.isDefined()
 		// Nota: el invariante (21) depende de 'gravedad', que pertenece a la subclase Reparacion,
 		// por lo que se valida directamente en Reparacion (constructor y setSupervisor sobrescrito).
 		this.supervisor = supervisor;
@@ -81,18 +80,17 @@ public abstract class Intervencion {
 	// pendiente -> enCurso
 	public void iniciar() {
 		assert this.estado == EstadoIntervencion.pendiente
-				: "Precondición intervencionPendiente violada: estado debe ser pendiente";
+				: "Pre intervencionPendiente: estado debe ser pendiente";
 		this.estado = EstadoIntervencion.enCurso;
 
-		// (17) IntervencionEnCursoSoloSiCitaEnCurso
+		//(17) IntervencionEnCursoSoloSiCitaEnCurso
 		assert this.cita.getEstado() == EstadoCita.enCurso
-				: "Invariante (17) IntervencionEnCursoSoloSiCitaEnCurso violado";
+				: "(17) Una intervención en curso exige que su cita esté en curso";
 
-		// (18) MecanicoObligatorioSiNoPendiente
+		//(18) MecanicoObligatorioSiNoPendiente
 		assert !this.asignaciones.isEmpty()
-				: "Invariante (18) MecanicoObligatorioSiNoPendiente violado";
+				: "(18) Una intervención que no está pendiente debe tener al menos un mecánico";
 
-		// (23) UnicaIntervencionEnCurso y (24) SinSolapamientoCitasActivasMecanico
 		for (IntervencionMecanico im : this.asignaciones) {
 			Mecanico m = im.getMecanico();
 			int enCursoCount = 0;
@@ -111,28 +109,30 @@ public abstract class Intervencion {
 
 				if (c1 != c2 && c1Activa && c2Activa) {
 					boolean solapan = c1.getInicio() < c2.getFinEstimado() && c2.getInicio() < c1.getFinEstimado();
-					assert !solapan : "Invariante (24) SinSolapamientoCitasActivasMecanico violado";
+					//(24) SinSolapamientoCitasActivasMecanico
+					assert !solapan : "(24) Las citas activas de un mecánico no pueden solaparse";
 				}
 			}
 
-			assert enCursoCount <= 1 : "Invariante (23) UnicaIntervencionEnCurso violado";
+			//(23) UnicaIntervencionEnCurso
+			assert enCursoCount <= 1 : "(23) Un mecánico solo puede tener una intervención en curso a la vez";
 		}
 	}
 
 	// enCurso -> finalizada
 	public void finalizar() {
 		assert this.estado == EstadoIntervencion.enCurso
-				: "Precondición intervencionEnCurso violada: estado debe ser enCurso";
+				: "Pre intervencionEnCurso: estado debe ser enCurso";
 		this.estado = EstadoIntervencion.finalizada;
 
-		// (18) MecanicoObligatorioSiNoPendiente
+		//(18) MecanicoObligatorioSiNoPendiente
 		assert !this.asignaciones.isEmpty()
-				: "Invariante (18) MecanicoObligatorioSiNoPendiente violado";
+				: "(18) Una intervención que no está pendiente debe tener al menos un mecánico";
 
-		// (25) DatosTrabajoValidos
+		//(25) DatosTrabajoValidos
 		for (IntervencionMecanico im : this.asignaciones) {
 			assert im.getHorasTrabajadas() > 0
-					: "Invariante (25) DatosTrabajoValidos violado: horasTrabajadas debe ser > 0";
+					: "(25) horasTrabajadas debe ser > 0";
 		}
 	}
 

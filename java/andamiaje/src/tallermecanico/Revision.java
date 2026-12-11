@@ -34,16 +34,16 @@ public class Revision extends Intervencion {
 	protected void setApto(boolean apto) {
 		this.apto = apto;
 
-		// (19) RevisionAptaSinReparaciones: apto implies reparacionesDerivadas->isEmpty()
+		//(19) RevisionAptaSinReparaciones
 		assert (!this.apto || this.reparacionesDerivadas.isEmpty())
-				: "Invariante (19) RevisionAptaSinReparaciones violado: una revisión apta no puede tener reparaciones derivadas";
+				: "(19) una revisión apta no puede tener reparaciones derivadas";
 
-		// (20) ReparacionesDerivadasValidas: mismo vehículo y su cita empieza después
+		//(20) ReparacionesDerivadasValidas
 		for (Reparacion r : this.reparacionesDerivadas) {
 			assert r.getCita().getVehiculo().equals(this.getCita().getVehiculo())
-					: "Invariante (20) ReparacionesDerivadasValidas violado: la reparación derivada debe ser del mismo vehículo";
+					: "(20) la reparación derivada debe ser del mismo vehículo";
 			assert r.getCita().getInicio() > this.getCita().getInicio()
-					: "Invariante (20) ReparacionesDerivadasValidas violado: la cita derivada debe empezar después";
+					: "(20) la cita derivada debe empezar después";
 		}
 	}
 
@@ -54,16 +54,16 @@ public class Revision extends Intervencion {
 	protected void addReparacionDerivada(Reparacion reparacion) {
 		this.reparacionesDerivadas.add(reparacion);
 
-		// (19) RevisionAptaSinReparaciones (al haber añadido una reparación, apto debe ser false)
+		//(19) RevisionAptaSinReparaciones
 		assert !this.apto
-				: "Invariante (19) RevisionAptaSinReparaciones violado: no se puede añadir una reparación a una revisión apta";
+				: "(19) no se puede añadir una reparación a una revisión apta";
 
-		// (20) ReparacionesDerivadasValidas: mismo vehículo y su cita empieza después
+		//(20) ReparacionesDerivadasValidas
 		for (Reparacion r : this.reparacionesDerivadas) {
 			assert r.getCita().getVehiculo().equals(this.getCita().getVehiculo())
-					: "Invariante (20) ReparacionesDerivadasValidas violado: la reparación derivada debe ser del mismo vehículo";
+					: "(20) la reparación derivada debe ser del mismo vehículo";
 			assert r.getCita().getInicio() > this.getCita().getInicio()
-					: "Invariante (20) ReparacionesDerivadasValidas violado: la cita derivada debe empezar después";
+					: "(20) la cita derivada debe empezar después";
 		}
 	}
 

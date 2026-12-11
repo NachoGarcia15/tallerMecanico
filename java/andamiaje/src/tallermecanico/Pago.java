@@ -9,7 +9,9 @@ public class Pago {
 	private final Factura factura;
 
 	public Pago(int fechaPago, double importe, MetodoPago metodoPago, Factura factura) {
-		assert factura != null : "(M) Multiplicidad PagosFactura: factura [1] no puede ser null";
+		//Multiplicidad PagosFactura: factura [1]
+		assert factura != null : "Multiplicidad PagosFactura: factura [1] no puede ser null";
+		//(34) ImportePagoPositivo
 		assert importe > 0 : "(34) ImportePagoPositivo: el importe del pago debe ser mayor que 0";
 
 		this.fechaPago = fechaPago;
@@ -18,6 +20,7 @@ public class Pago {
 		this.factura = factura;
 		factura.addPago(this);
 
+		//(35) FechaPagoValida
 		assert fechaPago >= factura.getFechaEmision()
 				: "(35) FechaPagoValida: fechaPago debe ser >= factura.fechaEmision";
 	}
