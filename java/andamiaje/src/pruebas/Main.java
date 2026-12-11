@@ -17,6 +17,7 @@ public class Main {
         escenarioCicloCitas(reloj);
         escenarioValidoCompleto(reloj);
         escenarioObserverKitEmbrague();
+        escenarioDecoratorLavado();
         escenarioViolacionInvariante();
 
         System.out.println("=== TODAS LAS PRUEBAS FINALIZADAS CORRECTAMENTE ===");
@@ -172,6 +173,56 @@ public class Main {
         System.out.println("Escenario Observer completado.");
     }
 
+    // Decorator: lavado con extras combinados (Encerado + Ozono) y repercusión en Factura
+    private static void escenarioDecoratorLavado() {
+        System.out.println("\n=== Escenario Decorator: lavado con extras (Encerado + Ozono) ===");
+
+        Cliente cliente = new Cliente("77777777G", "Marta", "Sanz Vidal", "600444555",
+                "marta.sanz@email.com", "Paseo del Parque 10, Malaga",
+                "4321JKL", "Toyota", "Corolla", 2022, 32000, TipoVehiculo.coche);
+        Vehiculo coche = cliente.getVehiculos().nextElement();
+
+        ZonaTrabajo zona = new ZonaTrabajo("Z-COCHE-03", TipoVehiculo.coche, 2);
+        Mecanico mecanico = new Mecanico("88888888H", "David", "Torres Ruiz", "600666777",
+                "david.torres@taller.com", 5, 1700.0, TipoVehiculo.coche);
+
+        Cita cita = new Cita(60, 62, "Lavado integral con tratamientos extra", coche, zona);
+
+        // 1. Lavado base (22.0 €) + Encerado (10.0 €) + Ozono (15.0 €) = 47.0 €
+        Lavado lavadoBase = new Lavado("Lavado integral", cita, TipoLavado.ambos);
+        ComponenteLavado lavadoDecorado = new Ozono(new Encerado(lavadoBase));
+
+        System.out.println("Descripcion decorada: " + lavadoDecorado.getDescripcion());
+        System.out.println("Coste lavado + extras: " + lavadoDecorado.getCoste());
+
+        assert lavadoDecorado.getDescripcion().equals("Lavado integral + Encerado + Desinfección con ozono")
+                : "La descripción decorada debe concatenar ambos extras";
+        assert iguales(lavadoDecorado.getCoste(), 47.0)
+                : "El coste del lavado decorado debe ser 47.0 (22 + 10 + 15)";
+        assert iguales(lavadoBase.getCosteTotal(), 47.0)
+                : "lavadoBase.getCosteTotal() debe reflejar el envoltorio exterior (47.0)";
+
+        // 2. Asignar mecánico (1.0 h * 20.0 € = 20.0 € mano de obra) y completar ciclo
+        new IntervencionMecanico(lavadoBase, mecanico, 1.0, 20.0, "Lavado, encerado y ozonización");
+
+        cita.iniciar();
+        lavadoBase.iniciar();
+        lavadoBase.finalizar();
+        cita.completar();
+
+        // 3. Factura: baseImponible = 20.0 (mano de obra) + 47.0 (lavado decorado) = 67.0 €
+        Factura factura = new Factura("FAC-DEC-001", 63, 21.0, cita);
+        System.out.println("Factura " + factura.getNumero() + ": baseImponible = " + factura.getBaseImponible()
+                + ", importeTotal = " + factura.getImporteTotal());
+
+        assert iguales(factura.getBaseImponible(), 67.0)
+                : "La base imponible debe sumar mano de obra (20.0) + lavado con extras (47.0)";
+        assert iguales(factura.getImporteTotal(), 81.07)
+                : "El importe total con 21% IVA debe ser 81.07";
+
+        System.out.println("Escenario Decorator completado.");
+    }
+
     // 2. Reproducción de escenario_valido_completo.soil
     private static void escenarioValidoCompleto(Clock reloj) {
         System.out.println("\n=== Escenario 2: escenario_valido_completo ===");
@@ -250,8 +301,8 @@ public class Main {
         Factura factPagada = new Factura("FAC-2026-001", 9, 21.0, cita1);
         System.out.println("new Factura(" + factPagada.getNumero() + ") baseImponible = " + factPagada.getBaseImponible()
                 + ", importeTotal = " + factPagada.getImporteTotal());
-        new Pago(9, 72.60, MetodoPago.tarjeta, factPagada);
-        System.out.println("new Pago(72.60) -> estadoPago = " + factPagada.getEstadoPago());
+        new Pago(9, 99.22, MetodoPago.tarjeta, factPagada);
+        System.out.println("new Pago(99.22) -> estadoPago = " + factPagada.getEstadoPago());
 
         // 6. Cita 2 (coche1): reparación grave derivada -> factura parcial
         Cita cita2 = new Cita(10, 14, "Sustitucion de embrague derivada de revision", coche1, zonaCoches);
@@ -331,9 +382,9 @@ public class Main {
         System.out.println("repFiltro stock = " + repFiltro.getStock() + ", bajoMinimos = " + repFiltro.isBajoMinimos());
         System.out.println("repEmbrague stock = " + repEmbrague.getStock() + ", bajoMinimos = " + repEmbrague.isBajoMinimos());
 
-        assert iguales(factPagada.getBaseImponible(), 60.0) : "La base imponible de FAC-2026-001 debe ser 60";
-        assert iguales(factPagada.getImporteTotal(), 72.6) : "El importe total de FAC-2026-001 debe ser 72.6";
-        assert iguales(factPagada.getTotalPagado(), 72.6) : "El total pagado de FAC-2026-001 debe ser 72.6";
+        assert iguales(factPagada.getBaseImponible(), 82.0) : "La base imponible de FAC-2026-001 debe ser 82";
+        assert iguales(factPagada.getImporteTotal(), 99.22) : "El importe total de FAC-2026-001 debe ser 99.22";
+        assert iguales(factPagada.getTotalPagado(), 99.22) : "El total pagado de FAC-2026-001 debe ser 99.22";
         assert factPagada.getEstadoPago() == EstadoPago.pagada : "FAC-2026-001 debe estar pagada";
         System.out.println(factPagada.getNumero() + ": estadoPago = " + factPagada.getEstadoPago());
 
