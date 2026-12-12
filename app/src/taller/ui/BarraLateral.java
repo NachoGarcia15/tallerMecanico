@@ -1,5 +1,6 @@
 package taller.ui;
 
+import java.awt.Color;
 import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.FontMetrics;
@@ -7,7 +8,6 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import java.awt.geom.Line2D;
 import java.awt.geom.RoundRectangle2D;
 import java.util.ArrayList;
 import java.util.List;
@@ -15,7 +15,7 @@ import java.util.function.Function;
 
 import javax.swing.JComponent;
 
-/** Barra lateral de navegación con indicador de sección que se desliza y contadores. */
+/** Barra lateral de navegación sobre el verde del logotipo, con indicador que se desliza y contadores. */
 public class BarraLateral extends JComponent {
 
 	public record Item(String clave, String texto, String icono, String grupo) {
@@ -121,7 +121,7 @@ public class BarraLateral extends JComponent {
 			Item it = items.get(k);
 			if (!it.grupo.equals(grupo)) {
 				grupo = it.grupo;
-				y += k == 0 ? 26 : 40;
+				y += k == 0 ? 10 : 20;
 			}
 			if (k < i) {
 				y += ALTO_ITEM + 2;
@@ -131,7 +131,7 @@ public class BarraLateral extends JComponent {
 	}
 
 	private int yAjustes() {
-		return getHeight() - 106;
+		return getHeight() - 94;
 	}
 
 	private int indiceEn(int my) {
@@ -162,93 +162,59 @@ public class BarraLateral extends JComponent {
 		}
 	}
 
+	private static final Color CLARO = Logo.HIELO, MEDIO = new Color(0xB5C4BD);
+
 	@Override
 	protected void paintComponent(Graphics g0) {
 		Graphics2D g = Tema.g2(g0);
-		Tema.Paleta p = Tema.p();
 		int w = getWidth(), h = getHeight();
-		g.setColor(p.lateral);
+		g.setColor(Tema.p().lateral);
 		g.fillRect(0, 0, w, h);
-		g.setColor(p.borde);
-		g.draw(new Line2D.Double(w - 0.5, 0, w - 0.5, h));
-
+		// el logotipo aterriza aquí al final de la animación de entrada
 		Logo.pintar(g, 20, 24, 36);
-		g.setFont(Tema.fs(18f));
-		g.setColor(p.texto);
-		g.drawString(Logo.NOMBRE, 66, 41);
-		g.setFont(Tema.f(12f));
-		g.setColor(p.textoTer);
-		g.drawString("Gestión de taller mecánico", 66, 57);
-
-		// indicador de selección
+		g.setFont(Tema.titular(22f));
+		g.setColor(CLARO);
+		g.drawString(Logo.NOMBRE, 67, 50);
 		double ys = ySel.get();
 		if (ys >= 0) {
-			g.setColor(p.oscuro ? p.superficieHover : p.superficie);
-			if (!p.oscuro) {
-				g.setColor(Tema.alfa(java.awt.Color.BLACK, 12));
-				g.fill(new RoundRectangle2D.Double(12, ys + 1.5, w - 24, ALTO_ITEM, 11, 11));
-				g.setColor(p.superficie);
-			}
-			g.fill(new RoundRectangle2D.Double(12, ys, w - 24, ALTO_ITEM, 11, 11));
-			if (!p.oscuro) {
-				g.setColor(p.borde);
-				g.draw(new RoundRectangle2D.Double(12.5, ys + 0.5, w - 25, ALTO_ITEM - 1, 11, 11));
-			}
-			g.setColor(p.acento);
-			g.fill(new RoundRectangle2D.Double(12, ys + 10, 3, ALTO_ITEM - 20, 3, 3));
+			g.setColor(new Color(255, 255, 255, 26));
+			g.fill(new RoundRectangle2D.Double(12, ys, w - 24, ALTO_ITEM, 12, 12));
 		}
-
-		String grupo = null;
 		for (int i = 0; i < items.size(); i++) {
-			Item it = items.get(i);
-			int y = yItem(i);
-			if (!it.grupo.equals(grupo)) {
-				grupo = it.grupo;
-				g.setFont(Tema.fs(10.8f).deriveFont(java.util.Map.of(java.awt.font.TextAttribute.TRACKING, 0.08)));
-				g.setColor(p.textoTer);
-				g.drawString(grupo.toUpperCase(), 24, y - 10);
-			}
-			pintarItem(g, it, y, i == hover);
+			pintarItem(g, items.get(i), yItem(i), i == hover);
 		}
-		int ya = yAjustes();
-		g.setColor(p.borde);
-		g.draw(new Line2D.Double(20, ya - 12, w - 20, ya - 12));
-		pintarItem(g, ajustes, ya, hover == -1);
-
-		// fila del tema
+		pintarItem(g, ajustes, yAjustes(), hover == -1);
 		int yt = h - 50;
-		Iconos.pintar(g, Tema.oscuro() ? "luna" : "sol", 26, yt + 8, 18, p.textoSec);
-		g.setFont(Tema.f(13.3f));
-		g.setColor(p.textoSec);
-		g.drawString("Modo oscuro", 54, yt + 22);
+		Iconos.pintar(g, Tema.oscuro() ? "luna" : "sol", 26, yt + 8, 18, MEDIO);
+		g.setFont(Tema.f(13.8f));
+		g.setColor(MEDIO);
+		g.drawString("Modo oscuro", 56, yt + 22);
 		g.dispose();
 	}
 
 	private void pintarItem(Graphics2D g, Item it, int y, boolean hov) {
-		Tema.Paleta p = Tema.p();
 		boolean sel = it.clave.equals(seleccion);
 		int w = getWidth();
 		if (hov && !sel) {
-			g.setColor(Tema.alfa(p.texto, p.oscuro ? 14 : 9));
-			g.fill(new RoundRectangle2D.Double(12, y, w - 24, ALTO_ITEM, 11, 11));
+			g.setColor(new Color(255, 255, 255, 13));
+			g.fill(new RoundRectangle2D.Double(12, y, w - 24, ALTO_ITEM, 12, 12));
 		}
-		Iconos.pintar(g, it.icono, 26, y + 10, 18, sel ? p.acento : (hov ? p.texto : p.textoSec));
-		g.setFont(sel ? Tema.fs(13.5f) : Tema.f(13.5f));
-		g.setColor(sel || hov ? p.texto : p.textoSec);
+		Iconos.pintar(g, it.icono, 26, y + 10, 18, sel || hov ? CLARO : MEDIO);
+		g.setFont(sel ? Tema.fs(13.8f) : Tema.f(13.8f));
+		g.setColor(sel || hov ? CLARO : MEDIO);
 		FontMetrics fm = g.getFontMetrics();
-		g.drawString(it.texto, 54, y + (ALTO_ITEM - fm.getHeight()) / 2 + fm.getAscent());
+		g.drawString(it.texto, 56, y + (ALTO_ITEM - fm.getHeight()) / 2 + fm.getAscent());
 		Insignia ins = insignias.apply(it.clave);
 		if (ins != null && ins.n() > 0) {
 			String s = Integer.toString(ins.n());
-			g.setFont(Tema.fs(11f));
-			FontMetrics f2 = g.getFontMetrics();
-			int bw = Math.max(20, f2.stringWidth(s) + 12);
-			double bx = w - 24 - bw;
-			g.setColor(ins.tono().suave());
-			g.fill(new RoundRectangle2D.Double(bx, y + 9, bw, 20, 20, 20));
-			g.setColor(ins.tono().fuerte());
-			g.drawString(s, (float) (bx + (bw - f2.stringWidth(s)) / 2.0),
-					(float) (y + 9 + (20 - f2.getHeight()) / 2.0 + f2.getAscent()));
+			g.setFont(Tema.titular(14f));
+			fm = g.getFontMetrics();
+			g.setColor(switch (ins.tono()) {
+				case PELIGRO -> Tema.OSCURO.peligro;
+				case AVISO -> Tema.OSCURO.aviso;
+				default -> CLARO;
+			});
+			g.drawString(s, w - 28 - fm.stringWidth(s), y + (ALTO_ITEM - fm.getHeight()) / 2 + fm.getAscent() + 2);
 		}
 	}
 }

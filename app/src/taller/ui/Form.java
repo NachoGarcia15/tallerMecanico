@@ -41,7 +41,7 @@ public final class Form {
 	public static JComponent seccion(String titulo) {
 		JPanel p = UI.panel(new BorderLayout());
 		p.setBorder(new EmptyBorder(8, 0, 0, 0));
-		Etiqueta e = Etiqueta.de(titulo, Etiqueta.Estilo.MAYUS);
+		Etiqueta e = Etiqueta.de(titulo, Etiqueta.Estilo.MAYUS).fuente(Tema.titular(15f)).color(() -> Tema.p().texto);
 		p.add(e, BorderLayout.WEST);
 		JComponent linea = new JComponent() {
 			@Override

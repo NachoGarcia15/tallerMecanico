@@ -159,7 +159,7 @@ public class SelectorDias extends JComponent {
 		Iconos.pintar(g, "chevronDer", getWidth() - 24, h / 2.0 - 18, 18, p.textoSec);
 		double xs = xSel.get();
 		if (seleccion >= desde && seleccion < desde + DIAS && xs >= 0) {
-			g.setColor(p.acento);
+			g.setColor(p.senal);
 			g.fill(new RoundRectangle2D.Double(xs + 2, 0, cw - 4, h - 22, 12, 12));
 		}
 		for (int i = 0; i < DIAS; i++) {
@@ -174,11 +174,11 @@ public class SelectorDias extends JComponent {
 			String num = Fechas.reales() ? Integer.toString(Fechas.fecha(dia).getDayOfMonth()) : Integer.toString(dia);
 			g.setFont(Tema.f(11.3f));
 			FontMetrics fm = g.getFontMetrics();
-			g.setColor(sel ? p.acentoTexto : (Fechas.finDeSemana(dia) ? p.textoTer : p.textoSec));
+			g.setColor(sel ? p.senalTexto : (Fechas.finDeSemana(dia) ? p.textoTer : p.textoSec));
 			g.drawString(sem, (float) (x + (cw - fm.stringWidth(sem)) / 2), 19);
-			g.setFont(Tema.fs(16f));
+			g.setFont(Tema.titular(18f));
 			fm = g.getFontMetrics();
-			g.setColor(sel ? p.acentoTexto : p.texto);
+			g.setColor(sel ? p.senalTexto : p.texto);
 			g.drawString(num, (float) (x + (cw - fm.stringWidth(num)) / 2), 42);
 			if (vehiculo != null || zona != null) {
 				Reglas.Ocupacion o = Reglas.ocupacion(t, vehiculo, zona, dia, duracion);
@@ -187,14 +187,14 @@ public class SelectorDias extends JComponent {
 					case PARCIAL -> p.aviso;
 					case OCUPADO -> p.peligro;
 				};
-				g.setColor(sel ? p.acentoTexto : c);
+				g.setColor(sel ? p.senalTexto : c);
 				g.fill(new Ellipse2D.Double(x + cw / 2 - 3.5, 52, 7, 7));
 			}
 			if (i == 0 || Fechas.fecha(dia).getDayOfMonth() == 1) {
 				if (Fechas.reales()) {
-					g.setFont(Tema.fs(10.5f));
+					g.setFont(Tema.fs(11.5f));
 					g.setColor(p.textoTer);
-					g.drawString(Fechas.mesCorto(dia).toUpperCase(), (float) (x + 6), h - 4);
+					g.drawString(Fechas.mesCorto(dia), (float) (x + 6), h - 4);
 				}
 			}
 		}

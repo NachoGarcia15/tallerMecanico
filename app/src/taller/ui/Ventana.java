@@ -44,7 +44,7 @@ public class Ventana extends JFrame {
 	private float alfaInstantanea;
 
 	public Ventana() {
-		super(Logo.NOMBRE + " · Gestión de taller mecánico");
+		super(Logo.NOMBRE + ", gestión de taller mecánico");
 		Ctx.ventana = this;
 		setDefaultCloseOperation(EXIT_ON_CLOSE);
 		setIconImages(List.of(Logo.imagen(16), Logo.imagen(32), Logo.imagen(48), Logo.imagen(64), Logo.imagen(256)));

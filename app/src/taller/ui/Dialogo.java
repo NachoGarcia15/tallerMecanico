@@ -227,7 +227,9 @@ public class Dialogo {
 		});
 		capa.alEnter(this::ejecutarPrimaria);
 		capa.abrir();
+		relayout();
 		SwingUtilities.invokeLater(() -> {
+			relayout();
 			JComponent primero = buscarEditable(tarjeta);
 			if (primero != null) {
 				primero.requestFocusInWindow();
@@ -253,19 +255,17 @@ public class Dialogo {
 	private JComponent cabecera() {
 		JPanel cab = UI.panel(new BorderLayout(14, 0));
 		cab.setBorder(new EmptyBorder(22, 24, 16, 18));
-		if (icono != null) {
+		if (icono != null && tono == Tema.Tono.PELIGRO) {
 			JComponent ic = new JComponent() {
 				@Override
 				public Dimension getPreferredSize() {
-					return new Dimension(42, 42);
+					return new Dimension(26, 30);
 				}
 
 				@Override
 				protected void paintComponent(Graphics g0) {
 					Graphics2D g = Tema.g2(g0);
-					g.setColor(tono.suave());
-					g.fill(new RoundRectangle2D.Double(0, 0, 42, 42, 14, 14));
-					Iconos.pintar(g, icono, 11, 11, 20, tono.fuerte());
+					Iconos.pintar(g, icono, 0, 0, 26, tono.fuerte());
 					g.dispose();
 				}
 			};
@@ -274,7 +274,7 @@ public class Dialogo {
 			cab.add(w, BorderLayout.WEST);
 		}
 		JPanel textos = UI.pila(3);
-		textos.add(Etiqueta.de(titulo, Etiqueta.Estilo.TITULO));
+		textos.add(Etiqueta.de(titulo, Etiqueta.Estilo.GRANDE));
 		if (subtitulo != null) {
 			textos.add(new TextoAjustado(subtitulo, Tema.f(13f), () -> Tema.p().textoSec));
 		}

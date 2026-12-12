@@ -87,9 +87,9 @@ public abstract class Vista extends PanelAnimado {
 	/** Contenedor de página: ancho máximo centrado y márgenes generosos. */
 	static final class Pagina extends JPanel implements Scrollable {
 		Pagina() {
-			super(new Disposicion.Pila(22, 1360));
+			super(new Disposicion.Pila(24, 1360));
 			setOpaque(false);
-			setBorder(new EmptyBorder(26, 36, 44, 36));
+			setBorder(new EmptyBorder(22, 36, 44, 36));
 		}
 
 		@Override

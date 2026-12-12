@@ -137,7 +137,7 @@ public class Tabla<T> extends JPanel {
 		this.filas = new ArrayList<>(f);
 		modelo.fireTableDataChanged();
 		boolean alta = cols.stream().anyMatch(c -> c.tipo == Tipo.DOBLE || c.tipo == Tipo.AVATAR);
-		tabla.setRowHeight(alta ? 58 : 46);
+		tabla.setRowHeight(alta ? 60 : 48);
 		removeAll();
 		if (filas.isEmpty()) {
 			add(new EstadoVacio("buscar", vacioTitulo, vacioTexto));
@@ -212,10 +212,10 @@ public class Tabla<T> extends JPanel {
 			Tema.Paleta p = Tema.p();
 			g.setColor(p.borde);
 			g.draw(new Line2D.Double(0, getHeight() - 0.5, getWidth(), getHeight() - 0.5));
-			g.setFont(Tema.fs(11f));
+			g.setFont(Tema.f(12.5f));
 			g.setColor(p.textoTer);
 			FontMetrics fm = g.getFontMetrics();
-			String s = cols.get(col).titulo.toUpperCase();
+			String s = cols.get(col).titulo;
 			int pad = col == 0 ? 22 : 12;
 			int x = alineaDerecha(col) ? getWidth() - fm.stringWidth(s) - (col == cols.size() - 1 ? 22 : 12) : pad;
 			g.drawString(s, x, (getHeight() - fm.getHeight()) / 2 + fm.getAscent());
@@ -245,7 +245,7 @@ public class Tabla<T> extends JPanel {
 				g.fillRect(0, 0, w, h);
 			}
 			if (fila < filas.size() - 1) {
-				g.setColor(Tema.alfa(p.borde, 170));
+				g.setColor(p.borde);
 				g.draw(new Line2D.Double(col == 0 ? 20 : 0, h - 0.5, col == cols.size() - 1 ? w - 20 : w, h - 0.5));
 			}
 			int padL = col == 0 ? 22 : 12;
@@ -261,21 +261,21 @@ public class Tabla<T> extends JPanel {
 				}
 				case DOBLE -> {
 					String[] v = valor instanceof String[] a ? a : new String[] { String.valueOf(valor), "" };
-					texto(g, v[0], Tema.fs(13.5f), p.texto, padL, cy - 9, w - padL - padR);
-					texto(g, v.length > 1 ? v[1] : "", Tema.f(12.3f), p.textoSec, padL, cy + 10, w - padL - padR);
+					texto(g, v[0], Tema.fs(13.5f), p.texto, padL, cy - 10, w - padL - padR);
+					texto(g, v.length > 1 ? v[1] : "", Tema.f(12.3f), p.textoSec, padL, cy + 11, w - padL - padR);
 				}
 				case AVATAR -> {
 					Avatar a = (Avatar) valor;
-					pintarAvatar(g, a.marca(), padL, cy - 17, 34);
-					int x = padL + 46;
-					texto(g, a.principal(), Tema.fs(13.5f), p.texto, x, cy - 9, w - x - padR);
-					texto(g, a.secundario(), Tema.f(12.3f), p.textoSec, x, cy + 10, w - x - padR);
+					int x = padL;
+					texto(g, a.principal(), Tema.fs(13.5f), p.texto, x, cy - 10, w - x - padR);
+					texto(g, a.secundario(), Tema.f(12.3f), p.textoSec, x, cy + 11, w - x - padR);
 				}
 				case MONEDA, NUMERO -> {
 					String s = valor == null ? "—" : valor instanceof Double d ? taller.modelo.Fmt.eur(d) : valor.toString();
-					g.setFont(tipo == Tipo.MONEDA ? Tema.fs(13.5f) : Tema.f(13.5f));
+					boolean cero = valor instanceof Double d && Math.abs(d) < 0.005;
+					g.setFont(tipo == Tipo.MONEDA ? Tema.titular(14.5f) : Tema.f(13.5f));
 					FontMetrics fm = g.getFontMetrics();
-					g.setColor(p.texto);
+					g.setColor(cero ? p.textoTer : p.texto);
 					g.drawString(s, w - padR - fm.stringWidth(s), (float) (cy - fm.getHeight() / 2.0 + fm.getAscent()));
 				}
 				case BARRA -> {
@@ -283,7 +283,8 @@ public class Tabla<T> extends JPanel {
 						double bw = Math.min(110, w - padL - padR - 50);
 						g.setColor(p.oscuro ? p.superficieHover : Tema.mezcla(p.fondo, p.borde, 0.6));
 						g.fill(new RoundRectangle2D.Double(padL, cy - 3, bw, 6, 6, 6));
-						g.setColor(b.tono().fuerte());
+						boolean alerta = b.tono() == Tema.Tono.AVISO || b.tono() == Tema.Tono.PELIGRO;
+						g.setColor(alerta ? b.tono().fuerte() : p.textoSec);
 						g.fill(new RoundRectangle2D.Double(padL, cy - 3, Math.max(6, bw * Math.min(1, b.fraccion())), 6, 6, 6));
 						texto(g, b.etiqueta(), Tema.fs(12.8f), p.texto, (int) (padL + bw + 10), cy, w);
 					}
@@ -306,8 +307,7 @@ public class Tabla<T> extends JPanel {
 			g.setFont(f);
 			g.setColor(c);
 			FontMetrics fm = g.getFontMetrics();
-			String t = recortar(s, fm, max);
-			g.drawString(t, x, (float) (cy - fm.getHeight() / 2.0 + fm.getAscent()));
+			Rotulo.pintar(g, s, x, cy - fm.getHeight() / 2.0 + fm.getAscent(), max, f, c);
 		}
 	}
 
@@ -323,13 +323,6 @@ public class Tabla<T> extends JPanel {
 		return s.substring(0, n) + e;
 	}
 
-	/** Colores fríos para las iniciales de los avatares. */
-	private static final Color[][] AVATARES = {
-			{ new Color(0xE3EAFD), new Color(0x2F4FB8) }, { new Color(0xDDF1F7), new Color(0x0B6F8A) },
-			{ new Color(0xE0F3EC), new Color(0x13704F) }, { new Color(0xECE8FC), new Color(0x5B3FC4) },
-			{ new Color(0xE5EBF3), new Color(0x3E4C63) }, { new Color(0xDCEFFD), new Color(0x075F9E) },
-			{ new Color(0xE6E9FB), new Color(0x3A3F9E) } };
-
 	/** Círculo con iniciales (o un icono si marca empieza por '@'). */
 	public static void pintarAvatar(Graphics2D g, String marca, double x, double y, double d) {
 		if (marca == null) {
@@ -337,18 +330,13 @@ public class Tabla<T> extends JPanel {
 		}
 		Tema.Paleta p = Tema.p();
 		if (marca.startsWith("@")) {
-			g.setColor(p.oscuro ? p.superficieHover : Tema.mezcla(p.fondo, p.borde, 0.3));
-			g.fill(new RoundRectangle2D.Double(x, y, d, d, d * 0.36, d * 0.36));
 			Iconos.pintar(g, marca.substring(1), x + d * 0.22, y + d * 0.22, d * 0.56, p.textoSec);
 			return;
 		}
-		Color[] c = AVATARES[Math.abs(marca.hashCode()) % AVATARES.length];
-		Color bg = p.oscuro ? Tema.mezcla(c[1], p.superficie, 0.72) : c[0];
-		Color fg = p.oscuro ? Tema.mezcla(c[0], Color.WHITE, 0.2) : c[1];
-		g.setColor(bg);
+		g.setColor(Tema.alfa(p.texto, p.oscuro ? 28 : 18));
 		g.fill(new Ellipse2D.Double(x, y, d, d));
-		g.setColor(fg);
-		g.setFont(Tema.fs((float) (d * 0.38)));
+		g.setColor(p.textoSec);
+		g.setFont(Tema.titular((float) (d * 0.38)));
 		FontMetrics fm = g.getFontMetrics();
 		g.drawString(marca, (float) (x + (d - fm.stringWidth(marca)) / 2),
 				(float) (y + (d - fm.getHeight()) / 2 + fm.getAscent()));

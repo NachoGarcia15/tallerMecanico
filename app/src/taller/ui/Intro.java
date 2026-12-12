@@ -16,10 +16,8 @@ import java.awt.event.ComponentEvent;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import java.awt.font.TextAttribute;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.PathIterator;
-import java.util.Map;
 
 import javax.swing.JComponent;
 import javax.swing.JLayeredPane;
@@ -34,6 +32,13 @@ public final class Intro extends JComponent {
 
 	private static final int FIN_SALIDA = 3000;
 	private static final int INICIO_SALIDA = 2350;
+
+	private static boolean visible;
+
+	/** True mientras la animación tapa la ventana. */
+	static boolean visible() {
+		return visible;
+	}
 
 	private final JLayeredPane capa;
 	private final Timer timer;
@@ -89,6 +94,7 @@ public final class Intro extends JComponent {
 		KeyboardFocusManager.getCurrentKeyboardFocusManager().addKeyEventDispatcher(i.teclas);
 		i.timer.setInitialDelay(120);
 		i.timer.start();
+		visible = true;
 	}
 
 	/** Fotograma de la animación en el instante t (ms), para revisarla sin ventana. */
@@ -113,6 +119,7 @@ public final class Intro extends JComponent {
 
 	private void terminar() {
 		timer.stop();
+		visible = false;
 		KeyboardFocusManager.getCurrentKeyboardFocusManager().removeKeyEventDispatcher(teclas);
 		capa.removeComponentListener(redimension);
 		capa.remove(this);
@@ -139,13 +146,13 @@ public final class Intro extends JComponent {
 		double salida = Anim.entradaSalida(fase(INICIO_SALIDA, FIN_SALIDA - 80));
 		double fondo = 1 - fase(INICIO_SALIDA + 120, FIN_SALIDA);
 
-		// fondo azul noche con un halo central
+		// fondo verde con un halo central
 		g.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, (float) fondo));
 		g.setColor(Logo.NOCHE);
 		g.fillRect(0, 0, w, h);
 		float r = (float) Math.max(w, h) * 0.6f;
 		g.setPaint(new RadialGradientPaint(w / 2f, h * 0.44f, r, new float[] { 0f, 1f },
-				new Color[] { new Color(0x24387A), new Color(0x0B1226) }));
+				new Color[] { new Color(0x1F5140), new Color(0x0C1F18) }));
 		g.fillRect(0, 0, w, h);
 		g.setComposite(AlphaComposite.SrcOver);
 
@@ -196,7 +203,7 @@ public final class Intro extends JComponent {
 		// nombre letra a letra y lema
 		double nombre = 1 - fase(INICIO_SALIDA, INICIO_SALIDA + 250);
 		if (nombre > 0) {
-			Font f = Tema.fs((float) Math.max(30, grande * 0.24));
+			Font f = Tema.titular((float) Math.max(30, grande * 0.26));
 			g.setFont(f);
 			FontMetrics fm = g.getFontMetrics();
 			String n = Logo.NOMBRE;
@@ -212,17 +219,16 @@ public final class Intro extends JComponent {
 			}
 			double lema = suave(fase(1800, 2250)) * nombre;
 			if (lema > 0) {
-				Font fl = Tema.f((float) Math.max(12, grande * 0.055))
-						.deriveFont(Map.of(TextAttribute.TRACKING, 0.32));
+				Font fl = Tema.f((float) Math.max(14, grande * 0.07));
 				g.setFont(fl);
 				FontMetrics fml = g.getFontMetrics();
-				String s = "GESTIÓN DE TALLER MECÁNICO";
+				String s = "Gestión de taller mecánico";
 				g.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, (float) lema));
 				g.setColor(Logo.ACERO);
 				g.drawString(s, (float) ((w - fml.stringWidth(s)) / 2.0), (float) (base + grande * 0.15 + (1 - lema) * 6));
 				// línea fina bajo el lema que crece desde el centro
 				double ancho = grande * 0.9 * lema;
-				g.setColor(new Color(102, 199, 255, (int) (120 * lema)));
+				g.setColor(new Color(207, 230, 218, (int) (120 * lema)));
 				g.fill(new java.awt.geom.RoundRectangle2D.Double(w / 2.0 - ancho / 2, base + grande * 0.22, ancho, 1.6, 1.6,
 						1.6));
 			}
@@ -232,7 +238,7 @@ public final class Intro extends JComponent {
 	}
 
 	/** Dibuja la fracción 'progreso' del contorno de la forma. */
-	private static void trazar(Graphics2D g, Shape s, double progreso, float grosor) {
+	static void trazar(Graphics2D g, Shape s, double progreso, float grosor) {
 		if (progreso <= 0) {
 			return;
 		}

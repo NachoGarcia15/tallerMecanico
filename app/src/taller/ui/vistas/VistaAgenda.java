@@ -74,7 +74,7 @@ public class VistaAgenda extends Vista {
 		String rango = Fechas.reales()
 				? Fmt.capitalizar(Fechas.media(desde)) + " – " + Fechas.media(desde + dias - 1)
 				: "Días " + desde + " a " + (desde + dias - 1);
-		cuerpo.add(cabecera(titulo(), rango + " · pulsa un hueco libre para crear una cita", hueco, nueva));
+		cuerpo.add(cabecera(titulo(), rango + ". Pulsa un hueco libre para dar una cita.", hueco, nueva));
 
 		Boton ant = Boton.icono("chevronIzq", "Anterior");
 		ant.alClic(() -> {
@@ -113,7 +113,7 @@ public class VistaAgenda extends Vista {
 			}
 		}
 		Tarjeta tarjeta = new Tarjeta(new BorderLayout());
-		tarjeta.padding(10, 0, 4, 10);
+		tarjeta.padding(10, 0, 4, 0);
 		if (zonas.isEmpty()) {
 			Boton b = Boton.suave("Crear una zona", "mas");
 			b.alClic(VistaZonas::dialogoAlta);
@@ -130,7 +130,7 @@ public class VistaAgenda extends Vista {
 
 	private static JComponent leyenda() {
 		JPanel f = UI.fila(18);
-		Object[][] items = { { "Programada", Tema.Tono.INFO }, { "En curso", Tema.Tono.ACENTO },
+		Object[][] items = { { "Programada", Tema.Tono.INFO }, { "En curso", Tema.Tono.SENAL },
 				{ "Completada", Tema.Tono.EXITO }, { "Cancelada", Tema.Tono.NEUTRO } };
 		for (Object[] it : items) {
 			Tema.Tono tono = (Tema.Tono) it[1];
@@ -143,17 +143,21 @@ public class VistaAgenda extends Vista {
 				@Override
 				protected void paintComponent(Graphics g0) {
 					Graphics2D g = Tema.g2(g0);
-					g.setColor(tono.suave());
-					g.fill(new RoundRectangle2D.Double(0, 1, 22, 12, 5, 5));
-					g.setColor(tono.fuerte());
-					g.fill(new RoundRectangle2D.Double(0, 1, 3.5, 12, 3, 3));
+					Tema.Paleta p = Tema.p();
+					RoundRectangle2D.Double f = new RoundRectangle2D.Double(0.8, 1.8, 20, 11, 5, 5);
+					if (tono != Tema.Tono.NEUTRO) {
+						g.setColor(tono == Tema.Tono.SENAL ? p.senal : tono == Tema.Tono.INFO ? p.superficie : p.borde);
+						g.fill(f);
+					}
+					if (tono == Tema.Tono.INFO || tono == Tema.Tono.NEUTRO) {
+						g.setColor(tono == Tema.Tono.INFO ? p.acento : p.textoTer);
+						g.draw(f);
+					}
 					g.dispose();
 				}
 			};
 			f.add(UI.fila(7, m, Etiqueta.de((String) it[0], Etiqueta.Estilo.SEC)));
 		}
-		f.add(UI.hueco());
-		f.add(Etiqueta.de("La línea azul marca el día de hoy", Etiqueta.Estilo.PEQUENA));
 		f.setBorder(new EmptyBorder(0, 4, 0, 4));
 		return f;
 	}
@@ -240,7 +244,7 @@ public class VistaAgenda extends Vista {
 			} else {
 				encontrado[0] = h;
 				String est = o == Reglas.Ocupacion.OCUPADO ? "El día pedido está completo. " : "";
-				resultado.setText(h == ini ? "¡Libre! Puedes empezar " + Fechas.relativa(h, t.hoy())
+				resultado.setText(h == ini ? "Libre: puedes empezar " + Fechas.relativa(h, t.hoy())
 						: "Primer hueco: " + Fechas.larga(h));
 				detalle.setText(est + "Intervalo " + Fechas.rango(h, h + n) + " en " + z.getCodigo()
 						+ (o == Reglas.Ocupacion.PARCIAL && h == ini ? " (la zona ya tiene otras citas esos días)" : "")

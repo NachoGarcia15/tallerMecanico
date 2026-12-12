@@ -108,28 +108,25 @@ public class DetalleCita extends Vista {
 			acciones.add(rep);
 		}
 		String motivo = c.getMotivo() == null || c.getMotivo().isEmpty() ? "Sin motivo indicado" : c.getMotivo();
-		JComponent cab = cabecera("Cita " + id, motivo, acciones.toArray(new JComponent[0]));
+		JComponent cab = cabecera(motivo, "Cita " + id, acciones.toArray(new JComponent[0]));
 		cuerpo.add(cab);
 
 		// línea de estados (patrón State)
-		Tarjeta estados = new Tarjeta(new BorderLayout());
-		estados.padding(18, 10, 10, 10);
 		int idx = c.estaProgramada() ? 0 : c.estaEnCurso() ? 1 : c.estaCompletada() ? 2 : 1;
 		String[] notas = c.estaCancelada() ? new String[] { Fechas.corta(c.getInicio()), "No ocupa la zona" }
-				: new String[] { "Inicio " + Fechas.corta(c.getInicio()), c.estaEnCurso() ? "En el taller" : null,
+				: new String[] { "Entrada " + Fechas.corta(c.getInicio()), c.estaEnCurso() ? "En el taller" : null,
 						"Salida " + Fechas.corta(c.getFinEstimado()) };
-		estados.add(new LineaEstados(id, idx, c.estaCancelada(), notas));
-		cuerpo.add(estados);
+		cuerpo.add(new LineaEstados(id, idx, c.estaCancelada(), notas).vehiculo(c.getVehiculo().getTipo()));
 
 		// datos principales
-		Tarjeta veh = new Tarjeta();
+		Tarjeta veh = new Tarjeta().plana();
 		veh.add(UI.fila(12, cuadroIcono(Iconos.deTipo(c.getVehiculo().getTipo()), Tema.Tono.INFO),
 				UI.expandir(UI.pila(2, Etiqueta.de(c.getVehiculo().getMatricula(), Etiqueta.Estilo.SUBTITULO),
-						Etiqueta.de(Taller.modelo(c.getVehiculo()) + " · " + c.getVehiculo().getAnio(), Etiqueta.Estilo.SEC)))));
+						Etiqueta.de(Taller.modelo(c.getVehiculo()) + ", " + c.getVehiculo().getAnio(), Etiqueta.Estilo.SEC)))));
 		veh.add(UI.rejilla(2, 10, Comun.dato("Tipo", Taller.nombreTipo(c.getVehiculo().getTipo())),
 				Comun.dato("Kilómetros", Fmt.km(c.getVehiculo().getKilometraje()))));
 		veh.clicable(() -> Ctx.nav.abrir(new FichaVehiculo(c.getVehiculo().getMatricula())));
-		Tarjeta cli = new Tarjeta();
+		Tarjeta cli = new Tarjeta().plana();
 		var p = c.getVehiculo().getPropietario();
 		cli.add(UI.fila(12, cuadroAvatar(Taller.iniciales(p)),
 				UI.expandir(UI.pila(2, Etiqueta.de(Taller.nombre(p), Etiqueta.Estilo.SUBTITULO),
@@ -138,15 +135,17 @@ public class DetalleCita extends Vista {
 		cli.add(UI.rejilla(2, 10, Comun.dato("Teléfono", p.getTelefono()),
 				Comun.dato("Pendiente de pago", Fmt.eur(t.pendienteDe(p)))));
 		cli.clicable(() -> Ctx.nav.abrir(new FichaCliente(p.getDni())));
-		Tarjeta zon = new Tarjeta();
+		Tarjeta zon = new Tarjeta().plana();
 		zon.add(UI.fila(12, cuadroIcono("zonas", Tema.Tono.VIOLETA),
 				UI.expandir(UI.pila(2, Etiqueta.de(c.getZona().getCodigo(), Etiqueta.Estilo.SUBTITULO),
-						Etiqueta.de(Taller.nombreTipo(c.getZona().getTipoAdmitido()) + " · "
+						Etiqueta.de(Taller.nombreTipo(c.getZona().getTipoAdmitido()) + ", "
 								+ Fechas.duracion(c.getDuracionEstimada()), Etiqueta.Estilo.SEC)))));
 		zon.add(UI.rejilla(2, 10, Comun.dato("Entrada", Fechas.corta(c.getInicio())),
 				Comun.dato("Salida estimada", Fechas.corta(c.getFinEstimado()))));
 		zon.clicable(() -> Ctx.nav.abrir(new VistaAgenda(c.getZona().getCodigo())));
-		cuerpo.add(UI.rejilla(3, 16, veh, cli, zon));
+		Tarjeta trio = new Tarjeta(new BorderLayout());
+		trio.padding(6, 6, 6, 6).add(UI.rejilla(3, 4, veh, cli, zon));
+		cuerpo.add(trio);
 
 		// intervenciones
 		boolean editable = !c.estaCompletada() && !c.estaCancelada();
@@ -171,15 +170,17 @@ public class DetalleCita extends Vista {
 		return new JComponent() {
 			@Override
 			public java.awt.Dimension getPreferredSize() {
-				return new java.awt.Dimension(42, 42);
+				return new java.awt.Dimension(taller.ui.Silueta.deIcono(icono) != null ? 62 : 28, 42);
 			}
 
 			@Override
 			protected void paintComponent(java.awt.Graphics g0) {
 				java.awt.Graphics2D g = Tema.g2(g0);
-				g.setColor(tono.suave());
-				g.fill(new java.awt.geom.RoundRectangle2D.Double(0, 0, 42, 42, 13, 13));
-				Iconos.pintar(g, icono, 11, 11, 20, tono.fuerte());
+				if (taller.ui.Silueta.deIcono(icono) != null) {
+					taller.ui.Silueta.enCaja(g, taller.ui.Silueta.deIcono(icono), 0, 4, 60, 34, Tema.p().texto);
+				} else {
+					Iconos.pintar(g, icono, 0, 9, 24, Tema.p().textoSec);
+				}
 				g.dispose();
 			}
 		};
@@ -242,7 +243,7 @@ public class DetalleCita extends Vista {
 			acc.add(fin);
 		}
 		JPanel cab = UI.fila(12, cuadroIcono(Iconos.deIntervencion(i), tono),
-				UI.expandir(UI.pila(2, Etiqueta.de(Taller.tipo(i) + " · " + iid, Etiqueta.Estilo.SUBTITULO),
+				UI.expandir(UI.pila(2, Etiqueta.de(Taller.tipo(i) + " " + iid, Etiqueta.Estilo.SUBTITULO),
 						Etiqueta.de(i.getDescripcion() == null ? "" : i.getDescripcion(), Etiqueta.Estilo.SEC))),
 				new Chip(Comun.chip(i)));
 		for (JComponent a : acc) {
@@ -295,7 +296,7 @@ public class DetalleCita extends Vista {
 			List<String> extras = t.extrasDe(l);
 			tar.add(UI.rejilla(3, 16, Comun.dato("Tipo", Taller.nombreTipo(l.getTipoLavado())),
 					Comun.dato("Extras", extras.isEmpty() ? "Sin extras" : String.join(" + ", extras)),
-					Comun.dato("Precio", Fmt.eur(l.getCosteTotal()) + "  ·  " + l.getDescripcionTotal())));
+					Comun.dato("Precio", Fmt.eur(l.getCosteTotal()) + " (" + l.getDescripcionTotal() + ")")));
 		}
 		tar.add(seccionMecanicos(c, i));
 		return tar;
@@ -309,7 +310,7 @@ public class DetalleCita extends Vista {
 		Boton asignar = Boton.fantasma("Asignar mecánico", "mas").pequeno();
 		asignar.alClic(() -> dialogoAsignar(i));
 		asignar.setVisible(puede);
-		p.add(UI.fila(8, UI.expandir(Etiqueta.de("Mecánicos", Etiqueta.Estilo.MAYUS)), asignar));
+		p.add(UI.fila(8, UI.expandir(Etiqueta.de("Mecánicos", Etiqueta.Estilo.SUBTITULO)), asignar));
 		List<IntervencionMecanico> as = t.asignacionesDe(i);
 		if (as.isEmpty()) {
 			p.add(Etiqueta.de("Sin mecánicos asignados. Hace falta al menos uno para iniciarla.", Etiqueta.Estilo.SEC));
@@ -349,7 +350,7 @@ public class DetalleCita extends Vista {
 		Boton anadir = Boton.fantasma("Añadir repuesto", "mas").pequeno();
 		anadir.alClic(() -> dialogoRepuesto(r));
 		anadir.setVisible(editable && !c.estaCancelada());
-		p.add(UI.fila(8, UI.expandir(Etiqueta.de("Repuestos", Etiqueta.Estilo.MAYUS)), anadir));
+		p.add(UI.fila(8, UI.expandir(Etiqueta.de("Repuestos", Etiqueta.Estilo.SUBTITULO)), anadir));
 		List<DetalleRepuesto> ds = t.detallesDe(r);
 		if (ds.isEmpty()) {
 			p.add(Etiqueta.de("Sin repuestos.", Etiqueta.Estilo.SEC));

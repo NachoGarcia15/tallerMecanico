@@ -21,7 +21,7 @@ public final class Tema {
 		public final boolean oscuro;
 		public final Color fondo, lateral, superficie, superficieHover, superficieAlt, borde, bordeFuerte, texto,
 				textoSec, textoTer, acento, acentoHover, acentoTexto, acentoSuave, exito, exitoSuave, aviso, avisoSuave,
-				peligro, peligroSuave, info, infoSuave, neutro, neutroSuave, violeta, violetaSuave, velo, sombra;
+				peligro, peligroSuave, info, infoSuave, neutro, neutroSuave, violeta, violetaSuave, senal, senalHover, senalSuave, senalTexto, velo, sombra;
 
 		Paleta(boolean oscuro, int... c) {
 			this.oscuro = oscuro;
@@ -52,28 +52,51 @@ public final class Tema {
 			neutroSuave = new Color(c[k++]);
 			violeta = new Color(c[k++]);
 			violetaSuave = new Color(c[k++]);
-			velo = oscuro ? new Color(2, 5, 12, 160) : new Color(15, 23, 42, 90);
-			sombra = oscuro ? new Color(0, 0, 0, 90) : new Color(16, 24, 40, 20);
+			senal = acento;
+			senalHover = oscuro ? acentoHover : new Color(0x1F6B4E);
+			senalSuave = acentoSuave;
+			senalTexto = acentoTexto;
+			velo = oscuro ? new Color(4, 7, 6, 175) : new Color(23, 32, 29, 110);
+			sombra = oscuro ? new Color(0, 0, 0, 90) : new Color(23, 32, 29, 20);
 		}
 	}
 
-	/** Paleta clara: grises pizarra fríos y un azul índigo para lo que debe destacar. */
+	/** Paleta clara: verde de competición sobre grises de hormigón y aluminio. El color solo señala lo importante. */
 	public static final Paleta CLARO = new Paleta(false,
-			0xF2F4F7, 0xF8F9FB, 0xFFFFFF, 0xF3F5F8, 0xF8FAFC, 0xE3E7ED, 0xCBD2DC, 0x101828, 0x475467, 0x8A94A6,
-			0x3157D5, 0x2748BD, 0xFFFFFF, 0xE9EEFC,
-			0x12875B, 0xE3F4EC, 0xB7790B, 0xFDF3DC, 0xD13A3A, 0xFCEAEA, 0x0E8A9E, 0xE0F3F6, 0x5D6B80, 0xEDF0F4,
-			0x6E4FD8, 0xEFEBFC);
+			0xEEF0EE, 0x14342A, 0xFFFFFF, 0xF1F3F1, 0xF6F7F6, 0xE0E4E1, 0xB7C0BB, 0x17201D, 0x4A5651, 0x67736D,
+			0x17573F, 0x0F4230, 0xFFFFFF, 0xE1ECE6,
+			0x17573F, 0xE1ECE6, 0x8F5410, 0xF6EBDB, 0xAE2F2A, 0xF8E6E4, 0x4A5651, 0xE9ECEA, 0x67736D, 0xE9ECEA,
+			0x4A5651, 0xE9ECEA);
 
-	/** Paleta oscura: azul noche profundo con acentos fríos luminosos. */
+	/** Paleta oscura: grafito con un punto de verde. */
 	public static final Paleta OSCURO = new Paleta(true,
-			0x0B0F15, 0x0E131A, 0x131923, 0x1A212D, 0x111720, 0x212935, 0x2E3846, 0xE6EBF2, 0x9AA5B5, 0x667386,
-			0x7090FF, 0x8AA4FF, 0x08102B, 0x18213F,
-			0x3DCF95, 0x0D2A20, 0xF2B544, 0x2D2310, 0xFF6B6B, 0x34171A, 0x2CC6D6, 0x0C2A30, 0x94A3B8, 0x1C232D,
-			0xA48BFA, 0x221B3D);
+			0x0F1412, 0x0B100E, 0x1A211E, 0x252E2A, 0x161D1A, 0x2B3531, 0x46534D, 0xEEF2EF, 0xB2BDB7, 0x8A9790,
+			0x9CCDB5, 0xB5DEC9, 0x10231B, 0x22392F,
+			0x9CCDB5, 0x22392F, 0xE0AE6A, 0x35291A, 0xF08C84, 0x3A211F, 0xB2BDB7, 0x2B3531, 0x8A9790, 0x2B3531,
+			0xB2BDB7, 0x2B3531);
+
+	/** Colores de las escenas del taller (nave, carretera y ficha del vehículo). */
+	public static Color escena() {
+		return actual.oscuro ? new Color(0x1A211E) : new Color(0xDDE2DF);
+	}
+
+	public static Color puerta() {
+		return actual.oscuro ? new Color(0x232C28) : new Color(0xE9ECEA);
+	}
+
+	public static Color lama() {
+		return actual.oscuro ? new Color(0x1C2420) : new Color(0xDBE0DD);
+	}
+
+	public static Color suelo() {
+		return actual.oscuro ? new Color(0x2E3934) : new Color(0xC6CDC9);
+	}
 
 	private static Paleta actual = CLARO;
 	private static final String FAMILIA;
 	private static final String FAMILIA_SEMI;
+	/** Bahnschrift es la DIN 1451 de las señales de tráfico; viene con Windows 10 y 11. */
+	private static final String FAMILIA_TITULAR;
 	private static final Map<String, Font> cache = new HashMap<>();
 
 	static {
@@ -87,6 +110,7 @@ public final class Tema {
 		}
 		FAMILIA = base;
 		FAMILIA_SEMI = fam.contains(base + " Semibold") ? base + " Semibold" : null;
+		FAMILIA_TITULAR = fam.contains("Bahnschrift") ? "Bahnschrift" : null;
 	}
 
 	private Tema() {
@@ -107,8 +131,8 @@ public final class Tema {
 
 	public static void aplicarUIManager() {
 		Paleta p = actual;
-		UIManager.put("ToolTip.background", p.oscuro ? new Color(0x263040) : new Color(0x101828));
-		UIManager.put("ToolTip.foreground", new Color(0xF2F4F7));
+		UIManager.put("ToolTip.background", p.oscuro ? new Color(0x35413B) : new Color(0x17201D));
+		UIManager.put("ToolTip.foreground", new Color(0xF4F6F4));
 		UIManager.put("ToolTip.border", new EmptyBorder(6, 9, 6, 9));
 		UIManager.put("ToolTip.font", f(12f));
 		UIManager.put("Panel.background", p.fondo);
@@ -130,6 +154,11 @@ public final class Tema {
 
 	public static Font fs(float size) {
 		return FAMILIA_SEMI != null ? fuente(FAMILIA_SEMI, Font.PLAIN, size) : fuente(FAMILIA, Font.BOLD, size);
+	}
+
+	/** Rótulos, cifras y matrículas. */
+	public static Font titular(float size) {
+		return FAMILIA_TITULAR != null ? fuente(FAMILIA_TITULAR, Font.PLAIN, size) : fs(size);
 	}
 
 	public static Font fb(float size) {
@@ -176,7 +205,7 @@ public final class Tema {
 
 	/** Tonos semánticos que se resuelven con la paleta activa al pintar. */
 	public enum Tono {
-		ACENTO, EXITO, AVISO, PELIGRO, INFO, NEUTRO, VIOLETA;
+		ACENTO, EXITO, AVISO, PELIGRO, INFO, NEUTRO, VIOLETA, SENAL;
 
 		public Color fuerte() {
 			Paleta p = actual;
@@ -188,6 +217,7 @@ public final class Tema {
 				case INFO -> p.info;
 				case NEUTRO -> p.neutro;
 				case VIOLETA -> p.violeta;
+				case SENAL -> p.senal;
 			};
 		}
 
@@ -201,6 +231,7 @@ public final class Tema {
 				case INFO -> p.infoSuave;
 				case NEUTRO -> p.neutroSuave;
 				case VIOLETA -> p.violetaSuave;
+				case SENAL -> p.senalSuave;
 			};
 		}
 	}

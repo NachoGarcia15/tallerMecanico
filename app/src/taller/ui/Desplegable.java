@@ -121,7 +121,7 @@ public class Desplegable<T> extends JComboBox<T> {
 	@Override
 	public Dimension getPreferredSize() {
 		Dimension d = super.getPreferredSize();
-		return new Dimension(Math.max(140, d.width + 20), 38);
+		return new Dimension(Math.max(140, d.width + 20), 40);
 	}
 
 	@Override
@@ -149,7 +149,7 @@ public class Desplegable<T> extends JComboBox<T> {
 		public Dimension getPreferredSize() {
 			FontMetrics fm = getFontMetrics(Tema.f(13.5f));
 			String s = texto(valor);
-			return new Dimension((s == null ? 60 : fm.stringWidth(s)) + 48, 34);
+			return new Dimension((s == null ? 60 : (int) Rotulo.ancho(s, fm.getFont())) + 60, 36);
 		}
 
 		@Override
@@ -170,7 +170,7 @@ public class Desplegable<T> extends JComboBox<T> {
 			FontMetrics fm = g.getFontMetrics();
 			String s = texto(valor);
 			if (s != null) {
-				g.drawString(s, x, (getHeight() - fm.getHeight()) / 2 + fm.getAscent());
+				Rotulo.pintar(g, s, x, (getHeight() - fm.getHeight()) / 2.0 + fm.getAscent(), getWidth() - x - 30, getFont(), p.texto);
 			}
 			if (valor != null && valor.equals(getSelectedItem())) {
 				Iconos.pintar(g, "check", getWidth() - 28, (getHeight() - 15) / 2.0, 15, p.acento);
@@ -230,8 +230,9 @@ public class Desplegable<T> extends JComboBox<T> {
 			Graphics2D g = Tema.g2(g0);
 			Tema.Paleta p = Tema.p();
 			double w = c.getWidth(), h = c.getHeight();
-			RoundRectangle2D.Double forma = new RoundRectangle2D.Double(0.5, 0.5, w - 1, h - 1, 10, 10);
-			g.setColor(Tema.mezcla(p.superficie, p.superficieHover, hover.get() * 0.7));
+			RoundRectangle2D.Double forma = new RoundRectangle2D.Double(0.5, 0.5, w - 1, h - 1, 12, 12);
+			g.setColor(Tema.mezcla(p.oscuro ? Tema.mezcla(p.superficie, p.fondo, 0.45) : p.superficie, p.superficieHover,
+					hover.get() * 0.7));
 			g.fill(forma);
 			boolean foco = comboBox.hasFocus() || isPopupVisible(comboBox);
 			if (foco) {
@@ -240,7 +241,7 @@ public class Desplegable<T> extends JComboBox<T> {
 				g.draw(forma);
 			}
 			g.setStroke(new BasicStroke(1f));
-			g.setColor(foco ? p.acento : Tema.mezcla(p.borde, p.bordeFuerte, hover.get()));
+			g.setColor(foco ? p.acento : p.bordeFuerte);
 			g.draw(forma);
 			@SuppressWarnings("unchecked")
 			T val = (T) comboBox.getSelectedItem();
@@ -259,7 +260,7 @@ public class Desplegable<T> extends JComboBox<T> {
 			Rectangle clip = new Rectangle(0, 0, (int) w - 34, (int) h);
 			Graphics2D gt = (Graphics2D) g.create();
 			gt.clip(clip);
-			gt.drawString(s, x, (int) ((h - fm.getHeight()) / 2 + fm.getAscent()));
+			Rotulo.pintar(gt, s, x, (h - fm.getHeight()) / 2 + fm.getAscent(), w - x - 36, comboBox.getFont(), g.getColor());
 			gt.dispose();
 			Iconos.pintar(g, isPopupVisible(comboBox) ? "chevronArriba" : "chevronAbajo", w - 28, (h - 15) / 2, 15,
 					p.textoSec);

@@ -2,11 +2,9 @@ package taller.ui.vistas;
 
 import java.awt.CardLayout;
 import java.awt.Dimension;
-import java.awt.FontMetrics;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.geom.Ellipse2D;
-import java.awt.geom.Line2D;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -241,7 +239,7 @@ public final class AsistenteCita {
 		}
 		List<String> conf = Reglas.conflictosCita(t, vehiculo.sel(), zona.sel(), d, d + dur(), null);
 		if (conf.isEmpty()) {
-			estadoFecha.setText("Disponible · " + Fechas.rango(d, d + dur()));
+			estadoFecha.setText("Disponible: " + Fechas.rango(d, d + dur()));
 			estadoFecha.color(() -> Tema.p().exito);
 			int otras = 0;
 			for (int k = d; k < d + dur(); k++) {
@@ -280,7 +278,7 @@ public final class AsistenteCita {
 		atras.setVisible(false);
 		dialogo.pieIzquierda(atras);
 		dialogo.secundario("Cancelar");
-		dialogo.primario("Continuar", "chevronDer", this::avanzar);
+		dialogo.primario("Continuar", null, this::avanzar);
 		form.alCambiarTipo(dialogo::relayout);
 		dialogo.mostrar();
 	}
@@ -375,38 +373,26 @@ public final class AsistenteCita {
 
 		@Override
 		public Dimension getPreferredSize() {
-			return new Dimension(500, 52);
+			return new Dimension(500, 40);
 		}
 
 		@Override
 		protected void paintComponent(Graphics g0) {
 			Graphics2D g = Tema.g2(g0);
 			Tema.Paleta p = Tema.p();
-			int w = getWidth();
-			double seg = w / 3.0;
-			g.setStroke(new java.awt.BasicStroke(3f, java.awt.BasicStroke.CAP_ROUND, java.awt.BasicStroke.JOIN_ROUND));
-			g.setColor(p.oscuro ? p.superficieHover : Tema.mezcla(p.fondo, p.borde, 0.6));
-			g.draw(new Line2D.Double(4, 46, w - 4, 46));
-			g.setColor(p.acento);
-			g.draw(new Line2D.Double(4, 46, Math.max(4, seg * (pos + 1) - 4), 46));
+			double seg = getWidth() / 3.0;
 			for (int i = 0; i < 3; i++) {
-				double x = seg * i;
-				boolean hecho = i < actual, act = i == actual;
-				g.setColor(hecho || act ? p.acento : (p.oscuro ? p.superficieHover : Tema.mezcla(p.fondo, p.borde, 0.6)));
-				g.fill(new Ellipse2D.Double(x, 4, 26, 26));
-				if (hecho) {
-					Iconos.pintar(g, "check", x + 6, 10, 14, p.acentoTexto);
-				} else {
-					g.setFont(Tema.fs(12.5f));
-					FontMetrics fm = g.getFontMetrics();
-					String s = Integer.toString(i + 1);
-					g.setColor(act ? p.acentoTexto : p.textoSec);
-					g.drawString(s, (float) (x + 13 - fm.stringWidth(s) / 2.0), 4 + (26 - fm.getHeight()) / 2f + fm.getAscent());
+				double x = seg * i, ancho = seg - 8;
+				g.setColor(p.borde);
+				g.fill(new java.awt.geom.RoundRectangle2D.Double(x, 30, ancho, 4, 4, 4));
+				double lleno = Math.max(0, Math.min(1, pos + 1 - i));
+				if (lleno > 0) {
+					g.setColor(p.acento);
+					g.fill(new java.awt.geom.RoundRectangle2D.Double(x, 30, ancho * lleno, 4, 4, 4));
 				}
-				g.setFont(act ? Tema.fs(13f) : Tema.f(13f));
-				g.setColor(act ? p.texto : p.textoSec);
-				FontMetrics fm = g.getFontMetrics();
-				g.drawString(nombres[i], (float) (x + 34), 4 + (26 - fm.getHeight()) / 2f + fm.getAscent());
+				g.setFont(i == actual ? Tema.fs(13.4f) : Tema.f(13.4f));
+				g.setColor(i == actual ? p.texto : p.textoTer);
+				g.drawString((i + 1) + ". " + nombres[i], (float) x, 18);
 			}
 			g.dispose();
 		}

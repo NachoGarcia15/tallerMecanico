@@ -6,16 +6,19 @@ import java.awt.Dimension;
 import java.awt.FontMetrics;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
-import java.awt.geom.Ellipse2D;
 import java.awt.geom.Line2D;
+import java.awt.geom.Rectangle2D;
+import java.awt.geom.RoundRectangle2D;
 import java.util.HashMap;
 import java.util.Map;
 
 import javax.swing.JComponent;
 
+import tallermecanico.TipoVehiculo;
+
 /**
  * Línea de estados de una cita (patrón State): Programada → En curso → Completada,
- * o la rama Cancelada. Anima el avance desde el último estado visto.
+ * o la rama Cancelada. Es una carretera: el vehículo rueda desde el último estado visto hasta el actual.
  */
 public class LineaEstados extends JComponent {
 
@@ -25,6 +28,7 @@ public class LineaEstados extends JComponent {
 	private final int actual;
 	private final boolean cancelada;
 	private double progreso;
+	private TipoVehiculo tipo = TipoVehiculo.coche;
 
 	/**
 	 * @param id     identificador de la cita (para recordar el último estado visto)
@@ -44,67 +48,63 @@ public class LineaEstados extends JComponent {
 		} else {
 			progreso = previo;
 			final double ini = previo;
-			Anim.animar(700, 150, t -> {
+			Anim.animar(1300, 150, t -> {
 				progreso = ini + (this.actual - ini) * t;
 				repaint();
 			}, null, Anim::entradaSalida);
 		}
 	}
 
+	/** Vehículo que recorre la línea. */
+	public LineaEstados vehiculo(TipoVehiculo t) {
+		this.tipo = t;
+		return this;
+	}
+
 	@Override
 	public Dimension getPreferredSize() {
-		return new Dimension(400, 64);
+		return new Dimension(400, 162);
 	}
 
 	@Override
 	protected void paintComponent(Graphics g0) {
 		Graphics2D g = Tema.g2(g0);
-		Tema.Paleta p = Tema.p();
 		int n = pasos.length;
-		double margen = 50;
-		double w = getWidth() - margen * 2;
-		double cy = 16;
-		Color activo = cancelada ? p.textoSec : p.acento;
-		g.setStroke(new BasicStroke(3f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-		g.setColor(p.oscuro ? p.superficieHover : Tema.mezcla(p.fondo, p.borde, 0.6));
-		g.draw(new Line2D.Double(margen, cy, margen + w, cy));
-		double fx = margen + w * progreso / (n - 1);
-		g.setColor(activo);
-		if (progreso > 0.001) {
-			g.draw(new Line2D.Double(margen, cy, fx, cy));
-		}
+		double w = getWidth();
+		g.setColor(Tema.escena());
+		g.fill(new RoundRectangle2D.Double(0, 0, w, getHeight(), 18, 18));
+		double margen = 124, tramo = (w - margen * 2) / (n - 1), via = 96;
+		double x = margen + tramo * progreso;
+		// lo recorrido en verde continuo; lo que falta, en discontinua
+		g.setColor(Tema.suelo());
+		g.fill(new Rectangle2D.Double(0, via, w, 10));
+		g.setStroke(new BasicStroke(2f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_ROUND, 1f, new float[] { 14, 12 }, 0));
+		g.setColor(Tema.oscuro() ? new Color(0x8A9790) : Color.WHITE);
+		g.draw(new Line2D.Double(x, via + 5, w, via + 5));
+		Color color = cancelada ? Tema.p().textoTer : Tema.p().acento;
+		g.setStroke(new BasicStroke(2.6f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_ROUND));
+		g.setColor(color);
+		g.draw(new Line2D.Double(0, via + 5, x, via + 5));
 		for (int i = 0; i < n; i++) {
-			double x = margen + w * i / (n - 1);
-			boolean hecho = progreso >= i - 0.001;
-			boolean esActual = i == actual && Math.abs(progreso - actual) < 0.01;
-			if (esActual && !cancelada) {
-				g.setColor(Tema.alfa(activo, 50));
-				g.fill(new Ellipse2D.Double(x - 14, cy - 14, 28, 28));
-			}
-			g.setColor(hecho ? activo : (p.oscuro ? p.superficieAlt : p.superficie));
-			g.fill(new Ellipse2D.Double(x - 9, cy - 9, 18, 18));
-			g.setStroke(new BasicStroke(2f));
-			g.setColor(hecho ? activo : p.bordeFuerte);
-			g.draw(new Ellipse2D.Double(x - 9, cy - 9, 18, 18));
-			if (hecho) {
-				String ic = cancelada && i == 1 ? "cerrar" : (i < actual || (i == actual && i == n - 1)) ? "check" : null;
-				if (ic != null) {
-					Iconos.pintar(g, ic, x - 6, cy - 6, 12, Color.WHITE);
-				} else {
-					g.setColor(Color.WHITE);
-					g.fill(new Ellipse2D.Double(x - 3, cy - 3, 6, 6));
-				}
-			}
-			g.setFont(i == actual ? Tema.fs(12.8f) : Tema.f(12.8f));
-			g.setColor(i <= actual ? p.texto : p.textoTer);
+			double px = margen + tramo * i;
+			g.setColor(progreso >= i - 0.001 ? color : Tema.oscuro() ? new Color(0x8A9790) : Color.WHITE);
+			g.fill(new Rectangle2D.Double(px - 1.5, via, 3, 16));
+			g.setFont(i == actual ? Tema.fs(14f) : Tema.f(14f));
+			g.setColor(i == actual ? Tema.p().texto : Tema.p().textoSec);
 			FontMetrics fm = g.getFontMetrics();
-			g.drawString(pasos[i], (float) (x - fm.stringWidth(pasos[i]) / 2.0), (float) (cy + 30));
+			g.drawString(pasos[i], (float) (px - fm.stringWidth(pasos[i]) / 2.0), (float) (via + 34));
 			if (notas != null && i < notas.length && notas[i] != null) {
-				g.setFont(Tema.f(11.5f));
-				g.setColor(p.textoTer);
+				g.setFont(Tema.f(12.6f));
+				g.setColor(Tema.p().textoSec);
 				fm = g.getFontMetrics();
-				g.drawString(notas[i], (float) (x - fm.stringWidth(notas[i]) / 2.0), (float) (cy + 46));
+				g.drawString(notas[i], (float) (px - fm.stringWidth(notas[i]) / 2.0), (float) (via + 52));
 			}
+		}
+		double e = Math.min(1.3, 176 / (81.5 * Silueta.proporcion(tipo)));
+		if (cancelada) {
+			Silueta.contorno(g, tipo, x, via, e, Tema.p().textoSec, 1);
+		} else {
+			Silueta.macizo(g, tipo, x, via, e, -Math.PI / 2 + tramo * progreso / (8 * e));
 		}
 		g.dispose();
 	}

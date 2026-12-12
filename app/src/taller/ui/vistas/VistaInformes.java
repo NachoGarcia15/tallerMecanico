@@ -173,10 +173,10 @@ public class VistaInformes extends Vista {
 		Tarjeta estados = new Tarjeta(new Disposicion.Pila(10));
 		estados.add(titulo("Citas por estado"));
 		estados.add(new Graficos.BarrasH(List.of(
-				new Graficos.BarrasH.Fila("Programadas", est[0], Long.toString(est[0]), Tema.Tono.INFO.fuerte()),
-				new Graficos.BarrasH.Fila("En curso", est[1], Long.toString(est[1]), Tema.Tono.ACENTO.fuerte()),
-				new Graficos.BarrasH.Fila("Completadas", est[2], Long.toString(est[2]), Tema.Tono.EXITO.fuerte()),
-				new Graficos.BarrasH.Fila("Canceladas", est[3], Long.toString(est[3]), Tema.Tono.NEUTRO.fuerte())))
+				new Graficos.BarrasH.Fila("Programadas", est[0], Long.toString(est[0]), Graficos.serie(0)),
+				new Graficos.BarrasH.Fila("En curso", est[1], Long.toString(est[1]), Graficos.serie(1)),
+				new Graficos.BarrasH.Fila("Completadas", est[2], Long.toString(est[2]), Graficos.serie(0)),
+				new Graficos.BarrasH.Fila("Canceladas", est[3], Long.toString(est[3]), Graficos.serie(0))))
 				.anchoEtiqueta(110));
 		Tarjeta tipos = new Tarjeta(new Disposicion.Pila(10));
 		tipos.add(titulo("Intervenciones por tipo"));

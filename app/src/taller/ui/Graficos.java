@@ -23,12 +23,12 @@ public final class Graficos {
 	private Graficos() {
 	}
 
-	/** Paleta categórica fría validada (ranura 1 azul, ranura 2 turquesa), por modo. */
+	/** Dos tonos del verde de la casa: intenso para lo principal, suave para lo que falta. */
 	public static Color serie(int i) {
 		boolean o = Tema.oscuro();
 		return switch (i) {
-			case 0 -> o ? new Color(0x6D8BFF) : new Color(0x2F5BD9);
-			default -> o ? new Color(0x1FADC2) : new Color(0x14A3B8);
+			case 0 -> o ? new Color(0x9CCDB5) : new Color(0x17573F);
+			default -> o ? new Color(0x587467) : new Color(0x93B5A5);
 		};
 	}
 
@@ -204,7 +204,7 @@ public final class Graficos {
 				return;
 			}
 			double banda = (w - IZQ - 8) / (double) n;
-			double bw = Math.min(24, banda * 0.56);
+			double bw = Math.min(46, banda * 0.56);
 			for (int i = 0; i < n; i++) {
 				double cx = IZQ + banda * i + banda / 2;
 				if (i == hover) {
@@ -263,7 +263,7 @@ public final class Graficos {
 		private double progreso;
 		private int hover = -1;
 		private int anchoEtiqueta = 150;
-		private static final int ALTO = 34;
+		private static final int ALTO = 36;
 
 		public BarrasH(List<Fila> filas) {
 			this.filas = new ArrayList<>(filas);
@@ -313,7 +313,7 @@ public final class Graficos {
 			if (max <= 0) {
 				max = 1;
 			}
-			g.setFont(Tema.fs(12.5f));
+			g.setFont(Tema.titular(14f));
 			FontMetrics fmv = g.getFontMetrics();
 			int anchoValor = 0;
 			for (Fila f : filas) {
@@ -331,18 +331,16 @@ public final class Graficos {
 				g.setFont(Tema.f(12.8f));
 				g.setColor(p.textoSec);
 				FontMetrics fm = g.getFontMetrics();
-				String et = Tabla.recortar(f.etiqueta, fm, anchoEtiqueta - 8);
-				g.drawString(et, 6, (float) (y + (ALTO - fm.getHeight()) / 2.0 + fm.getAscent()));
+				Rotulo.pintar(g, f.etiqueta, 0, y + (ALTO - fm.getHeight()) / 2.0 + fm.getAscent(), anchoEtiqueta, g.getFont(),
+						p.textoSec);
 				double bw = Math.max(f.valor > 0 ? 4 : 0, ancho * f.valor / max * progreso);
-				g.setColor(p.oscuro ? p.superficieHover : Tema.mezcla(p.fondo, p.borde, 0.35));
-				g.fill(new RoundRectangle2D.Double(x0, y + ALTO / 2.0 - 5, ancho, 10, 4, 4));
 				if (bw > 0) {
 					g.setColor(f.color);
-					g.fill(barraH(x0, y + ALTO / 2.0 - 5, bw, 10));
+					g.fill(barraH(x0, y + ALTO / 2.0 - 8, bw, 16));
 				}
-				g.setFont(Tema.fs(12.5f));
+				g.setFont(Tema.titular(14f));
 				g.setColor(p.texto);
-				g.drawString(f.texto, (float) (x0 + ancho + 12),
+				g.drawString(f.texto, (float) (x0 + bw + 9),
 						(float) (y + (ALTO - fmv.getHeight()) / 2.0 + fmv.getAscent()));
 			}
 			g.dispose();

@@ -44,7 +44,8 @@ public class Boton extends JComponent {
 
 	public Boton(String texto, String icono, Tipo tipo) {
 		this.texto = texto;
-		this.icono = icono;
+		// una flecha o una marca junto al texto no añaden nada: el verbo ya lo dice
+		this.icono = "flecha".equals(icono) || (texto != null && "check".equals(icono)) ? null : icono;
 		this.tipo = tipo;
 		this.soloIcono = texto == null || texto.isEmpty();
 		setFocusable(true);
@@ -177,7 +178,7 @@ public class Boton extends JComponent {
 	}
 
 	private int alto() {
-		return pequeno ? 30 : 36;
+		return pequeno ? 30 : 38;
 	}
 
 	@Override
@@ -208,16 +209,15 @@ public class Boton extends JComponent {
 		Tema.Paleta p = Tema.p();
 		double h = hover.get();
 		double pr = pulsado.get();
-		Color fondo, texto, borde = null;
+		Color fondo, texto;
 		switch (tipo) {
 			case PRIMARIO -> {
-				fondo = Tema.mezcla(p.acento, p.acentoHover, h);
-				texto = p.acentoTexto;
+				fondo = Tema.mezcla(p.senal, p.senalHover, h);
+				texto = p.senalTexto;
 			}
 			case SECUNDARIO -> {
-				fondo = Tema.mezcla(p.superficie, p.superficieHover, h);
+				fondo = Tema.alfa(p.texto, (int) ((p.oscuro ? 26 : 17) + h * 13));
 				texto = p.texto;
-				borde = Tema.mezcla(p.borde, p.bordeFuerte, h);
 			}
 			case PELIGRO -> {
 				fondo = Tema.mezcla(p.peligroSuave, Tema.mezcla(p.peligroSuave, p.peligro, 0.18), h);
@@ -233,7 +233,7 @@ public class Boton extends JComponent {
 			}
 		}
 		if (!isEnabled()) {
-			fondo = tipo == Tipo.FANTASMA ? new Color(0, 0, 0, 0) : Tema.mezcla(fondo, p.fondo, 0.55);
+			fondo = tipo == Tipo.FANTASMA ? new Color(0, 0, 0, 0) : Tema.mezcla(fondo, Tema.alfa(p.fondo, fondo.getAlpha()), 0.55);
 			texto = Tema.mezcla(texto, p.fondo, 0.55);
 		}
 		double w = getWidth(), alto = getHeight();
@@ -241,21 +241,12 @@ public class Boton extends JComponent {
 		g.translate(w / 2, alto / 2);
 		g.scale(esc, esc);
 		g.translate(-w / 2, -alto / 2);
-		double r = soloIcono ? alto : 10;
+		double r = soloIcono ? alto : 12;
 		RoundRectangle2D.Double forma = new RoundRectangle2D.Double(0.5, 0.5, w - 1, alto - 1, r, r);
-		if (tipo == Tipo.PRIMARIO && isEnabled() && !p.oscuro) {
-			g.setColor(Tema.alfa(p.acento, (int) (40 + 30 * h)));
-			g.fill(new RoundRectangle2D.Double(1, 2.5, w - 2, alto - 1.5, r, r));
-		}
 		g.setColor(fondo);
 		g.fill(forma);
-		if (borde != null) {
-			g.setColor(borde);
-			g.setStroke(new BasicStroke(1f));
-			g.draw(forma);
-		}
 		if (foco) {
-			g.setColor(Tema.alfa(p.acento, 110));
+			g.setColor(p.acento);
 			g.setStroke(new BasicStroke(2f));
 			g.draw(new RoundRectangle2D.Double(-1.5, -1.5, w + 2, alto + 2, r + 4, r + 4));
 		}

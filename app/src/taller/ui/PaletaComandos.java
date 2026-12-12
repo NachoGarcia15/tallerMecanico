@@ -343,35 +343,24 @@ public final class PaletaComandos {
 				int y = yDe(i);
 				if (!r.grupo.equals(grupo)) {
 					grupo = r.grupo;
-					g.setFont(Tema.fs(11f));
+					g.setFont(Tema.f(12.4f));
 					g.setColor(p.textoTer);
-					g.drawString(grupo.toUpperCase(), 22, y - 9);
+					g.drawString(grupo, 22, y - 9);
 				}
 				if (i == sel) {
 					g.setColor(p.oscuro ? p.superficieHover : Tema.mezcla(p.fondo, p.borde, 0.35));
 					g.fill(new RoundRectangle2D.Double(10, y, w - 20, ALTO, 12, 12));
 				}
 				String m = r.marca;
-				if (m.startsWith("#")) {
-					String[] partes = m.substring(1).split(":");
-					Tema.Tono tono = Tema.Tono.valueOf(partes[0]);
-					g.setColor(tono.suave());
-					g.fill(new RoundRectangle2D.Double(20, y + 8, 32, 32, 10, 10));
-					Iconos.pintar(g, partes[1], 27, y + 15, 18, tono.fuerte());
-				} else {
-					Tabla.pintarAvatar(g, m, 20, y + 8, 32);
-				}
+				FilaLista.pintarMarca(g, m, 22 + (44 - Math.min(44, FilaLista.anchoMarca(m))) / 2.0, y + 6);
 				g.setFont(Tema.fs(13.6f));
 				g.setColor(p.texto);
 				FontMetrics fm = g.getFontMetrics();
-				g.drawString(Tabla.recortar(r.titulo, fm, w - 110), 64, y + 21);
+				Rotulo.pintar(g, r.titulo, 78, y + 21, w - 126, g.getFont(), p.texto);
 				g.setFont(Tema.f(12.2f));
 				g.setColor(p.textoSec);
 				fm = g.getFontMetrics();
-				g.drawString(Tabla.recortar(r.subtitulo, fm, w - 110), 64, y + 38);
-				if (i == sel) {
-					Iconos.pintar(g, "flecha", w - 42, y + 15, 18, p.textoTer);
-				}
+				Rotulo.pintar(g, r.subtitulo, 78, y + 39, w - 126, g.getFont(), p.textoSec);
 			}
 			g.dispose();
 		}

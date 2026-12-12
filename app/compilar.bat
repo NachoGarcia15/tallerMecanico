@@ -47,7 +47,7 @@ if exist Rodaje rmdir /s /q Rodaje
   --vendor "Modelado y Diseno del Software - UMA" ^
   --description "Rodaje - Gestion de taller mecanico" ^
   --input build\jar --main-jar Rodaje.jar --main-class taller.App ^
-  --icon recursos\icono.ico --add-modules java.base,java.desktop ^
+  --icon recursos\icono.ico --add-modules java.base,java.desktop,jdk.localedata ^
   --jlink-options "--strip-debug --no-header-files --no-man-pages --strip-native-commands" ^
   --java-options -ea --java-options -Dfile.encoding=UTF-8 --java-options -Dsun.java2d.uiScale.enabled=true ^
   --dest .

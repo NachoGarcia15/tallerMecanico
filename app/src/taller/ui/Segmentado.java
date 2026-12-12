@@ -109,7 +109,7 @@ public class Segmentado extends JComponent {
 
 	private int anchoOpcion(int i) {
 		FontMetrics fm = getFontMetrics(getFont());
-		int w = fm.stringWidth(opciones[i]) + 28;
+		int w = (int) Math.ceil(Rotulo.ancho(opciones[i], fm.getFont())) + 28;
 		if (iconos != null && i < iconos.length && iconos[i] != null) {
 			w += 22;
 		}
@@ -145,7 +145,7 @@ public class Segmentado extends JComponent {
 		for (int i = 0; i < opciones.length; i++) {
 			w += anchoOpcion(i);
 		}
-		return new Dimension(w, 36);
+		return new Dimension(w, 38);
 	}
 
 	@Override
@@ -165,7 +165,7 @@ public class Segmentado extends JComponent {
 		Graphics2D g = Tema.g2(g0);
 		Tema.Paleta p = Tema.p();
 		double w = getWidth(), h = getHeight();
-		g.setColor(p.oscuro ? p.superficieAlt : Tema.mezcla(p.fondo, p.borde, 0.35));
+		g.setColor(Tema.alfa(p.texto, p.oscuro ? 18 : 14));
 		g.fill(new RoundRectangle2D.Double(0, 0, w, h, 12, 12));
 		for (int i = 0; i < opciones.length; i++) {
 			if (i == hoverIdx && i != seleccion) {
@@ -178,7 +178,7 @@ public class Segmentado extends JComponent {
 			g.setColor(Tema.alfa(java.awt.Color.BLACK, 14));
 			g.fill(new RoundRectangle2D.Double(x.get(), 5, ancho.get(), h - 8, 9, 9));
 		}
-		g.setColor(p.oscuro ? p.superficieHover : p.superficie);
+		g.setColor(p.oscuro ? Tema.mezcla(p.superficieHover, p.bordeFuerte, 0.5) : p.superficie);
 		g.fill(new RoundRectangle2D.Double(x.get(), 4, ancho.get(), h - 8, 9, 9));
 		g.setFont(getFont());
 		FontMetrics fm = g.getFontMetrics();
@@ -186,7 +186,7 @@ public class Segmentado extends JComponent {
 			double[] pos = posicion(i);
 			boolean s = i == seleccion;
 			java.awt.Color c = s ? p.texto : (i == hoverIdx ? p.texto : p.textoSec);
-			int tw = fm.stringWidth(opciones[i]);
+			double tw = Rotulo.ancho(opciones[i], getFont());
 			boolean conIcono = iconos != null && i < iconos.length && iconos[i] != null;
 			double total = tw + (conIcono ? 22 : 0);
 			double tx = pos[0] + (pos[1] - total) / 2;
@@ -194,8 +194,7 @@ public class Segmentado extends JComponent {
 				Iconos.pintar(g, iconos[i], tx, (h - 16) / 2, 16, s ? p.acento : c);
 				tx += 22;
 			}
-			g.setColor(c);
-			g.drawString(opciones[i], (float) tx, (float) ((h - fm.getHeight()) / 2 + fm.getAscent()));
+			Rotulo.pintar(g, opciones[i], tx, (h - fm.getHeight()) / 2 + fm.getAscent(), 1000, getFont(), c);
 		}
 		g.dispose();
 	}

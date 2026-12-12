@@ -9,7 +9,6 @@ import java.awt.Graphics2D;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.geom.Ellipse2D;
-import java.awt.geom.Line2D;
 import java.awt.geom.RoundRectangle2D;
 import java.util.ArrayList;
 import java.util.List;
@@ -30,35 +29,38 @@ public class BarraSuperior extends JPanel {
 
 	private final Boton atras = Boton.icono("atras", "Volver (Alt+←)");
 	private final JPanel migas = UI.fila(8);
+	private final Buscador buscador = new Buscador();
+	private final JPanel izq = UI.fila(10), der = UI.fila(12);
 	private final Reloj reloj = new Reloj();
 	private final Campana campana = new Campana();
 
 	public BarraSuperior() {
 		super(new BorderLayout());
 		setOpaque(false);
-		setBorder(new EmptyBorder(12, 22, 12, 24));
+		setBorder(new EmptyBorder(16, 36, 4, 30));
 		atras.alClic(() -> Ctx.nav.atras());
-		JPanel izq = UI.fila(10, atras, migas);
 		add(izq, BorderLayout.WEST);
-		JPanel der = UI.fila(12, new Buscador(), reloj, campana);
 		add(der, BorderLayout.EAST);
 	}
 
 	@Override
 	public Dimension getPreferredSize() {
-		return new Dimension(600, 64);
-	}
-
-	@Override
-	protected void paintComponent(Graphics g0) {
-		Graphics2D g = Tema.g2(g0);
-		g.setColor(Tema.p().borde);
-		g.draw(new Line2D.Double(0, getHeight() - 0.5, getWidth(), getHeight() - 0.5));
-		g.dispose();
+		return new Dimension(600, 62);
 	}
 
 	public void actualizar() {
-		atras.setVisible(Ctx.nav.puedeVolver());
+		// en una sección manda el buscador; dentro de una ficha, el camino de vuelta
+		izq.removeAll();
+		der.removeAll();
+		if (Ctx.nav.puedeVolver()) {
+			izq.add(atras);
+			izq.add(migas);
+			der.add(buscador);
+		} else {
+			izq.add(buscador);
+		}
+		der.add(reloj);
+		der.add(campana);
 		migas.removeAll();
 		List<Vista> todas = Ctx.nav.migas();
 		List<Object> vs = new ArrayList<>();
@@ -132,7 +134,7 @@ public class BarraSuperior extends JPanel {
 
 		@Override
 		public Dimension getPreferredSize() {
-			return new Dimension(270, 38);
+			return new Dimension(Ctx.nav != null && Ctx.nav.puedeVolver() ? 210 : 360, 40);
 		}
 
 		@Override
@@ -140,24 +142,20 @@ public class BarraSuperior extends JPanel {
 			Graphics2D g = Tema.g2(g0);
 			Tema.Paleta p = Tema.p();
 			double w = getWidth(), h = getHeight();
-			RoundRectangle2D.Double f = new RoundRectangle2D.Double(0.5, 0.5, w - 1, h - 1, 11, 11);
-			g.setColor(Tema.mezcla(p.superficie, p.superficieHover, hover.get()));
+			RoundRectangle2D.Double f = new RoundRectangle2D.Double(0.5, 0.5, w - 1, h - 1, 12, 12);
+			g.setColor(Tema.alfa(p.texto, (int) ((p.oscuro ? 20 : 14) + 10 * hover.get())));
 			g.fill(f);
-			g.setColor(Tema.mezcla(p.borde, p.bordeFuerte, hover.get()));
-			g.draw(f);
 			Iconos.pintar(g, "buscar", 12, (h - 17) / 2, 17, p.textoTer);
 			g.setFont(Tema.f(13.3f));
 			g.setColor(p.textoTer);
 			FontMetrics fm = g.getFontMetrics();
-			g.drawString("Buscar…", 38, (float) ((h - fm.getHeight()) / 2 + fm.getAscent()));
+			g.drawString(w > 300 ? "Matrícula, cliente, cita, factura…" : "Buscar…", 38, (float) ((h - fm.getHeight()) / 2 + fm.getAscent()));
 			g.setFont(Tema.fs(11f));
 			fm = g.getFontMetrics();
-			String k = "Ctrl K";
+			String k = "Ctrl+K";
 			int kw = fm.stringWidth(k) + 12;
 			double kx = w - kw - 8;
-			g.setColor(p.oscuro ? p.superficieHover : Tema.mezcla(p.fondo, p.borde, 0.4));
-			g.fill(new RoundRectangle2D.Double(kx, (h - 22) / 2, kw, 22, 7, 7));
-			g.setColor(p.textoSec);
+			g.setColor(p.textoTer);
 			g.drawString(k, (float) (kx + 6), (float) ((h - fm.getHeight()) / 2 + fm.getAscent()));
 			g.dispose();
 		}
@@ -214,9 +212,9 @@ public class BarraSuperior extends JPanel {
 
 		@Override
 		public Dimension getPreferredSize() {
-			FontMetrics fm = getFontMetrics(Tema.fs(13.4f));
+			FontMetrics fm = getFontMetrics(Tema.titular(16f));
 			int w = Math.max(fm.stringWidth(actual == null ? "sáb 12 dic" : actual), 96);
-			return new Dimension(w + 74, 42);
+			return new Dimension(w + 52, 42);
 		}
 
 		@Override
@@ -226,26 +224,24 @@ public class BarraSuperior extends JPanel {
 			double w = getWidth(), h = getHeight();
 			g.setColor(Tema.alfa(p.texto, (int) (hover.get() * (p.oscuro ? 16 : 10))));
 			g.fill(new RoundRectangle2D.Double(0, 0, w, h, 12, 12));
-			g.setColor(p.acentoSuave);
-			g.fill(new RoundRectangle2D.Double(4, 4, 34, 34, 10, 10));
-			Iconos.pintar(g, "agenda", 12, 12, 18, p.acento);
-			g.setClip(44, 0, (int) w - 60, (int) h);
-			g.setFont(Tema.fs(13.4f));
+			java.awt.Shape previo = g.getClip();
+			g.clipRect(8, 0, (int) w - 30, (int) h);
+			g.setFont(Tema.titular(16f));
 			FontMetrics fm = g.getFontMetrics();
 			int base = 19;
 			if (transicion < 1 && anterior != null) {
 				g.setColor(Tema.alfa(p.texto, (int) (255 * (1 - transicion))));
-				g.drawString(anterior, 46, (float) (base - 14 * transicion));
+				g.drawString(anterior, 14, (float) (base - 14 * transicion));
 				g.setColor(Tema.alfa(p.texto, (int) (255 * transicion)));
-				g.drawString(actual, 46, (float) (base + 14 * (1 - transicion)));
+				g.drawString(actual, 14, (float) (base + 14 * (1 - transicion)));
 			} else {
 				g.setColor(p.texto);
-				g.drawString(actual == null ? "" : actual, 46, base);
+				g.drawString(actual == null ? "" : actual, 14, base);
 			}
-			g.setFont(Tema.f(11.5f));
+			g.setFont(Tema.f(12f));
 			g.setColor(p.textoTer);
-			g.drawString(sub == null ? "" : sub, 46, 34);
-			g.setClip(null);
+			g.drawString(sub == null ? "" : sub, 14, 35);
+			g.setClip(previo);
 			Iconos.pintar(g, "chevronAbajo", w - 20, (h - 13) / 2, 13, p.textoTer);
 			g.dispose();
 			if (fm == null) {

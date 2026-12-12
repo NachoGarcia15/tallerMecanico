@@ -12,8 +12,8 @@ import javax.swing.JLabel;
 public class Etiqueta extends JLabel {
 
 	public enum Estilo {
-		PAGINA(26f, true), TITULO(17f, true), SUBTITULO(14.5f, true), CUERPO(13.5f, false), DESTACADO(13.5f, true),
-		SEC(13f, false), PEQUENA(12f, false), MAYUS(11f, true), NUMERO(28f, true), GRANDE(20f, true);
+		PAGINA(30f, true), TITULO(18f, true), SUBTITULO(14.5f, true), CUERPO(13.5f, false), DESTACADO(13.5f, true),
+		SEC(13f, false), PEQUENA(12f, false), MAYUS(12.4f, false), NUMERO(34f, true), GRANDE(20f, true);
 
 		final float size;
 		final boolean semi;
@@ -28,12 +28,11 @@ public class Etiqueta extends JLabel {
 	private Supplier<Color> color;
 
 	public Etiqueta(String texto, Estilo estilo) {
-		super(estilo == Estilo.MAYUS && texto != null ? texto.toUpperCase() : texto);
+		super(texto);
 		this.estilo = estilo;
-		setFont(estilo.semi ? Tema.fs(estilo.size) : Tema.f(estilo.size));
-		if (estilo == Estilo.MAYUS) {
-			setFont(getFont().deriveFont(java.util.Map.of(java.awt.font.TextAttribute.TRACKING, 0.06)));
-		}
+		boolean rotulo = estilo == Estilo.PAGINA || estilo == Estilo.TITULO || estilo == Estilo.NUMERO
+				|| estilo == Estilo.GRANDE;
+		setFont(rotulo ? Tema.titular(estilo.size) : estilo.semi ? Tema.fs(estilo.size) : Tema.f(estilo.size));
 	}
 
 	public static Etiqueta de(String texto, Estilo estilo) {
@@ -61,6 +60,13 @@ public class Etiqueta extends JLabel {
 	@Override
 	public java.awt.Dimension getPreferredSize() {
 		java.awt.Dimension d = super.getPreferredSize();
+		if (isPreferredSizeSet()) {
+			return d;
+		}
+		if (getIcon() == null && Rotulo.compuesto(getText())) {
+			return new java.awt.Dimension((int) Math.ceil(Rotulo.ancho(getText(), getFont())) + 3,
+					Math.max(d.height, (int) Math.ceil(getFont().getSize2D() * 1.75)));
+		}
 		return new java.awt.Dimension(d.width + 3, d.height);
 	}
 
@@ -83,6 +89,14 @@ public class Etiqueta extends JLabel {
 	@Override
 	protected void paintComponent(Graphics g) {
 		Tema.hints((java.awt.Graphics2D) g);
+		if (getIcon() == null && Rotulo.compuesto(getText())) {
+			java.awt.Graphics2D g2 = Tema.g2(g);
+			java.awt.FontMetrics fm = g2.getFontMetrics(getFont());
+			Rotulo.pintar(g2, getText(), 0, (getHeight() - fm.getHeight()) / 2.0 + fm.getAscent(), getWidth(), getFont(),
+					getForeground());
+			g2.dispose();
+			return;
+		}
 		super.paintComponent(g);
 	}
 }

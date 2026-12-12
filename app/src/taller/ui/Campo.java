@@ -123,7 +123,7 @@ public class Campo extends JTextField {
 	@Override
 	public Dimension getPreferredSize() {
 		Dimension d = super.getPreferredSize();
-		return new Dimension(Math.max(d.width, 80), 38);
+		return new Dimension(Math.max(d.width, 80), 40);
 	}
 
 	@Override
@@ -157,15 +157,15 @@ public class Campo extends JTextField {
 		Tema.Paleta p = Tema.p();
 		double f = foco.get();
 		double w = getWidth(), h = getHeight();
-		RoundRectangle2D.Double forma = new RoundRectangle2D.Double(0.5, 0.5, w - 1, h - 1, 10, 10);
-		g.setColor(isEnabled() ? p.superficie : p.superficieAlt);
+		RoundRectangle2D.Double forma = new RoundRectangle2D.Double(0.5, 0.5, w - 1, h - 1, 12, 12);
+		g.setColor(!isEnabled() ? p.superficieAlt : p.oscuro ? Tema.mezcla(p.superficie, p.fondo, 0.45) : p.superficie);
 		g.fill(forma);
 		if (f > 0.01 && !error) {
 			g.setColor(Tema.alfa(p.acento, (int) (45 * f)));
 			g.setStroke(new BasicStroke(3.5f));
-			g.draw(new RoundRectangle2D.Double(0.5, 0.5, w - 1, h - 1, 10, 10));
+			g.draw(new RoundRectangle2D.Double(0.5, 0.5, w - 1, h - 1, 12, 12));
 		}
-		Color borde = error ? p.peligro : Tema.mezcla(p.borde, p.acento, f);
+		Color borde = error ? p.peligro : Tema.mezcla(p.bordeFuerte, p.acento, f);
 		g.setColor(borde);
 		g.setStroke(new BasicStroke(1f));
 		g.draw(forma);

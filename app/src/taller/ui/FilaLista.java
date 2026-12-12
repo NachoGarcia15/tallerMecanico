@@ -31,22 +31,14 @@ public class FilaLista extends JPanel {
 		JComponent izq = new JComponent() {
 			@Override
 			public Dimension getPreferredSize() {
-				return new Dimension(36, 36);
+				return new Dimension(anchoMarca(marca), 36);
 			}
 
 			@Override
 			protected void paintComponent(Graphics g0) {
 				Graphics2D g = Tema.g2(g0);
 				double y = (getHeight() - 36) / 2.0;
-				if (marca != null && marca.startsWith("#")) {
-					String[] partes = marca.substring(1).split(":");
-					Tema.Tono t = Tema.Tono.valueOf(partes[0]);
-					g.setColor(t.suave());
-					g.fill(new RoundRectangle2D.Double(0, y, 36, 36, 12, 12));
-					Iconos.pintar(g, partes[1], 9, y + 9, 18, t.fuerte());
-				} else {
-					Tabla.pintarAvatar(g, marca, 0, y, 36);
-				}
+				pintarMarca(g, marca, 0, y);
 				g.dispose();
 			}
 		};
@@ -56,7 +48,7 @@ public class FilaLista extends JPanel {
 		JComponent textos = new JComponent() {
 			@Override
 			public Dimension getPreferredSize() {
-				return new Dimension(100, subtitulo == null ? 22 : 38);
+				return new Dimension(100, subtitulo == null ? 24 : 42);
 			}
 
 			@Override
@@ -68,12 +60,12 @@ public class FilaLista extends JPanel {
 				FontMetrics fm = g.getFontMetrics();
 				int y = subtitulo == null ? (getHeight() - fm.getHeight()) / 2 + fm.getAscent()
 						: getHeight() / 2 - 3;
-				g.drawString(Tabla.recortar(titulo, fm, getWidth()), 0, y);
+				Rotulo.pintar(g, titulo, 0, y, getWidth(), g.getFont(), p.texto);
 				if (subtitulo != null) {
 					g.setFont(Tema.f(12.3f));
 					g.setColor(p.textoSec);
 					fm = g.getFontMetrics();
-					g.drawString(Tabla.recortar(subtitulo, fm, getWidth()), 0, getHeight() / 2 + fm.getAscent() + 1);
+					Rotulo.pintar(g, subtitulo, 0, getHeight() / 2 + fm.getAscent() + 3, getWidth(), g.getFont(), p.textoSec);
 				}
 				g.dispose();
 			}
@@ -84,6 +76,45 @@ public class FilaLista extends JPanel {
 			d.add(derecha);
 			add(d, BorderLayout.EAST);
 		}
+	}
+
+	/**
+	 * Marca de una fila: iniciales, "@icono", "#TONO:icono" o una fecha "=13|dom". Los vehículos salen de perfil; solo
+	 * los avisos llevan color.
+	 */
+	static int anchoMarca(String marca) {
+		if (marca == null) {
+			return 0;
+		}
+		String ic = marca.startsWith("@") ? marca.substring(1)
+				: marca.startsWith("#") ? marca.substring(marca.indexOf(':') + 1) : null;
+		return ic == null ? 36 : Silueta.deIcono(ic) != null ? 50 : 24;
+	}
+
+	static void pintarMarca(Graphics2D g, String marca, double x, double y) {
+		Tema.Paleta p = Tema.p();
+		if (marca.startsWith("=")) {
+			String[] d = marca.substring(1).split("\\|");
+			g.setFont(Tema.titular(21f));
+			g.setColor(p.texto);
+			g.drawString(d[0], (float) x, (float) (y + 18));
+			g.setFont(Tema.f(12f));
+			g.setColor(p.textoTer);
+			g.drawString(d[1], (float) x, (float) (y + 34));
+			return;
+		}
+		if (marca.startsWith("@") || marca.startsWith("#")) {
+			Tema.Tono t = marca.startsWith("#") ? Tema.Tono.valueOf(marca.substring(1, marca.indexOf(':'))) : Tema.Tono.NEUTRO;
+			String ic = marca.substring(marca.startsWith("#") ? marca.indexOf(':') + 1 : 1);
+			boolean alerta = t == Tema.Tono.AVISO || t == Tema.Tono.PELIGRO;
+			if (Silueta.deIcono(ic) != null) {
+				Silueta.enCaja(g, Silueta.deIcono(ic), x, y + 6, 44, 24, alerta ? t.fuerte() : p.texto);
+			} else {
+				Iconos.pintar(g, ic, x, y + 8, 20, alerta ? t.fuerte() : p.textoSec);
+			}
+			return;
+		}
+		Tabla.pintarAvatar(g, marca, x, y + 1, 34);
 	}
 
 	public FilaLista alClic(Runnable r) {
@@ -131,7 +162,7 @@ public class FilaLista extends JPanel {
 				FontMetrics a = getFontMetrics(Tema.fs(13.4f));
 				FontMetrics b = getFontMetrics(Tema.f(12f));
 				int w = Math.max(a.stringWidth(principal), secundario == null ? 0 : b.stringWidth(secundario));
-				return new Dimension(w + 2, secundario == null ? 22 : 38);
+				return new Dimension(w + 2, secundario == null ? 24 : 42);
 			}
 
 			@Override

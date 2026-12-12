@@ -19,7 +19,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Logotipo de Rodaje: la silueta de un coupé en marcha sobre una baldosa azul noche. Toda la geometría se define
+ * Logotipo de Rodaje: la silueta de un coupé en marcha sobre una baldosa verde de competición. Toda la geometría se define
  * una vez (en un cuadrado de 100 unidades) y se usa en la ventana, el icono, la animación de entrada y la factura.
  */
 public final class Logo {
@@ -27,15 +27,15 @@ public final class Logo {
 	public static final String NOMBRE = "Rodaje";
 	public static final String LEMA = "Gestión de taller";
 
-	public static final Color NOCHE = new Color(0x0E1730);
-	public static final Color MARINO = new Color(0x1F3470);
-	public static final Color BALDOSA = new Color(0x16244A);
-	public static final Color HIELO = new Color(0xF3F6FC);
-	public static final Color ACERO = new Color(0xBFCBE3);
-	public static final Color CRISTAL = new Color(0x2B427F);
-	public static final Color INDIGO = new Color(0x5B7BFF);
-	public static final Color CIAN = new Color(0x66C7FF);
-	public static final Color NEUMATICO = new Color(0x0A1122);
+	public static final Color NOCHE = new Color(0x0F2A21);
+	public static final Color MARINO = new Color(0x245B47);
+	public static final Color BALDOSA = new Color(0x17573F);
+	public static final Color HIELO = new Color(0xF4F6F4);
+	public static final Color ACERO = new Color(0xC2CBC6);
+	public static final Color CRISTAL = new Color(0x33473F);
+	public static final Color INDIGO = new Color(0x4E8A70);
+	public static final Color CIAN = new Color(0xCFE6DA);
+	public static final Color NEUMATICO = new Color(0x111815);
 
 	private Logo() {
 	}
@@ -157,7 +157,7 @@ public final class Logo {
 		g.dispose();
 	}
 
-	/** Baldosa azul noche con un brillo diagonal y un filo de luz. */
+	/** Baldosa verde con un brillo diagonal y un filo de luz. */
 	public static void baldosa(Graphics2D g0, Piezas p, double x, double y, double size) {
 		Graphics2D g = (Graphics2D) g0.create();
 		g.setPaint(new GradientPaint((float) x, (float) y, MARINO, (float) (x + size), (float) (y + size), NOCHE));
@@ -170,7 +170,7 @@ public final class Logo {
 		Rectangle2D cb = p.cuerpo().getBounds2D();
 		float rad = (float) (size * 0.48);
 		g.setPaint(new java.awt.RadialGradientPaint((float) cb.getCenterX(), (float) (cb.getCenterY() + size * 0.04), rad,
-				new float[] { 0f, 1f }, new Color[] { new Color(102, 150, 255, 60), new Color(102, 150, 255, 0) }));
+				new float[] { 0f, 1f }, new Color[] { new Color(190, 225, 208, 46), new Color(190, 225, 208, 0) }));
 		g.fill(p.baldosa());
 		if (size >= 24) {
 			g.setColor(new Color(255, 255, 255, 30));
@@ -196,8 +196,8 @@ public final class Logo {
 		g.setPaint(new GradientPaint(0, (float) b.getMinY(), HIELO, 0, (float) b.getMaxY(), ACERO));
 		g.fill(p.cuerpo());
 		Rectangle2D v = p.ventanas().getBounds2D();
-		g.setPaint(new GradientPaint((float) v.getMinX(), (float) v.getMinY(), new Color(0x4467CC), (float) v.getMaxX(),
-				(float) v.getMaxY(), new Color(0x172650)));
+		g.setPaint(new GradientPaint((float) v.getMinX(), (float) v.getMinY(), new Color(0x5C7C6F), (float) v.getMaxX(),
+				(float) v.getMaxY(), new Color(0x1B2A24)));
 		g.fill(p.ventanas());
 		Graphics2D gv = (Graphics2D) g.create();
 		gv.clip(p.ventanas());
@@ -271,9 +271,9 @@ public final class Logo {
 		Piezas p = piezas(x, y, size);
 		List<Figura> r = new ArrayList<>();
 		r.add(new Figura(p.baldosa(), BALDOSA));
-		r.add(new Figura(p.carretera(), new Color(0x4F8FE0)));
+		r.add(new Figura(p.carretera(), new Color(0x8DB3A1)));
 		for (Shape s : p.estelas()) {
-			r.add(new Figura(s, new Color(0x3E6FB8)));
+			r.add(new Figura(s, new Color(0x6E9785)));
 		}
 		r.add(new Figura(p.cuerpo(), HIELO));
 		r.add(new Figura(p.ventanas(), CRISTAL));

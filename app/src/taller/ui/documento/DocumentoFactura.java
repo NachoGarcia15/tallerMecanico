@@ -19,23 +19,23 @@ import tallermecanico.Vehiculo;
 public final class DocumentoFactura {
 
 	// identidad: azul noche e índigo sobre grises fríos
-	private static final Color NOCHE = new Color(0x16244A);
-	private static final Color INDIGO = new Color(0x3157D5);
-	private static final Color TINTA = new Color(0x101828);
-	private static final Color GRIS = new Color(0x475467);
-	private static final Color GRIS_CLARO = new Color(0x8A94A6);
-	private static final Color LINEA = new Color(0xE3E7ED);
-	private static final Color PANEL = new Color(0xF4F6FA);
-	private static final Color CEBRA = new Color(0xF9FAFC);
+	private static final Color NOCHE = new Color(0x14342A);
+	private static final Color INDIGO = new Color(0x17573F);
+	private static final Color TINTA = new Color(0x17201D);
+	private static final Color GRIS = new Color(0x4A5651);
+	private static final Color GRIS_CLARO = new Color(0x67736D);
+	private static final Color LINEA = new Color(0xE0E4E1);
+	private static final Color PANEL = new Color(0xF1F3F1);
+	private static final Color CEBRA = new Color(0xF8F9F8);
 	private static final Color BLANCO = Color.WHITE;
-	private static final Color BLANCO_AZUL = new Color(0xC9D4F2);
+	private static final Color BLANCO_AZUL = new Color(0xC9DBD2);
 	private static final Color VERDE = new Color(0x12704C);
 	private static final Color VERDE_SUAVE = new Color(0xE0F3EA);
 	private static final Color AMBAR = new Color(0x8F5E05);
 	private static final Color AMBAR_SUAVE = new Color(0xFCF1D6);
 	private static final Color ROJO = new Color(0xB42318);
 	private static final Color ROJO_SUAVE = new Color(0xFDE6E4);
-	private static final Color AZUL_SUAVE = new Color(0xE7ECFB);
+	private static final Color AZUL_SUAVE = new Color(0xE1ECE6);
 
 	/** Datos del taller que emite la factura. */
 	private static final String EMISOR = Logo.NOMBRE + " · Taller mecánico";
@@ -264,7 +264,6 @@ public final class DocumentoFactura {
 
 	private static void tarjeta(Lienzo l, double x, double y, double w, double h, String titulo) {
 		l.rectRedondeado(x, y, w, h, 6, PANEL);
-		l.rectRedondeado(x, y + 12, 3, h - 24, 1.5, INDIGO);
 		etiqueta(l, titulo, x + 18, y + 18);
 	}
 
