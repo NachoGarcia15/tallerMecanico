@@ -65,6 +65,30 @@ public class Cita {
 		return this.estado;
 	}
 
+	// Consultas de estado comunes: el resto de clases preguntan por el estado
+	// de la cita a través de estos métodos, sin depender de cómo se representa
+
+	// Una cita activa es la que está programada o en curso
+	public boolean esActiva() {
+		return estaProgramada() || estaEnCurso();
+	}
+
+	public boolean estaProgramada() {
+		return this.estado == EstadoCita.programada;
+	}
+
+	public boolean estaEnCurso() {
+		return this.estado == EstadoCita.enCurso;
+	}
+
+	public boolean estaCancelada() {
+		return this.estado == EstadoCita.cancelada;
+	}
+
+	public boolean estaCompletada() {
+		return this.estado == EstadoCita.completada;
+	}
+
 	public Vehiculo getVehiculo() {
 		return this.vehiculo;
 	}
