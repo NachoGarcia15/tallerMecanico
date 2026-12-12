@@ -191,17 +191,17 @@ public class Cita {
 
 	// factura.isDefined() implies estado = completada
 	private boolean facturaSoloEnCitaCompletada() {
-		return this.factura == null || this.getEstado() == EstadoCita.completada;
+		return this.factura == null || this.estaCompletada();
 	}
 
 	// estado = cancelada implies intervenciones->forAll(estado = pendiente)
 	private boolean citaCanceladaIntervencionesPendientes() {
-		return this.getEstado() != EstadoCita.cancelada || todasIntervencionesEn(EstadoIntervencion.pendiente);
+		return !this.estaCancelada() || todasIntervencionesEn(EstadoIntervencion.pendiente);
 	}
 
 	// estado = completada implies intervenciones->forAll(estado = finalizada)
 	private boolean citaCompletadaIntervencionesFinalizadas() {
-		return this.getEstado() != EstadoCita.completada || todasIntervencionesEn(EstadoIntervencion.finalizada);
+		return !this.estaCompletada() || todasIntervencionesEn(EstadoIntervencion.finalizada);
 	}
 
 	// cada mecánico de la cita tiene <= 1 intervención enCurso

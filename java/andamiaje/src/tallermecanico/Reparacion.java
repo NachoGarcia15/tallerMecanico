@@ -91,7 +91,7 @@ public class Reparacion extends Intervencion {
 		// Precondición stockSuficienteParaIniciar
 		assert getEstado() == EstadoIntervencion.pendiente
 				: "Pre stockSuficienteParaIniciar: estado debe ser pendiente";
-		assert getCita().getEstado() == EstadoCita.enCurso
+		assert getCita().estaEnCurso()
 				: "Pre stockSuficienteParaIniciar: cita.estado debe ser enCurso";
 		assert getMecanicos().hasMoreElements()
 				: "Pre stockSuficienteParaIniciar: debe haber al menos un mecánico asignado";

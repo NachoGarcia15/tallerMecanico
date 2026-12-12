@@ -91,7 +91,7 @@ public abstract class Intervencion {
 		this.estado = EstadoIntervencion.enCurso;
 
 		//(17) IntervencionEnCursoSoloSiCitaEnCurso
-		assert this.cita.getEstado() == EstadoCita.enCurso
+		assert this.cita.estaEnCurso()
 				: "(17) Una intervención en curso exige que su cita esté en curso";
 
 		//(18) MecanicoObligatorioSiNoPendiente
@@ -111,8 +111,8 @@ public abstract class Intervencion {
 
 				Cita c1 = this.cita;
 				Cita c2 = otraInt.getCita();
-				boolean c1Activa = (c1.getEstado() == EstadoCita.programada || c1.getEstado() == EstadoCita.enCurso);
-				boolean c2Activa = (c2.getEstado() == EstadoCita.programada || c2.getEstado() == EstadoCita.enCurso);
+				boolean c1Activa = c1.esActiva();
+				boolean c2Activa = c2.esActiva();
 
 				if (c1 != c2 && c1Activa && c2Activa) {
 					boolean solapan = c1.getInicio() < c2.getFinEstimado() && c2.getInicio() < c1.getFinEstimado();

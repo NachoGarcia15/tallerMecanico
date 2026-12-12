@@ -95,7 +95,7 @@ public class Repuesto {
 			Reparacion rep = d.getReparacion();
 			if (rep != null && rep.getEstado() == EstadoIntervencion.pendiente) {
 				Cita cita = rep.getCita();
-				if (cita != null && cita.getEstado() != EstadoCita.cancelada) {
+				if (cita != null && !cita.estaCancelada()) {
 					total += d.getCantidad();
 				}
 			}
