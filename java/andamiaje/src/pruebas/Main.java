@@ -86,8 +86,8 @@ public class Main {
         System.out.println("new Revision(revisionITV) -> " + revisionITV.getEstado());
 
         // 2. Comprobación del estado inicial
-        assert cita1.getEstado() == EstadoCita.programada : "cita1 debe estar programada";
-        assert cita2.getEstado() == EstadoCita.programada : "cita2 debe estar programada";
+        assert cita1.estaProgramada() : "cita1 debe estar programada";
+        assert cita2.estaProgramada() : "cita2 debe estar programada";
         assert repBateria.getEstado() == EstadoIntervencion.pendiente : "repBateria debe estar pendiente";
         assert revisionITV.getEstado() == EstadoIntervencion.pendiente : "revisionITV debe estar pendiente";
         assert bateriaCoche.getStock() == 5 : "El stock inicial de bateriaCoche debe ser 5";
@@ -99,7 +99,7 @@ public class Main {
         avanzarHasta(reloj, 2);
         cita1.iniciar();
         System.out.println("cita1.iniciar() -> " + cita1.getEstado());
-        assert cita1.getEstado() == EstadoCita.enCurso : "cita1 debe estar enCurso";
+        assert cita1.estaEnCurso() : "cita1 debe estar enCurso";
 
         // 3.2 Reparacion::iniciar() y finalizar()
         repBateria.iniciar();
@@ -120,23 +120,23 @@ public class Main {
         // 3.3 Cita::completar()
         cita1.completar();
         System.out.println("cita1.completar() -> " + cita1.getEstado());
-        assert cita1.getEstado() == EstadoCita.completada : "cita1 debe estar completada";
+        assert cita1.estaCompletada() : "cita1 debe estar completada";
 
         // 3.4 Cita::cancelar()
         cita2.cancelar();
         System.out.println("cita2.cancelar() -> " + cita2.getEstado()
                 + ", revisionITV = " + revisionITV.getEstado());
-        assert cita2.getEstado() == EstadoCita.cancelada : "cita2 debe estar cancelada";
+        assert cita2.estaCancelada() : "cita2 debe estar cancelada";
         assert revisionITV.getEstado() == EstadoIntervencion.pendiente : "revisionITV debe seguir pendiente";
 
         // 3.5 Cita::reprogramar()
         cita2.reprogramar();
         System.out.println("cita2.reprogramar() -> " + cita2.getEstado());
-        assert cita2.getEstado() == EstadoCita.programada : "cita2 debe estar programada";
+        assert cita2.estaProgramada() : "cita2 debe estar programada";
 
         // 4. Estado final
-        assert cita1.getEstado() == EstadoCita.completada : "cita1 debe acabar completada";
-        assert cita2.getEstado() == EstadoCita.programada : "cita2 debe acabar programada";
+        assert cita1.estaCompletada() : "cita1 debe acabar completada";
+        assert cita2.estaProgramada() : "cita2 debe acabar programada";
         assert repBateria.getEstado() == EstadoIntervencion.finalizada : "repBateria debe acabar finalizada";
         assert revisionITV.getEstado() == EstadoIntervencion.pendiente : "revisionITV debe acabar pendiente";
         assert bateriaCoche.getStock() == 4 : "El stock final de bateriaCoche debe ser 4";

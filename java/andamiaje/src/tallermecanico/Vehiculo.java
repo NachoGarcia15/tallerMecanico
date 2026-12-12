@@ -108,7 +108,7 @@ public class Vehiculo {
 	public boolean tieneSolapamientos() {
 		for (Cita c1 : this.citas) {
 			for (Cita c2 : this.citas) {
-				if (c1 != c2 && esActiva(c1) && esActiva(c2)
+				if (c1 != c2 && c1.esActiva() && c2.esActiva()
 						&& c1.getInicio() < c2.getFinEstimado() && c2.getInicio() < c1.getFinEstimado()) {
 					return true;
 				}
@@ -120,16 +120,11 @@ public class Vehiculo {
 	public boolean tieneVariasCitasEnCurso() {
 		int enCurso = 0;
 		for (Cita c : this.citas) {
-			if (c.getEstado() == EstadoCita.enCurso) {
+			if (c.estaEnCurso()) {
 				enCurso++;
 			}
 		}
 		return enCurso > 1;
-	}
-
-	// Una cita activa es la que está programada o en curso
-	private boolean esActiva(Cita cita) {
-		return cita.getEstado() == EstadoCita.programada || cita.getEstado() == EstadoCita.enCurso;
 	}
 	// //// FIN DE BLOQUE DE CÓDIGO DE IA MODIFICADO ////
 }

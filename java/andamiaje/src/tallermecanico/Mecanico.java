@@ -102,7 +102,7 @@ public class Mecanico extends Empleado {
 			Intervencion i = im.getIntervencion();
 			if (i != null && i.getCita() != null) {
 				Cita c = i.getCita();
-				if ((c.getEstado() == EstadoCita.programada || c.getEstado() == EstadoCita.enCurso) && !citasActivas.contains(c)) {
+				if (c.esActiva() && !citasActivas.contains(c)) {
 					citasActivas.add(c);
 				}
 			}

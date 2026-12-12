@@ -76,7 +76,7 @@ public class ZonaTrabajo {
 	protected boolean noSuperarCapacidadZona() {
 		List<Cita> activas = new ArrayList<>();
 		for(Cita c : this.citas) { //Vemos que citas hay activas
-			if (c.getEstado() == EstadoCita.programada || c.getEstado() == EstadoCita.enCurso) {
+			if (c.esActiva()) {
 				activas.add(c);
 			}
 		}
