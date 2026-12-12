@@ -35,7 +35,7 @@ public class Cita {
 		this.inicio = inicio;
 		this.finEstimado = finEstimado;
 		this.motivo = motivo;
-		this.estado = EstadoCita.programada;
+		this.estado = new Programada();
 		this.vehiculo = vehiculo;
 		this.zona = zona;
 		//(13) ZonaCompatibleConVehiculo
@@ -66,27 +66,27 @@ public class Cita {
 	}
 
 	// Consultas de estado comunes: el resto de clases preguntan por el estado
-	// de la cita a través de estos métodos, sin depender de cómo se representa
+	// de la cita a través de estos métodos, que delegan en el objeto estado
 
 	// Una cita activa es la que está programada o en curso
 	public boolean esActiva() {
-		return estaProgramada() || estaEnCurso();
+		return this.estado.esActiva();
 	}
 
 	public boolean estaProgramada() {
-		return this.estado == EstadoCita.programada;
+		return this.estado.estaProgramada();
 	}
 
 	public boolean estaEnCurso() {
-		return this.estado == EstadoCita.enCurso;
+		return this.estado.estaEnCurso();
 	}
 
 	public boolean estaCancelada() {
-		return this.estado == EstadoCita.cancelada;
+		return this.estado.estaCancelada();
 	}
 
 	public boolean estaCompletada() {
-		return this.estado == EstadoCita.completada;
+		return this.estado.estaCompletada();
 	}
 
 	public Vehiculo getVehiculo() {
@@ -113,6 +113,11 @@ public class Cita {
 		assert citaCompletadaIntervencionesFinalizadas() : "(16) una cita completada solo puede tener intervenciones finalizadas";
 	}
 
+	// Patrón State: lo usan los estados concretos para cambiar el estado de la cita
+	protected void cambiarEstado(EstadoCita nuevoEstado) {
+		this.estado = nuevoEstado;
+	}
+
 	protected void setFactura(Factura factura) {
 		//Multiplicidad FacturacionCita: factura [0..1]
 		assert this.factura == null : "Multiplicidad FacturacionCita: factura [0..1]";
@@ -121,48 +126,40 @@ public class Cita {
 		assert facturaSoloEnCitaCompletada() : "(14) solo se puede facturar una cita completada (estado actual: " + this.estado + ")";
 	}
 
-	// programada -> enCurso
+	// programada -> enCurso (la transición y sus pre/post las hace el estado)
 	public void iniciar() {
 		//Multiplicidad IntervencionesCita: intervenciones [1..*]
 		assert !this.intervenciones.isEmpty() : "Multiplicidad IntervencionesCita: intervenciones [1..*]";
-		assert puedeIniciarCita() : "Pre puedeIniciarCita: la cita debe estar programada, pero está " + this.estado;
-		this.estado = EstadoCita.enCurso;
-		assert citaAhoraEnCurso() : "Post citaAhoraEnCurso: la cita debe estar en curso, pero está " + this.estado;
+		this.estado.iniciar(this);
 		//(7) SinSolapamientoCitasVehiculo
 		assert !this.vehiculo.tieneSolapamientos() : "(7) El vehículo tiene citas activas que se solapan";
 		//(8) UnicaCitaEnCursoPorVehiculo
 		assert !this.vehiculo.tieneVariasCitasEnCurso() : "(8) El vehículo tiene más de una cita en curso";
 	}
 
-	// programada -> cancelada
+	// programada -> cancelada (la transición y sus pre/post las hace el estado)
 	public void cancelar() {
 		//Multiplicidad IntervencionesCita: intervenciones [1..*]
 		assert !this.intervenciones.isEmpty() : "Multiplicidad IntervencionesCita: intervenciones [1..*]";
-		assert puedeCancelarCita() : "Pre puedeCancelarCita: la cita debe estar programada, pero está " + this.estado;
-		this.estado = EstadoCita.cancelada;
-		assert citaAhoraCancelada() : "Post citaAhoraCancelada: la cita debe estar cancelada y todas sus intervenciones pendientes, pero está " + this.estado + " (y / o alguna intervencion no pendiente)";
+		this.estado.cancelar(this);
 		//(15) CitaCanceladaIntervencionesPendientes
 		assert citaCanceladaIntervencionesPendientes() : "(15) una cita cancelada solo puede tener intervenciones pendientes";
 	}
 
-	// enCurso -> completada
+	// enCurso -> completada (la transición y sus pre/post las hace el estado)
 	public void completar() {
 		//Multiplicidad IntervencionesCita: intervenciones [1..*]
 		assert !this.intervenciones.isEmpty() : "Multiplicidad IntervencionesCita: intervenciones [1..*]";
-		assert puedeCompletarCita() : "Pre puedeCompletarCita: la cita debe estar enCurso y todas sus intervenciones finalizadas, pero está " + this.estado + " (y / o alguna intervencion no finalizada)";
-		this.estado = EstadoCita.completada;
-		assert citaAhoraCompletada() : "Post citaAhoraCompletada: la cita debe estar completada, pero está " + this.estado;
+		this.estado.completar(this);
 		//(16) CitaCompletadaIntervencionesFinalizadas
 		assert citaCompletadaIntervencionesFinalizadas() : "(16) una cita completada solo puede tener intervenciones finalizadas";
 	}
 
-	// cancelada -> programada
+	// cancelada -> programada (la transición y sus pre/post las hace el estado)
 	public void reprogramar() {
 		//Multiplicidad IntervencionesCita: intervenciones [1..*]
 		assert !this.intervenciones.isEmpty() : "Multiplicidad IntervencionesCita: intervenciones [1..*]";
-		assert puedeReprogramarCita() : "Pre puedeReprogramarCita: la cita debe estar cancelada, pero está " + this.estado;
-		this.estado = EstadoCita.programada;
-		assert citaAhoraProgramada() : "Post citaAhoraProgramada: la cita debe estar programada, pero está " + this.estado;
+		this.estado.reprogramar(this);
 		//(7) SinSolapamientoCitasVehiculo
 		assert !this.vehiculo.tieneSolapamientos() : "(7) El vehículo tiene citas activas que se solapan";
 		//(8) UnicaCitaEnCursoPorVehiculo
@@ -247,55 +244,10 @@ public class Cita {
 	}
 
 
-	// PREs
-
-	private boolean puedeIniciarCita() {
-		return this.estado == EstadoCita.programada;
-	}
-
-	private boolean puedeCancelarCita() {
-		return this.estado == EstadoCita.programada;
-	}
-
-	private boolean puedeCompletarCita() {
-		if (this.estado != EstadoCita.enCurso) {
-			return false;
-		}
-
-		return todasIntervencionesEn(EstadoIntervencion.finalizada);
-	}
-
-	private boolean puedeReprogramarCita() {
-		return this.estado == EstadoCita.cancelada;
-	}
-
-
-	// POSTs
-
-	private  boolean citaAhoraEnCurso() {
-		return this.estado == EstadoCita.enCurso;
-	}
-
-	private  boolean citaAhoraCancelada() {
-		if (this.estado != EstadoCita.cancelada) {
-			return false;
-		}
-
-		return todasIntervencionesEn(EstadoIntervencion.pendiente);
-	}
-
-	private boolean citaAhoraCompletada() {
-		return this.estado == EstadoCita.completada;
-	}
-
-	private boolean citaAhoraProgramada() {
-		return this.estado == EstadoCita.programada;
-	}
-
-
 	// AUX
 
-	private boolean todasIntervencionesEn(EstadoIntervencion estado) {
+	// La usan también los estados concretos en sus pre/post
+	protected boolean todasIntervencionesEn(EstadoIntervencion estado) {
 		for (Intervencion i : this.intervenciones) {
 			if (i.getEstado() != estado) {
 				return false;
