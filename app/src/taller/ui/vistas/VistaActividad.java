@@ -1,10 +1,15 @@
 package taller.ui.vistas;
 
+import java.awt.BorderLayout;
+import java.awt.Dimension;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+
+import javax.swing.JPanel;
+import javax.swing.border.EmptyBorder;
 
 import taller.modelo.Entrada;
 import taller.modelo.Fechas;
@@ -102,13 +107,19 @@ public class VistaActividad extends Vista {
 			}
 			if (e.dia() != dia) {
 				dia = e.dia();
-				tar = new Tarjeta(new Disposicion.Pila(2));
-				tar.add(UI.fila(8, UI.expandir(Etiqueta.de(Fmt.capitalizar(Fechas.larga(dia)), Etiqueta.Estilo.SUBTITULO)),
-						Etiqueta.de("Día " + dia + " del taller", Etiqueta.Estilo.PEQUENA)));
-				cuerpo.add(tar);
+				tar = new Tarjeta(new Disposicion.Pila(0));
+				tar.padding(8, 14, 8, 14);
+				JPanel fecha = UI.pila(0, Etiqueta.de(Fmt.capitalizar(Fechas.corta(dia)), Etiqueta.Estilo.TITULO),
+						Etiqueta.de("Día " + dia + " del taller", Etiqueta.Estilo.SEC));
+				fecha.setBorder(new EmptyBorder(14, 0, 0, 0));
+				fecha.setPreferredSize(new Dimension(150, 60));
+				JPanel bloque = UI.panel(new BorderLayout());
+				bloque.add(fecha, BorderLayout.WEST);
+				bloque.add(tar, BorderLayout.CENTER);
+				cuerpo.add(bloque);
 			}
 			String hora = HORA.format(Instant.ofEpochMilli(e.instante()).atZone(ZoneId.systemDefault()));
-			tar.add(new FilaLista(icono(e.categoria()), e.descripcion(), "Registrado el " + hora, null));
+			tar.add(new FilaLista(icono(e.categoria()), e.descripcion(), null, Etiqueta.de(hora, Etiqueta.Estilo.PEQUENA)));
 		}
 		if (lista.size() > limite) {
 			Boton mas = Boton.secundario("Mostrar más", "chevronAbajo");

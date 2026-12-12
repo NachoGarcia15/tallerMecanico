@@ -41,13 +41,13 @@ public class VistaClientes extends Vista {
 				.col("Contacto", 0, Tabla.Tipo.DOBLE, c -> new String[] { c.getTelefono(),
 						c.getCorreoElectronico() == null || c.getCorreoElectronico().isEmpty() ? "Sin correo"
 								: c.getCorreoElectronico() })
-				.col("Vehículos", 0, Tabla.Tipo.DOBLE, c -> {
+				.col("Vehículos", 0, Tabla.Tipo.TEXTO, c -> {
 					List<Vehiculo> vs = t.vehiculosDe(c);
 					StringBuilder sb = new StringBuilder();
 					for (Vehiculo v : vs) {
-						sb.append(sb.length() > 0 ? ", " : "").append(v.getMatricula());
+						sb.append(sb.length() > 0 ? "  " : "").append(v.getMatricula());
 					}
-					return new String[] { Fmt.plural(vs.size(), "vehículo", "vehículos"), sb.toString() };
+					return sb.toString();
 				})
 				.col("Citas", 80, Tabla.Tipo.NUMERO, c -> Integer.toString(t.citasDe(c).size()))
 				.col("Pendiente", 120, Tabla.Tipo.MONEDA, t::pendienteDe)

@@ -84,7 +84,7 @@ public class FichaRepuesto extends Vista {
 		// suscripciones (Observer)
 		Tarjeta sus = new Tarjeta(new Disposicion.Pila(6));
 		sus.add(titulo("Jefes avisados", new Chip(Comun.chipStock(r))));
-		sus.add(Etiqueta.de("Cuando el stock baja del mínimo, el repuesto notifica a sus observadores.",
+		sus.add(Etiqueta.de("Reciben un aviso cuando el stock baja del mínimo.",
 				Etiqueta.Estilo.PEQUENA));
 		if (t.jefes().isEmpty()) {
 			sus.add(Etiqueta.de("No hay jefes de taller dados de alta.", Etiqueta.Estilo.SEC));

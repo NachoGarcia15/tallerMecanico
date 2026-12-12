@@ -76,7 +76,7 @@ public class Interruptor extends JComponent {
 		double x = 3 + (w - 6 - d) * t;
 		g.setColor(new java.awt.Color(0, 0, 0, 30));
 		g.fill(new Ellipse2D.Double(x, y0 + 4, d, d));
-		g.setColor(java.awt.Color.WHITE);
+		g.setColor(p.oscuro ? Tema.mezcla(java.awt.Color.WHITE, p.senalTexto, t) : java.awt.Color.WHITE);
 		g.fill(new Ellipse2D.Double(x, y0 + 3, d, d));
 		g.dispose();
 	}

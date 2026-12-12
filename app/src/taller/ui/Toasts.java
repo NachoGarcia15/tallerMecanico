@@ -70,13 +70,11 @@ public final class Toasts {
 				g.fill(f);
 				g.setColor(p.borde);
 				g.draw(f);
-				g.setColor(tono.suave());
-				g.fill(new RoundRectangle2D.Double(18, 18, 32, 32, 10, 10));
-				Iconos.pintar(g, icono, 25, 25, 18, tono.fuerte());
+				Iconos.pintar(g, icono, 21, 18, 20, tono.fuerte());
 				g.dispose();
 			}
 		};
-		t.setBorder(new EmptyBorder(17, 62, 19, 14));
+		t.setBorder(new EmptyBorder(17, 54, 19, 14));
 		JPanel textos = UI.pila(3);
 		textos.add(Etiqueta.de(titulo, Etiqueta.Estilo.DESTACADO));
 		if (mensaje != null && !mensaje.isEmpty()) {

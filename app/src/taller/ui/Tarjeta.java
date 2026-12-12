@@ -13,13 +13,13 @@ import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 import javax.swing.border.EmptyBorder;
 
-/** Superficie redondeada con borde fino; opcionalmente clicable con elevación al pasar el ratón. */
+/** Superficie lisa, sin borde ni sombra; opcionalmente clicable. */
 public class Tarjeta extends JPanel {
 
 	private Runnable alClic;
 	private final Anim.Valor hover = new Anim.Valor(this, 0);
 	private int radio = 16;
-	private boolean resaltada;
+	private boolean resaltada, plana;
 	private java.util.function.Supplier<java.awt.Color> fondo;
 
 	public Tarjeta(LayoutManager lm) {
@@ -89,38 +89,29 @@ public class Tarjeta extends JPanel {
 		return this;
 	}
 
+	/** Sin relleno propio: solo se marca al pasar el ratón (para agrupar varias dentro de otra). */
+	public Tarjeta plana() {
+		this.plana = true;
+		return this;
+	}
+
 	@Override
 	protected void paintComponent(Graphics g0) {
 		Graphics2D g = Tema.g2(g0);
 		Tema.Paleta p = Tema.p();
 		double h = hover.get();
-		double w = getWidth(), alto = getHeight();
-		double lift = h * 2;
-		if (!p.oscuro) {
-			for (int i = 3; i >= 1; i--) {
-				g.setColor(Tema.alfa(java.awt.Color.BLACK, (int) ((5 + 7 * h) / i)));
-				g.fill(new RoundRectangle2D.Double(0.5, 0.5 + i + lift * 0.5 - lift, w - 1, alto - 1 - i, radio, radio));
-			}
-		}
-		RoundRectangle2D.Double forma = new RoundRectangle2D.Double(0.5, 0.5 - lift, w - 1, alto - 1.5, radio, radio);
-		g.setColor(fondo != null ? fondo.get() : p.superficie);
-		g.fill(forma);
-		g.setStroke(new BasicStroke(1f));
-		g.setColor(resaltada ? Tema.alfa(p.acento, 150) : Tema.mezcla(p.borde, p.bordeFuerte, h));
-		g.draw(forma);
-		g.dispose();
-	}
-
-	@Override
-	protected void paintChildren(Graphics g) {
-		double lift = hover.get() * 2;
-		if (lift > 0.01) {
-			Graphics2D g2 = (Graphics2D) g.create();
-			g2.translate(0, -lift);
-			super.paintChildren(g2);
-			g2.dispose();
+		RoundRectangle2D.Double forma = new RoundRectangle2D.Double(0, 0, getWidth(), getHeight(), radio, radio);
+		if (plana) {
+			g.setColor(Tema.alfa(p.superficieHover, (int) (255 * h)));
 		} else {
-			super.paintChildren(g);
+			g.setColor(Tema.mezcla(fondo != null ? fondo.get() : p.superficie, p.superficieHover, h * 0.8));
 		}
+		g.fill(forma);
+		if (resaltada) {
+			g.setStroke(new BasicStroke(1.6f));
+			g.setColor(p.acento);
+			g.draw(new RoundRectangle2D.Double(0.8, 0.8, getWidth() - 1.6, getHeight() - 1.6, radio, radio));
+		}
+		g.dispose();
 	}
 }
