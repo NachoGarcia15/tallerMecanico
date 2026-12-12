@@ -14,15 +14,13 @@ public class Jefe extends Empleado implements ObservadorStock {
 		super(dni, nombre, apellidos, telefono, correoElectronico, antiguedad, salario);
 	}
 
-	// Bloque de código generado por IA
-
 	@Override
 	public void actualizar(Repuesto repuesto) {
 		if (repuesto == null) {
 			return;
 		}
 		String alerta = String.format(
-				"[ALERTA RF6 - Jefe %s %s] Repuesto bajo mínimos: %s (%s) -> stock=%d, mínimo=%d",
+				"[ALERTA - Jefe %s %s] Repuesto bajo mínimos: %s (%s) -> stock=%d, mínimo=%d",
 				getNombre(), getApellidos(), repuesto.getNombre(), repuesto.getCodigoReferencia(),
 				repuesto.getStock(), repuesto.getStockMinimo()
 		);
