@@ -149,7 +149,7 @@ public class Main {
         System.out.println("Escenario 1 completado.");
     }
 
-    // Observador (RF6): kit de embrague pasa bajo minimos y alerta al Jefe
+    // Observador: kit de embrague pasa bajo minimos y alerta al Jefe
     private static void escenarioObserverKitEmbrague() {
         System.out.println("\n=== Escenario Observer: kit de embrague bajo minimos ===");
 
