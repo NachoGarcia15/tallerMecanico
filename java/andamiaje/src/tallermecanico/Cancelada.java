@@ -1,8 +1,9 @@
 package tallermecanico;
 
-// ++++ COMIENZO DE BLOQUE DE CÓDIGO GENERADO POR IA ++++
+// ++++ COMIENZO DE BLOQUE DE CÓDIGO DE IA MODIFICADO ++++
 // Autoría
-//   IA: 100 %
+//   Sergio: 90 %
+//	 IA: 10%
 //   La totalidad del código generado por IA ha sido revisado por Sergio
 
 // Estado concreto: la cita está cancelada.
@@ -33,4 +34,4 @@ public class Cancelada extends EstadoCita {
 		return cita.estaProgramada();
 	}
 }
-// ++++ FIN DE BLOQUE DE CÓDIGO GENERADO POR IA ++++
+// ++++ FIN DE BLOQUE DE CÓDIGO DE IA MODIFICADO ++++

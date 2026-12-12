@@ -1,8 +1,9 @@
 package tallermecanico;
 
-// ++++ COMIENZO DE BLOQUE DE CÓDIGO GENERADO POR IA ++++
+// ++++ COMIENZO DE BLOQUE DE CÓDIGO DE IA MODIFICADO ++++
 // Autoría
-//   IA: 100 %
+//   IA: 55 %
+//	 Sergio: 45%
 //   La totalidad del código generado por IA ha sido revisado por Sergio
 
 // Patrón State: estado abstracto de una Cita.
@@ -52,4 +53,4 @@ public abstract class EstadoCita {
 	@Override
 	public abstract String toString();
 }
-// ++++ FIN DE BLOQUE DE CÓDIGO GENERADO POR IA ++++
+// ++++ FIN DE BLOQUE DE CÓDIGO DE IA MODIFICADO ++++

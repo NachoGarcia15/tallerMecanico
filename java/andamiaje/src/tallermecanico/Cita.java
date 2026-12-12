@@ -2,14 +2,13 @@ package tallermecanico;
 
 // //// COMIENZO DE BLOQUE DE CÓDIGO DE IA MODIFICADO ////
 // Autoría
-//   Sergio: 75 %
-//   IA: 25 %
+//   Sergio: 70 %
+//   IA: 30 %
 //   Los asserts (7) y (8) son de Nacho
 //   La totalidad del código generado por IA ha sido revisado por Sergio
 
 import java.util.ArrayList;
 import java.util.Enumeration;
-import java.util.Iterator;
 import java.util.List;
 
 import static java.util.Collections.enumeration;
