@@ -9,11 +9,10 @@ import taller.modelo.Fmt;
 import taller.modelo.Taller;
 import taller.ui.Boton;
 import taller.ui.Campo;
-import taller.ui.Chip;
 import taller.ui.Ctx;
 import taller.ui.Dialogo;
+import taller.ui.Escaparate;
 import taller.ui.Form;
-import taller.ui.Iconos;
 import taller.ui.Tabla;
 import taller.ui.Tarjeta;
 import taller.ui.Tema;
@@ -61,17 +60,13 @@ public class FichaVehiculo extends Vista {
 		hueco.alClic(() -> VistaAgenda.dialogoHueco(null, v.getMatricula()));
 		Boton cita = Boton.primario("Nueva cita", "calendarioMas");
 		cita.alClic(() -> AsistenteCita.abrir(v.getMatricula(), null, null));
-		cuerpo.add(cabecera(v.getMatricula(), Taller.modelo(v) + " · " + Taller.nombreTipo(v.getTipo()), km, hueco, cita));
+		cuerpo.add(cabecera(v.getMatricula(), Taller.modelo(v) + ", " + Taller.nombreTipo(v.getTipo()).toLowerCase(), km, hueco, cita));
 
-		Tarjeta datos = new Tarjeta();
 		Cita enCurso = t.citaEnCurso(v);
-		datos.add(UI.fila(12, DetalleCita.cuadroIcono(Iconos.deTipo(v.getTipo()), Tema.Tono.INFO),
-				UI.expandir(UI.pila(2, taller.ui.Etiqueta.de(Taller.modelo(v), taller.ui.Etiqueta.Estilo.SUBTITULO),
-						taller.ui.Etiqueta.de("Año " + v.getAnio(), taller.ui.Etiqueta.Estilo.SEC))),
-				enCurso != null ? new Chip("En el taller · " + t.id(enCurso), Tema.Tono.ACENTO) : null));
-		datos.add(UI.rejilla(4, 16, Comun.dato("Matrícula", v.getMatricula()),
-				Comun.dato("Tipo", Taller.nombreTipo(v.getTipo())), Comun.dato("Kilometraje", Fmt.km(v.getKilometraje())),
-				Comun.dato("Citas", Integer.toString(t.citasDe(v).size()))));
+		cuerpo.add(new Escaparate(v.getTipo(), new String[] { "Kilometraje", Fmt.km(v.getKilometraje()) },
+				new String[] { "Año", Integer.toString(v.getAnio()) },
+				new String[] { "Citas", Integer.toString(t.citasDe(v).size()) },
+				new String[] { "Ahora", enCurso != null ? "En el taller" : "Fuera" }));
 		Tarjeta prop = new Tarjeta();
 		var p = v.getPropietario();
 		prop.add(titulo("Propietario"));
@@ -79,7 +74,7 @@ public class FichaVehiculo extends Vista {
 				UI.expandir(UI.pila(2, taller.ui.Etiqueta.de(Taller.nombre(p), taller.ui.Etiqueta.Estilo.SUBTITULO),
 						taller.ui.Etiqueta.de(p.getTelefono() + " · " + p.getDni(), taller.ui.Etiqueta.Estilo.SEC)))));
 		prop.clicable(() -> Ctx.nav.abrir(new FichaCliente(p.getDni())));
-		cuerpo.add(UI.rejilla(2, 18, datos, prop));
+		cuerpo.add(prop);
 
 		List<Cita> citas = new ArrayList<>(t.citasDe(v));
 		citas.sort(Comparator.comparingInt(Cita::getInicio).reversed());

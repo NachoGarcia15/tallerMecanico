@@ -61,10 +61,15 @@ la carpeta `Rodaje\` con el `.exe`. Busca el JDK en `C:\Program Files\Java\jdk-2
 
 ## Identidad y tamaño
 
-- **Rodaje**: el logotipo es la silueta de un coupé en marcha sobre una baldosa azul noche; al abrir la
-  aplicación, una animación traza el coche, hace girar sus ruedas y lo lleva a su sitio en la barra lateral
-  (un clic o una tecla la adelantan).
-- Paleta fría (grises pizarra y azul índigo) en modo claro y oscuro.
+- **La nave**: *Inicio* dibuja el taller de hoy, con una plaza por hueco de cada zona. Los vehículos en reparación están
+  en el elevador con la luz encendida, los que entran hoy aparecen en contorno y las plazas libres sirven para dar una
+  cita. En la ficha de la cita, el estado es una carretera que recorre el propio vehículo.
+- **Rodaje**: el logotipo es la silueta de un coupé en marcha; al abrir la aplicación, una animación traza el coche,
+  hace girar sus ruedas y lo lleva a su sitio en la barra lateral (un clic o una tecla la adelantan).
+- **Color**: verde de competición sobre grises de hormigón y aluminio, en claro y en oscuro. El ocre y el rojo se reservan
+  para los avisos.
+- **Letra**: Bahnschrift (la DIN de las señales de tráfico, incluida en Windows) en títulos y cifras, Segoe UI en el
+  texto. Las matrículas se dibujan como placas.
 - **Zoom**: *Ajustes › Apariencia › Tamaño de la interfaz*, o `Ctrl +` / `Ctrl −` (`Ctrl 0` vuelve al 100 %).
   La aplicación se reabre al momento en la misma sección para aplicarlo con nitidez.
 

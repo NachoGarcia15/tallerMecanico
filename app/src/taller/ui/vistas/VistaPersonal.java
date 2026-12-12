@@ -63,7 +63,7 @@ public class VistaPersonal extends Vista {
 				.col("Estado", 175, Tabla.Tipo.CHIP, e -> {
 					if (e instanceof Mecanico m) {
 						Intervencion i = t.intervencionEnCurso(m);
-						return i != null ? new Chip.Spec("Trabajando · " + t.id(i), Tema.Tono.ACENTO)
+						return i != null ? new Chip.Spec("Trabajando en " + t.id(i), Tema.Tono.SENAL)
 								: new Chip.Spec("Disponible", Tema.Tono.EXITO);
 					}
 					int n = ((Jefe) e).getAlertasStock().size();

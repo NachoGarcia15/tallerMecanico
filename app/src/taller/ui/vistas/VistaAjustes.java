@@ -136,7 +136,7 @@ public class VistaAjustes extends Vista {
 				+ "de dominio del proyecto (paquete tallermecanico), que se usa sin modificar. Pone en práctica sus "
 				+ "patrones: State (estados de la cita), Observer (alertas de stock a los jefes), Decorator (extras del "
 				+ "lavado), Iterator (facturas pendientes del cliente) y Singleton (reloj del taller)."));
-		acerca.add(Etiqueta.de("Atajos: Ctrl+K buscar · Ctrl +/− zoom · Alt+← volver · Esc cerrar · Intro confirmar",
+		acerca.add(Etiqueta.de("Atajos: Ctrl+K buscar, Ctrl +/− zoom, Alt+← volver, Esc cerrar, Intro confirmar",
 				Etiqueta.Estilo.PEQUENA));
 		cuerpo.add(acerca);
 	}

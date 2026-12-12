@@ -44,7 +44,7 @@ public final class Comun {
 			return Tema.Tono.INFO;
 		}
 		if (c.estaEnCurso()) {
-			return Tema.Tono.ACENTO;
+			return Tema.Tono.SENAL;
 		}
 		if (c.estaCompletada()) {
 			return Tema.Tono.EXITO;
@@ -69,7 +69,7 @@ public final class Comun {
 	public static Chip.Spec chip(Factura f) {
 		String s = Taller.nombre(f.getEstadoPago());
 		if (f.getEstadoPago() != EstadoPago.pagada && Ctx.taller.vencida(f)) {
-			s = "Vencida · " + s.toLowerCase();
+			s = "Vencida, " + s.toLowerCase();
 		}
 		return new Chip.Spec(s, tono(f));
 	}
@@ -77,7 +77,7 @@ public final class Comun {
 	public static Chip.Spec chip(Intervencion i) {
 		EstadoIntervencion e = i.getEstado();
 		Tema.Tono t = e == EstadoIntervencion.pendiente ? Tema.Tono.NEUTRO
-				: e == EstadoIntervencion.enCurso ? Tema.Tono.ACENTO : Tema.Tono.EXITO;
+				: e == EstadoIntervencion.enCurso ? Tema.Tono.SENAL : Tema.Tono.EXITO;
 		return new Chip.Spec(Taller.nombre(e), t);
 	}
 
@@ -98,7 +98,7 @@ public final class Comun {
 	public static String cuando(Cita c) {
 		int h = hoy();
 		if (c.estaEnCurso()) {
-			return "En curso · termina " + Fechas.relativa(c.getFinEstimado(), h);
+			return "Termina " + Fechas.relativa(c.getFinEstimado(), h);
 		}
 		if (c.estaProgramada()) {
 			return "Empieza " + Fechas.relativa(c.getInicio(), h);
@@ -110,7 +110,7 @@ public final class Comun {
 		return c.getVehiculo().getMatricula() + " · " + Taller.modelo(c.getVehiculo());
 	}
 
-	/** Bloque de dato: etiqueta pequeña en mayúsculas y valor. */
+	/** Bloque de dato: etiqueta pequeña y valor. */
 	public static JComponent dato(String etiqueta, String valor) {
 		JPanel p = UI.pila(4);
 		p.add(Etiqueta.de(etiqueta, Etiqueta.Estilo.MAYUS));

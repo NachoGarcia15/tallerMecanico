@@ -1,6 +1,7 @@
 package taller.ui;
 
 import java.awt.BasicStroke;
+import java.awt.Color;
 import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.FontMetrics;
@@ -34,7 +35,7 @@ public class AgendaGantt extends JComponent {
 	private record Fila(ZonaTrabajo zona, int y, int alto, int carriles) {
 	}
 
-	private static final int IZQ = 190, CAB = 54, CARRIL = 40, PAD = 8;
+	private static final int IZQ = 206, CAB = 60, CARRIL = 44, PAD = 7;
 
 	private final Taller t;
 	private final int desde, dias, hoy;
@@ -206,7 +207,7 @@ public class AgendaGantt extends JComponent {
 				g.fill(new Rectangle2D.Double(x, CAB, dw, altoTotal - CAB));
 			}
 			if (dia == hoy) {
-				g.setColor(Tema.alfa(p.acento, p.oscuro ? 26 : 18));
+				g.setColor(Tema.alfa(p.senal, p.oscuro ? 20 : 20));
 				g.fill(new Rectangle2D.Double(x, CAB, dw, altoTotal - CAB));
 			}
 		}
@@ -217,21 +218,20 @@ public class AgendaGantt extends JComponent {
 			String a = Fechas.reales() ? Fechas.diaSemanaCorto(dia) : "día";
 			String b = Fechas.reales() ? Integer.toString(Fechas.fecha(dia).getDayOfMonth()) : Integer.toString(dia);
 			boolean esHoy = dia == hoy;
-			g.setFont(Tema.f(11f));
+			g.setFont(Tema.f(12f));
 			FontMetrics fm = g.getFontMetrics();
-			g.setColor(esHoy ? p.acento : p.textoTer);
+			g.setColor(esHoy ? p.texto : p.textoTer);
 			g.drawString(a, (float) (x + (dw - fm.stringWidth(a)) / 2), 18);
-			g.setFont(Tema.fs(14f));
+			g.setFont(Tema.titular(16f));
 			fm = g.getFontMetrics();
 			if (esHoy) {
-				g.setColor(p.acento);
-				double r = 26;
-				g.fill(new RoundRectangle2D.Double(x + (dw - r) / 2, 23, r, r, r, r));
-				g.setColor(p.acentoTexto);
+				g.setColor(p.senal);
+				g.fill(new RoundRectangle2D.Double(x + (dw - 32) / 2, 26, 32, 26, 10, 10));
+				g.setColor(p.senalTexto);
 			} else {
 				g.setColor(p.texto);
 			}
-			g.drawString(b, (float) (x + (dw - fm.stringWidth(b)) / 2), 23 + (26 - fm.getHeight()) / 2f + fm.getAscent());
+			g.drawString(b, (float) (x + (dw - fm.stringWidth(b)) / 2), 26 + (26 - fm.getHeight()) / 2f + fm.getAscent());
 		}
 		g.setStroke(new BasicStroke(1f));
 		g.setColor(p.borde);
@@ -248,24 +248,29 @@ public class AgendaGantt extends JComponent {
 			g.setColor(p.borde);
 			g.draw(new Line2D.Double(0, f.y + f.alto - 0.5, w, f.y + f.alto - 0.5));
 			ZonaTrabajo z = f.zona;
-			g.setColor(p.oscuro ? p.superficieHover : Tema.mezcla(p.fondo, p.borde, 0.3));
-			g.fill(new RoundRectangle2D.Double(12, f.y + 12, 30, 30, 9, 9));
-			Iconos.pintar(g, Iconos.deTipo(z.getTipoAdmitido()), 18, f.y + 18, 18, p.textoSec);
-			g.setFont(Tema.fs(13f));
+			Silueta.enCaja(g, z.getTipoAdmitido(), 14, f.y + 16, 42, 24, p.textoSec);
+			g.setFont(Tema.titular(14.5f));
 			g.setColor(p.texto);
 			FontMetrics fm = g.getFontMetrics();
-			g.drawString(Tabla.recortar(z.getCodigo(), fm, IZQ - 64), 52, f.y + 25);
-			g.setFont(Tema.f(11.5f));
+			g.drawString(Tabla.recortar(z.getCodigo(), fm, IZQ - 78), 70, f.y + 26);
+			g.setFont(Tema.f(12f));
 			g.setColor(p.textoTer);
 			fm = g.getFontMetrics();
-			g.drawString(Taller.nombreTipo(z.getTipoAdmitido()) + " · " + z.getMaxVehiculos() + " plaza"
-					+ (z.getMaxVehiculos() == 1 ? "" : "s"), 52, f.y + 41);
+			g.drawString(Taller.nombreTipo(z.getTipoAdmitido()) + ", " + z.getMaxVehiculos() + " plaza"
+					+ (z.getMaxVehiculos() == 1 ? "" : "s"), 70, f.y + 43);
 		}
 		g.setColor(p.borde);
 		g.draw(new Line2D.Double(IZQ - 0.5, 0, IZQ - 0.5, altoTotal));
 		for (int i = 1; i < dias; i++) {
 			double x = IZQ + i * dw;
 			g.setColor(Tema.alfa(p.borde, 120));
+			g.draw(new Line2D.Double(x, CAB, x, altoTotal - 2));
+		}
+		// línea de hoy
+		if (hoy >= desde && hoy < desde + dias) {
+			double x = IZQ + (hoy - desde) * dw;
+			g.setStroke(new BasicStroke(1.6f));
+			g.setColor(Tema.Tono.SENAL.fuerte());
 			g.draw(new Line2D.Double(x, CAB, x, altoTotal - 2));
 		}
 		// barras
@@ -289,54 +294,52 @@ public class AgendaGantt extends JComponent {
 			double ancho = Math.max(6, (x2 - x1) * progreso);
 			double alto = CARRIL - 6;
 			rects.get(i).setRect(x1, y, ancho, alto);
-			Tema.Tono tono = tonoDe(c);
 			boolean hov = i == hoverBarra;
 			RoundRectangle2D.Double forma = new RoundRectangle2D.Double(x1, y, ancho, alto, 9, 9);
-			g.setColor(hov ? Tema.mezcla(tono.suave(), tono.fuerte(), 0.18) : tono.suave());
+			Color fondo = fondoDe(c), tinta = tintaDe(c);
+			g.setColor(hov ? Tema.mezcla(fondo, p.texto, 0.1) : fondo);
 			g.fill(forma);
+			if (c.estaProgramada()) {
+				g.setStroke(new BasicStroke(1.5f));
+				g.setColor(p.acento);
+				g.draw(new RoundRectangle2D.Double(x1 + 0.75, y + 0.75, Math.max(1, ancho - 1.5), alto - 1.5, 9, 9));
+			}
 			if (c.estaCancelada()) {
 				g.setStroke(new BasicStroke(1.2f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND, 1f, new float[] { 4, 3 }, 0));
 				g.setColor(p.textoTer);
 				g.draw(forma);
 			}
-			g.setColor(tono.fuerte());
-			g.fill(new RoundRectangle2D.Double(x1, y, 4, alto, 4, 4));
 			Graphics2D gt = (Graphics2D) g.create();
 			gt.clip(forma);
-			gt.setFont(Tema.fs(12f));
+			gt.setFont(Tema.titular(13.2f));
 			FontMetrics fm = gt.getFontMetrics();
-			gt.setColor(p.oscuro ? tono.fuerte() : Tema.mezcla(tono.fuerte(), java.awt.Color.BLACK, 0.35));
-			String l1 = c.getVehiculo().getMatricula();
-			gt.drawString(l1, (float) (x1 + 11), (float) (y + 15));
-			gt.setFont(Tema.f(11.2f));
-			gt.setColor(Tema.alfa(p.texto, 190));
+			gt.setColor(tinta);
+			String l1 = Rotulo.conEspacio(c.getVehiculo().getMatricula());
+			if (gt.getFontMetrics().stringWidth(l1) > ancho - 14) {
+				gt.setFont(Tema.titular(11.4f));
+			}
+			gt.drawString(l1, (float) (x1 + (ancho < 64 ? 6 : 9)), (float) (y + 16));
+			gt.setFont(Tema.f(11.8f));
+			gt.setColor(Tema.alfa(tinta, 225));
 			String motivo = c.getMotivo() == null || c.getMotivo().isEmpty() ? t.id(c) : c.getMotivo();
-			gt.drawString(Tabla.recortar(motivo, gt.getFontMetrics(), (int) Math.max(10, ancho - 18)), (float) (x1 + 11),
-					(float) (y + 29));
+			gt.drawString(Tabla.recortar(motivo, gt.getFontMetrics(), (int) Math.max(10, ancho - (ancho < 64 ? 8 : 14))), (float) (x1 + (ancho < 64 ? 6 : 9)),
+					(float) (y + 31));
 			gt.dispose();
 		}
 		g.setClip(clip);
-		// línea de hoy
-		if (hoy >= desde && hoy < desde + dias) {
-			double x = IZQ + (hoy - desde) * dw + 1;
-			g.setStroke(new BasicStroke(2f));
-			g.setColor(p.acento);
-			g.draw(new Line2D.Double(x, CAB, x, altoTotal - 2));
-		}
 		g.dispose();
 	}
 
-	private static Tema.Tono tonoDe(Cita c) {
-		if (c.estaProgramada()) {
-			return Tema.Tono.INFO;
-		}
-		if (c.estaEnCurso()) {
-			return Tema.Tono.ACENTO;
-		}
-		if (c.estaCompletada()) {
-			return Tema.Tono.EXITO;
-		}
-		return Tema.Tono.NEUTRO;
+	/** En curso: verde macizo. Programada: clara y con borde. Completada: apagada. */
+	public static Color fondoDe(Cita c) {
+		Tema.Paleta p = Tema.p();
+		return c.estaEnCurso() ? p.senal : c.estaProgramada() ? p.superficie : c.estaCompletada() ? p.borde
+				: new Color(0, 0, 0, 0);
+	}
+
+	private static Color tintaDe(Cita c) {
+		Tema.Paleta p = Tema.p();
+		return c.estaEnCurso() ? p.senalTexto : c.estaProgramada() ? p.texto : p.textoSec;
 	}
 
 	public boolean verCanceladas() {

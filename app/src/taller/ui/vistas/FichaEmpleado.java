@@ -66,9 +66,9 @@ public class FichaEmpleado extends Vista {
 		}
 		Boton editar = Boton.secundario("Editar datos", "editar");
 		editar.alClic(() -> dialogoEditar(e));
-		String sub = e instanceof Mecanico m ? "Mecánico · especialista en " + Taller.nombreTipo(m.getEspecialidad()).toLowerCase()
+		String sub = e instanceof Mecanico m ? "Mecánico, especialista en " + Taller.nombreTipo(m.getEspecialidad()).toLowerCase()
 				: "Jefe de taller";
-		cuerpo.add(cabecera(Taller.nombre(e), sub + " · DNI " + e.getDni(), editar));
+		cuerpo.add(cabecera(Taller.nombre(e), sub + ", DNI " + e.getDni(), editar));
 
 		Tarjeta datos = new Tarjeta();
 		datos.add(titulo("Datos"));
@@ -106,7 +106,7 @@ public class FichaEmpleado extends Vista {
 			FilaLista f = new FilaLista("#ACENTO:" + taller.ui.Iconos.deIntervencion(actual),
 					"Trabajando en " + Taller.tipo(actual).toLowerCase() + " " + t.id(actual),
 					"Cita " + t.id(actual.getCita()) + " · " + Comun.vehiculo(actual.getCita()),
-					new Chip("En curso", Tema.Tono.ACENTO));
+					new Chip("En curso", Tema.Tono.SENAL));
 			f.alClic(() -> Ctx.nav.abrir(new DetalleCita(t.id(actual.getCita()))));
 			ahora.add(f);
 		} else {
@@ -116,7 +116,7 @@ public class FichaEmpleado extends Vista {
 
 		Tabla<IntervencionMecanico> tabla = new Tabla<IntervencionMecanico>()
 				.col("Intervención", 0, Tabla.Tipo.DOBLE, im -> new String[] {
-						Taller.tipo(im.getIntervencion()) + " · " + t.id(im.getIntervencion()),
+						Taller.tipo(im.getIntervencion()) + " " + t.id(im.getIntervencion()),
 						im.getTareaRealizada() == null || im.getTareaRealizada().isEmpty() ? "Sin tarea indicada"
 								: im.getTareaRealizada() })
 				.col("Cita", 0, Tabla.Tipo.DOBLE, im -> new String[] { t.id(im.getIntervencion().getCita()),
@@ -158,8 +158,6 @@ public class FichaEmpleado extends Vista {
 		// bandeja de alertas (patrón Observer)
 		Tarjeta bandeja = new Tarjeta(new Disposicion.Pila(6));
 		bandeja.add(titulo("Bandeja de alertas de stock"));
-		bandeja.add(Etiqueta.de("Mensajes que el almacén le ha enviado como observador de los repuestos.",
-				Etiqueta.Estilo.PEQUENA));
 		if (alertas.isEmpty()) {
 			bandeja.add(Etiqueta.de("No ha recibido ninguna alerta.", Etiqueta.Estilo.SEC));
 		}
@@ -175,7 +173,7 @@ public class FichaEmpleado extends Vista {
 			}
 			if (tit.startsWith("Repuesto bajo mínimos: ")) {
 				tit = tit.substring("Repuesto bajo mínimos: ".length());
-				sub = "Bajo mínimos · " + (sub == null ? "" : sub);
+				sub = "Bajo mínimos: " + (sub == null ? "" : sub);
 			}
 			FilaLista fl = new FilaLista("#AVISO:campana", tit, sub, null);
 			int ab = tit.lastIndexOf('('), ce = tit.lastIndexOf(')');

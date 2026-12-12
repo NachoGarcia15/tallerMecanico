@@ -71,7 +71,7 @@ public class FichaCliente extends Vista {
 		veh.alClic(() -> dialogoVehiculo(c));
 		Boton cita = Boton.primario("Nueva cita", "calendarioMas");
 		cita.alClic(() -> AsistenteCita.abrir(t.vehiculosDe(c).get(0).getMatricula(), null, null));
-		cuerpo.add(cabecera(Taller.nombre(c), "Cliente · DNI " + c.getDni(), editar, veh, cita));
+		cuerpo.add(cabecera(Taller.nombre(c), "DNI " + c.getDni(), editar, veh, cita));
 
 		double facturado = 0;
 		for (Factura f : t.facturasDe(c)) {
@@ -100,8 +100,8 @@ public class FichaCliente extends Vista {
 		for (Vehiculo v : t.vehiculosDe(c)) {
 			Cita enCurso = t.citaEnCurso(v);
 			FilaLista f = new FilaLista("#INFO:" + Iconos.deTipo(v.getTipo()), v.getMatricula() + " · " + Taller.modelo(v),
-					Taller.nombreTipo(v.getTipo()) + " · " + v.getAnio() + " · " + Fmt.km(v.getKilometraje()),
-					enCurso != null ? new Chip("En el taller", Tema.Tono.ACENTO) : null);
+					Taller.nombreTipo(v.getTipo()) + " de " + v.getAnio() + " · " + Fmt.km(v.getKilometraje()),
+					enCurso != null ? new Chip("En el taller", Tema.Tono.SENAL) : null);
 			f.alClic(() -> Ctx.nav.abrir(new FichaVehiculo(v.getMatricula())));
 			vehs.add(f);
 		}
@@ -111,7 +111,6 @@ public class FichaCliente extends Vista {
 		Tarjeta pend = new Tarjeta(new Disposicion.Pila(8));
 		List<Factura> fp = t.facturasPendientesDe(c);
 		pend.add(titulo("Facturas pendientes · " + fp.size()));
-		pend.add(Etiqueta.de("Recorridas con el iterador de facturas pendientes del cliente.", Etiqueta.Estilo.PEQUENA));
 		if (fp.isEmpty()) {
 			pend.add(Etiqueta.de("No tiene facturas pendientes de pago.", Etiqueta.Estilo.SEC));
 		}

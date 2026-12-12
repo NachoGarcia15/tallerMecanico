@@ -1,6 +1,5 @@
 package taller.ui.vistas;
 
-import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -12,14 +11,13 @@ import taller.modelo.Fechas;
 import taller.modelo.Fmt;
 import taller.modelo.Taller;
 import taller.ui.Boton;
-import taller.ui.Chip;
 import taller.ui.Ctx;
+import taller.ui.Disposicion;
 import taller.ui.EstadoVacio;
 import taller.ui.Etiqueta;
 import taller.ui.FilaLista;
-import taller.ui.Kpi;
+import taller.ui.Nave;
 import taller.ui.Tarjeta;
-import taller.ui.Tema;
 import taller.ui.UI;
 import taller.ui.Vista;
 import tallermecanico.Cita;
@@ -27,7 +25,7 @@ import tallermecanico.Cliente;
 import tallermecanico.Factura;
 import tallermecanico.Repuesto;
 
-/** RF01 · Panel de inicio con el estado del taller de un vistazo. */
+/** RF01 · Inicio: la nave con lo que hay hoy en cada plaza y, debajo, lo que viene y lo que falta. */
 public class VistaInicio extends Vista {
 
 	@Override
@@ -44,122 +42,114 @@ public class VistaInicio extends Vista {
 	protected void construir() {
 		Taller t = Comun.t();
 		int hoy = t.hoy();
-		int hora = LocalTime.now().getHour();
-		String saludo = hora < 13 ? "Buenos días" : hora < 21 ? "Buenas tardes" : "Buenas noches";
 		Boton nueva = Boton.primario("Nueva cita", "calendarioMas");
 		nueva.alClic(() -> AsistenteCita.abrir(null, null, null));
 		Boton cliente = Boton.secundario("Nuevo cliente", "personaMas");
 		cliente.alClic(VistaClientes::dialogoAlta);
-		cuerpo.add(cabecera(saludo, "Así está el taller " + (Fechas.reales() ? "hoy, " + Fechas.larga(hoy) : "el día " + hoy)
-				+ ".", cliente, nueva));
+		cuerpo.add(cabecera(Fechas.reales() ? Fmt.capitalizar(Fechas.larga(hoy)) : "Día " + hoy, resumenDelDia(t), cliente,
+				nueva));
 
-		long enCurso = t.citas().stream().filter(Cita::estaEnCurso).count();
-		long programadas = t.citas().stream().filter(Cita::estaProgramada).count();
-		long semana = t.citas().stream().filter(c -> c.estaProgramada() && c.getInicio() < hoy + 7).count();
+		if (t.zonas().isEmpty()) {
+			Boton b = Boton.primario("Crear la primera zona", "mas");
+			b.alClic(VistaZonas::dialogoAlta);
+			cuerpo.add(enTarjeta(new EstadoVacio("zonas", "El taller aún no tiene zonas",
+					"Crea una zona de trabajo para empezar a recibir vehículos.", b)));
+		} else {
+			cuerpo.add(new Nave(t, t.zonas(), primeraVez).alClicCita(c -> Ctx.nav.abrir(new DetalleCita(t.id(c))))
+					.alClicLibre(z -> AsistenteCita.abrir(null, z.getCodigo(), hoy)));
+		}
+
+		JPanel lado = UI.pila(24);
+		lado.add(cobros(t));
+		lado.add(atencion(t));
+		cuerpo.add(UI.rejilla(5, 24, UI.span(UI.pila(0, proximas(t)), 3), UI.span(lado, 2)));
+	}
+
+	/** Una frase con lo que pasa hoy. */
+	private static String resumenDelDia(Taller t) {
+		int hoy = t.hoy();
+		long curso = t.citas().stream().filter(Cita::estaEnCurso).count();
+		long entran = t.citas().stream().filter(c -> c.estaProgramada() && c.getInicio() == hoy).count();
+		long semana = t.citas().stream().filter(c -> c.estaProgramada() && c.getInicio() > hoy && c.getInicio() <= hoy + 7)
+				.count();
+		String a = curso == 0 ? "Ningún vehículo en reparación" : Fmt.plural((int) curso, "vehículo", "vehículos")
+				+ " en reparación";
+		String b = entran == 0 ? "hoy no entra ninguno" : entran == 1 ? "hoy entra 1" : "hoy entran " + entran;
+		String c = semana == 0 ? "" : " Quedan " + Fmt.plural((int) semana, "cita", "citas") + " para los próximos 7 días.";
+		if (semana == 1) {
+			c = " Queda 1 cita para los próximos 7 días.";
+		}
+		return a + "; " + b + "." + c;
+	}
+
+	private static Tarjeta proximas(Taller t) {
+		Tarjeta r = new Tarjeta(new Disposicion.Pila(6));
+		r.add(titulo("Próximas citas", enlace("Abrir agenda", () -> Ctx.nav.seccion("agenda"))));
+		List<Cita> prog = new ArrayList<>(t.citas().stream().filter(Cita::estaProgramada).toList());
+		prog.sort(Comparator.comparingInt(Cita::getInicio));
+		if (prog.isEmpty()) {
+			Boton b = Boton.suave("Programar una cita", null);
+			b.alClic(() -> AsistenteCita.abrir(null, null, null));
+			r.add(new EstadoVacio("agenda", "Agenda libre", "No hay citas programadas.", b));
+		}
+		for (Cita c : prog.subList(0, Math.min(7, prog.size()))) {
+			r.add(filaCita(c));
+		}
+		return r;
+	}
+
+	private static Tarjeta cobros(Taller t) {
 		double pendiente = 0;
-		int nPend = 0;
+		int n = 0, vencidas = 0;
 		for (Factura f : t.facturas()) {
 			double p = t.pendiente(f);
 			if (p > 0.004) {
 				pendiente += p;
-				nPend++;
+				n++;
+				vencidas += t.vencida(f) ? 1 : 0;
 			}
 		}
-		long bajo = t.repuestos().stream().filter(Repuesto::isBajoMinimos).count();
-		int morosos = t.morosos().size();
-		boolean anim = primeraVez;
-		JPanel kpis = UI.rejilla(5, 16,
-				new Kpi("Citas en curso", enCurso, v -> Fmt.ent(Math.round(v)), "llave", Tema.Tono.ACENTO,
-						"Vehículos ahora en el taller").animar(anim),
-				new Kpi("Citas programadas", programadas, v -> Fmt.ent(Math.round(v)), "agenda", Tema.Tono.INFO,
-						semana + " en los próximos 7 días").animar(anim),
-				new Kpi("Pendiente de cobro", pendiente, Fmt::eur, "euro", Tema.Tono.VIOLETA,
-						Fmt.plural(nPend, "factura", "facturas") + " sin cobrar del todo").animar(anim),
-				new Kpi("Stock bajo mínimos", bajo, v -> Fmt.ent(Math.round(v)), "caja",
-						bajo > 0 ? Tema.Tono.AVISO : Tema.Tono.EXITO, bajo > 0 ? "Conviene reponer" : "Stock en orden")
-						.animar(anim),
-				new Kpi("Clientes morosos", morosos, v -> Fmt.ent(Math.round(v)), "alerta",
-						morosos > 0 ? Tema.Tono.PELIGRO : Tema.Tono.EXITO, "Facturas de más de 30 días").animar(anim));
-		hacerClicables(kpis);
-		cuerpo.add(kpis);
-
-		// columnas
-		Tarjeta enTaller = new Tarjeta();
-		enTaller.add(titulo("En el taller ahora", enlace("Ver citas", () -> Ctx.nav.seccion("citas"))));
-		List<Cita> curso = new ArrayList<>(t.citas().stream().filter(Cita::estaEnCurso).toList());
-		curso.sort(Comparator.comparingInt(Cita::getFinEstimado));
-		if (curso.isEmpty()) {
-			enTaller.add(new EstadoVacio("llave", "Taller tranquilo", "No hay ninguna cita en curso."));
-		}
-		for (Cita c : curso) {
-			enTaller.add(filaCita(c, true));
-		}
-
-		Tarjeta proximas = new Tarjeta();
-		proximas.add(titulo("Próximas citas", enlace("Abrir agenda", () -> Ctx.nav.seccion("agenda"))));
-		List<Cita> prog = new ArrayList<>(t.citas().stream().filter(Cita::estaProgramada).toList());
-		prog.sort(Comparator.comparingInt(Cita::getInicio));
-		if (prog.isEmpty()) {
-			Boton b = Boton.suave("Programar una cita", "calendarioMas");
-			b.alClic(() -> AsistenteCita.abrir(null, null, null));
-			proximas.add(new EstadoVacio("agenda", "Agenda libre", "No hay citas programadas.", b));
-		}
-		for (int i = 0; i < Math.min(6, prog.size()); i++) {
-			proximas.add(filaCita(prog.get(i), false));
-		}
-		cuerpo.add(UI.rejilla(2, 18, enTaller, proximas));
-
-		// atención
-		Tarjeta atencion = new Tarjeta();
-		atencion.add(titulo("Requiere atención"));
-		boolean algo = false;
-		for (Repuesto r : t.repuestos()) {
-			if (r.isBajoMinimos()) {
-				algo = true;
-				FilaLista f = new FilaLista("#AVISO:caja", r.getNombre(),
-						r.getCodigoReferencia() + " · quedan " + r.getStock() + " (mínimo " + r.getStockMinimo() + ")",
-						new Chip(Comun.chipStock(r)));
-				f.alClic(() -> Ctx.nav.abrir(new FichaRepuesto(r.getCodigoReferencia())));
-				atencion.add(f);
-			}
-		}
-		for (Cliente c : t.morosos()) {
-			algo = true;
-			FilaLista f = new FilaLista(Taller.iniciales(c), Taller.nombre(c) + " es moroso",
-					"Debe " + Fmt.eur(t.pendienteDe(c)) + " · " + c.getTelefono(), new Chip("Moroso", Tema.Tono.PELIGRO));
-			f.alClic(() -> Ctx.nav.abrir(new FichaCliente(c.getDni())));
-			atencion.add(f);
-		}
-		for (Cita c : t.citasSinFacturar()) {
-			algo = true;
-			FilaLista f = new FilaLista("#VIOLETA:facturas", "Cita " + t.id(c) + " completada sin facturar",
-					Comun.vehiculo(c) + " · " + Taller.nombre(c.getVehiculo().getPropietario()),
-					new Chip("Por facturar", Tema.Tono.VIOLETA));
-			f.alClic(() -> Ctx.nav.abrir(new DetalleCita(t.id(c))));
-			atencion.add(f);
-		}
-		for (Cita c : t.citas()) {
-			if (c.estaProgramada() && c.getInicio() < hoy) {
-				algo = true;
-				FilaLista f = new FilaLista("#AVISO:reloj", "Cita " + t.id(c) + " sin iniciar",
-						"Debía empezar " + Fechas.relativa(c.getInicio(), hoy) + " · " + Comun.vehiculo(c),
-						new Chip("Retrasada", Tema.Tono.AVISO));
-				f.alClic(() -> Ctx.nav.abrir(new DetalleCita(t.id(c))));
-				atencion.add(f);
-			}
-		}
-		if (!algo) {
-			atencion.add(new EstadoVacio("checkCirculo", "Todo en orden", "No hay avisos pendientes."));
-		}
-		cuerpo.add(atencion);
+		Tarjeta r = new Tarjeta(new Disposicion.Pila(4));
+		r.add(titulo("Por cobrar", enlace("Ver facturas", () -> Ctx.nav.seccion("facturacion"))));
+		r.add(Etiqueta.de(Fmt.eur(pendiente), Etiqueta.Estilo.NUMERO));
+		r.add(Etiqueta.de(n == 0 ? "Todas las facturas están pagadas."
+				: "En " + Fmt.plural(n, "factura", "facturas") + (vencidas == 0 ? ", ninguna vencida."
+						: vencidas == 1 ? ", 1 vencida." : ", " + vencidas + " vencidas."),
+				Etiqueta.Estilo.SEC));
+		return r;
 	}
 
-	private static void hacerClicables(JPanel kpis) {
-		String[] destinos = { "citas", "agenda", "facturacion", "almacen", "facturacion" };
-		for (int i = 0; i < kpis.getComponentCount() && i < destinos.length; i++) {
-			String d = destinos[i];
-			((Tarjeta) kpis.getComponent(i)).clicable(() -> Ctx.nav.seccion(d));
+	private static Tarjeta atencion(Taller t) {
+		int hoy = t.hoy();
+		Tarjeta r = new Tarjeta(new Disposicion.Pila(6));
+		r.add(titulo("Requiere atención"));
+		int antes = r.getComponentCount();
+		for (Cita c : t.citas()) {
+			if (c.estaProgramada() && c.getInicio() < hoy) {
+				r.add(new FilaLista("#AVISO:reloj", "Cita " + t.id(c) + " sin iniciar",
+						"Debía empezar " + Fechas.relativa(c.getInicio(), hoy) + " · " + c.getVehiculo().getMatricula(), null)
+						.alClic(() -> Ctx.nav.abrir(new DetalleCita(t.id(c)))));
+			}
 		}
+		for (Cita c : t.citasSinFacturar()) {
+			r.add(new FilaLista("#NEUTRO:facturas", "Cita " + t.id(c) + " sin facturar", Comun.vehiculo(c), null)
+					.alClic(() -> Ctx.nav.abrir(new DetalleCita(t.id(c)))));
+		}
+		for (Cliente c : t.morosos()) {
+			r.add(new FilaLista("#PELIGRO:euro", Taller.nombre(c), "Moroso, debe " + Fmt.eur(t.pendienteDe(c)), null)
+					.alClic(() -> Ctx.nav.abrir(new FichaCliente(c.getDni()))));
+		}
+		for (Repuesto x : t.repuestos()) {
+			if (x.isBajoMinimos()) {
+				r.add(new FilaLista("#AVISO:caja", x.getNombre(),
+						(x.getStock() == 0 ? "Agotado" : "Quedan " + x.getStock()) + ", el mínimo es " + x.getStockMinimo(), null)
+						.alClic(() -> Ctx.nav.abrir(new FichaRepuesto(x.getCodigoReferencia()))));
+			}
+		}
+		if (r.getComponentCount() == antes) {
+			r.add(Etiqueta.de("Nada pendiente: stock, cobros y citas al día.", Etiqueta.Estilo.SEC));
+		}
+		return r;
 	}
 
 	static Boton enlace(String texto, Runnable r) {
@@ -168,20 +158,15 @@ public class VistaInicio extends Vista {
 		return b;
 	}
 
-	static JComponent filaCita(Cita c, boolean enCurso) {
+	private static JComponent filaCita(Cita c) {
 		Taller t = Comun.t();
+		int d = c.getInicio();
 		String motivo = c.getMotivo() == null || c.getMotivo().isEmpty() ? "Cita " + t.id(c) : c.getMotivo();
-		String sub = c.getVehiculo().getMatricula() + " · " + Taller.modelo(c.getVehiculo()) + " · "
-				+ Taller.nombre(c.getVehiculo().getPropietario());
-		String der = enCurso ? "Fin " + Fechas.relativa(c.getFinEstimado(), t.hoy())
-				: Fmt.capitalizar(Fechas.relativa(c.getInicio(), t.hoy()));
-		FilaLista f = new FilaLista("#" + Comun.tono(c).name() + ":" + taller.ui.Iconos.deTipo(c.getVehiculo().getTipo()),
-				motivo, sub, FilaLista.valor(der, c.getZona().getCodigo()));
-		f.alClic(() -> Ctx.nav.abrir(new DetalleCita(t.id(c))));
-		return f;
-	}
-
-	static Etiqueta pequena(String s) {
-		return Etiqueta.de(s, Etiqueta.Estilo.PEQUENA);
+		return new FilaLista(Fechas.reales() ? "=" + Fechas.fecha(d).getDayOfMonth() + "|" + Fechas.diaSemanaCorto(d)
+				: "=" + d + "|día", motivo,
+				c.getVehiculo().getMatricula() + " · " + Taller.modelo(c.getVehiculo()) + " · "
+						+ Taller.nombre(c.getVehiculo().getPropietario()),
+				FilaLista.valor(Fmt.capitalizar(Fechas.relativa(d, t.hoy())), c.getZona().getCodigo()))
+				.alClic(() -> Ctx.nav.abrir(new DetalleCita(t.id(c))));
 	}
 }
