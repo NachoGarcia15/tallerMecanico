@@ -1,6 +1,6 @@
 package tallermecanico;
 
-// ++++ COMIENZO DE BLOQUE DE CÓDIGO DE IA MODIFICADO ++++
+// //// COMIENZO DE BLOQUE DE CÓDIGO DE IA MODIFICADO ////
 // Autoría
 //   Sergio: 80 %
 // 	 IA: 20%
@@ -47,4 +47,4 @@ public class EnCurso extends EstadoCita {
 		return cita.estaCompletada();
 	}
 }
-// ++++ FIN DE BLOQUE DE CÓDIGO DE IA MODIFICADO ++++
+// //// FIN DE BLOQUE DE CÓDIGO DE IA MODIFICADO ////

@@ -1,6 +1,6 @@
 package tallermecanico;
 
-// ++++ COMIENZO DE BLOQUE DE CÓDIGO DE IA MODIFICADO ++++
+// //// COMIENZO DE BLOQUE DE CÓDIGO DE IA MODIFICADO ////
 // Autoría
 //   IA: 55 %
 //	 Sergio: 45%
@@ -53,4 +53,4 @@ public abstract class EstadoCita {
 	@Override
 	public abstract String toString();
 }
-// ++++ FIN DE BLOQUE DE CÓDIGO DE IA MODIFICADO ++++
+// //// FIN DE BLOQUE DE CÓDIGO DE IA MODIFICADO ////

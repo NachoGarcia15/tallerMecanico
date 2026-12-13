@@ -100,4 +100,3 @@ public class IntervencionMecanico {
 	}
 
 }
-// ++++ FIN DE BLOQUE DE CÓDIGO GENERADO POR IA ++++

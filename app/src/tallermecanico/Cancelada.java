@@ -1,6 +1,6 @@
 package tallermecanico;
 
-// ++++ COMIENZO DE BLOQUE DE CÓDIGO DE IA MODIFICADO ++++
+// //// COMIENZO DE BLOQUE DE CÓDIGO DE IA MODIFICADO ////
 // Autoría
 //   Sergio: 90 %
 //	 IA: 10%
@@ -34,4 +34,4 @@ public class Cancelada extends EstadoCita {
 		return cita.estaProgramada();
 	}
 }
-// ++++ FIN DE BLOQUE DE CÓDIGO DE IA MODIFICADO ++++
+// //// FIN DE BLOQUE DE CÓDIGO DE IA MODIFICADO ////
